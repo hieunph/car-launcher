@@ -1,0 +1,9 @@
+MG Home assets — 09/12/2026
+
+Logo MG: Simple Icons, icon mg.svg. Tải từ https://cdn.jsdelivr.net/npm/simple-icons@latest/icons/mg.svg ngày09/12/2026. Path được chuyển nguyên dạng sang Android VectorDrawable ở res/drawable/mg_logo.xml; res/drawable/ic_launcher.xml đặt logo trắng trên nền than chì. Không dựng lại logo bằng chữ MG thông thường. Không tải asset lúc chạy app.
+Trang tham chiếu: https://www.dashboardicons.com/icons/external/simpleicons/mg
+Nguồn logo MG đối chiếu: https://commons.wikimedia.org/wiki/File:Mg_logo.svg (trang ghi nguồn news.mgmotor.eu).
+
+Xe: res/drawable-nodpi/mg_hs_white_black_no_plate.png. Render bitmap đã tạo/sửa theo ảnh tham chiếu của chủ xe trong phiên làm việc trước: thân trắng, gương/ca-lăng/logo/mâm đen, cùm phanh vàng, bỏ biển số/giá biển số. Prompt nằm ở ../MG-HS-3D-final-prompt.txt trong thư mục bàn giao.
+Các biểu tượng ứng dụng ngoài được nạp từ PackageManager của Android; không sao chép các biểu tượng này vào tài nguyên launcher.
+Nút transport và biểu tượng chức năng do mã Canvas nội bộ vẽ.

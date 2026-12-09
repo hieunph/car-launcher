@@ -1,0 +1,16 @@
+*.apk
+*.idsig
+*.zip
+*.keystore
+*.jks
+*.p12
+*.log
+local.properties
+.build/
+.test-build/
+.binder-test-build/
+Screenshots/
+.idea/
+.vscode/
+Thumbs.db
+.DS_Store

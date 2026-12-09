@@ -1,0 +1,63 @@
+MG HOME 0.7.3 — CAN VÀ OBD
+
+ĐÃ TRIỂN KHAI
+CAN: tự tìm dịch vụ FYT com.syu.ms/app.ToolkitService có sẵn trong firmware,
+đọc module CAN 7 và cấu hình xe. Hai profile MG HS RZC được nhận diện: 852241,
+1048849. Chỉ đăng ký bản tin trạng thái cửa, áp suất bốn lốp và đơn vị áp suất.
+Không có mã CAN tốc độ/vòng tua/nhiên liệu đã được xác nhận cho chiếc TX8 này;
+launcher không đoán các mã đó. Tốc độ trên Home hiện dùng nguồn OBD khi có PID.
+
+OBD: Bluetooth Classic SPP/RFCOMM ELM327. Ghép đôi trong Bluetooth Android
+một lần. Tự chọn khi chỉ có một bộ đã ghép đôi mang tên OBD/ELM327/Vgate/Vlink;
+nếu có nhiều bộ, chọn tại Cài đặt launcher > Nguồn thông tin xe.
+Tự kết nối, nhận diện PID do ECU công bố, đọc lặp và thử kết nối lại 2–30 giây.
+PID Mode 01: 0D tốc độ, 0C vòng tua, 05 nước làm mát, 42 điện áp ECU,
+2F nhiên liệu, 04 tải động cơ, 0F khí nạp, 11 bướm ga.
+ATRV là điện áp do adapter đo tại cổng OBD, được trình bày riêng với điện áp ECU.
+ELM327 chuẩn trong bản này KHÔNG cung cấp áp suất lốp; TPMS cần nguồn CAN phù hợp.
+BLE/GATT chưa được tích hợp. Bộ ELM327 Wi-Fi cũng chưa được tích hợp.
+
+TỰ ĐỘNG VÀ DỮ LIỆU
+Mặc định Auto: ưu tiên CAN còn hạn cho từng thông số, dùng OBD cho phần còn thiếu.
+Có chế độ chỉ CAN / chỉ OBD / Tắt. Tắt sẽ dừng dịch vụ thông tin xe.
+Khi Android khởi động, launcher hoặc receiver BOOT khởi chạy dịch vụ đọc.
+Khi màn hình tắt, đóng kết nối; khi bật màn hình, thử kết nối lại.
+Mất kết nối thì xóa giá trị nguồn đó ngay. Giá trị quá hạn được ẩn, không đổi thành 0.
+Hạn: tốc độ/vòng tua 4s; nhiệt độ/điện áp 15s; tải/bướm ga 10s;
+nhiên liệu 60s; áp suất lốp/cửa 120s. Hạn này không bảo đảm hộp CAN vừa đo cảm biến:
+firmware có thể trả lại bộ đệm; cần đối chiếu xe thật.
+Số đo và nguồn được hiển thị trong trang chi tiết; tốc độ và bốn lốp có trên Home.
+Không lưu lịch sử đo, không phát telemetry qua broadcast hoặc gửi lên mạng.
+
+CẮM THỬ TRÊN XE
+1. Giữ cấu hình CAN MG HS đang hoạt động của màn TX8; không đổi loại CAN để thử.
+2. Cài APK, mở Home. Chọn Cài đặt > Nguồn thông tin xe > Tự động.
+3. Chạm hình xe xem trạng thái dịch vụ/profile và dữ liệu thực tế.
+4. Với ELM327 Classic: cắm adapter, bật điện xe, ghép đôi một lần trong Bluetooth
+   Android bằng thông tin của chính adapter. Launcher không đoán mã PIN.
+5. Quay lại Home. Nếu có nhiều adapter, chọn đúng bộ trong Cài đặt launcher.
+6. Chỉ khi có bản tin hợp lệ, số đo mới thay dấu —. So sánh với đồng hồ/trang xe gốc.
+7. Inspect-TX8-CAN.ps1 -Serial <ADB> thu thập nhận diện phần mềm CAN để chẩn đoán
+   khi nguồn chưa tương thích. Script không thay cấu hình xe.
+
+GIỚI HẠN CẦN XÁC NHẬN
+Chưa kết nối được TX8, hộp CAN hoặc ELM327 thật. Hiện đã có bộ đọc và tự kết nối,
+chưa thể cam kết mọi firmware/adapter đều cắm là chạy.
+Nếu firmware chặn ứng dụng bên ngoài bind dịch vụ CAN, bản này hiển thị trạng thái
+không có quyền; không root, giả chữ ký hệ thống hoặc thay dịch vụ hãng.
+Một số màn dùng Bluetooth điện thoại riêng, không có Android Bluetooth SPP;
+ghép đôi qua ứng dụng điện thoại hãng chưa bảo đảm launcher dùng được adapter.
+Thông số chỉ xuất hiện nếu ECU/cảm biến/hộp CAN thực sự hỗ trợ và truyền dữ liệu.
+Không đọc/xóa lỗi DTC, không coding, không gửi lệnh điều khiển cơ cấu xe.
+Mode 01 vẫn gửi yêu cầu đọc tới ECU; đây không phải thu CAN thụ động ở cổng OBD.
+
+THAM CHIẾU GIAO THỨC
+ELM327 datasheet:
+https://www.artisantg.com/info/Elm_Electronics_ELM_327_Datasheet_202065103456.pdf
+Android Bluetooth Classic:
+https://developer.android.com/develop/connectivity/bluetooth/connect-bluetooth-devices
+FYT protocol/profile reference:
+https://github.com/vasyl91/FYT-Launcher-Mod
+Đọc descriptor Binder, mã transaction, ID profile và phép đổi đơn vị làm thông tin
+tương thích. CanWire là client tối giản viết mới; không đưa thư viện, APK hệ thống,
+chữ ký nền tảng hoặc mã decompile của kho tham chiếu vào gói phân phối.

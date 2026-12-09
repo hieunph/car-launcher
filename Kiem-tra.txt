@@ -1,0 +1,53 @@
+MG HOME 0.7.3 — KIỂM TRA 09/12/2026
+
+MÔI TRƯỜNG
+Android 10/API29 Google Play x86_64, 1920x1200, density240,
+RAM4GB, 8vCPU, /data32GiB, Android Emulator35.6.11.
+Chưa có kết nối tới TX8/MG HS hoặc ELM327 thật.
+
+CAN / OBD
+PASS 36 kiểm tra Java: giải mã Mode01 và ATRV, capability bitmap,
+echo/header 11-bit/29-bit, NO DATA/sai PID/thiếu byte, timeout, tràn bộ đệm,
+hủy tác vụ, chặn lệnh ngoài danh sách đọc, nhận diện profile MG HS,
+chuyển đơn vị TPMS, giá trị sentinel, NaN/phạm vi, freshness,
+CAN ưu tiên rồi chuyển OBD khi hết hạn, xóa khi mất nguồn,
+phiên cũ không ghi đè hoặc dọn mất phiên kết nối mới.
+PASS 26 kiểm tra Binder/Parcel trên Android: descriptor, module7,
+register/unregister one-way, cấu trúc parcel, callback profile/lốp,
+bỏ payload hỏng, chặn mã ngoài danh sách trước khi gửi,
+kiểm tra UID người gọi. Dùng Binder fixture cục bộ, không phải hộp CAN thật.
+
+GIAO DIỆN / VÒNG ĐỜI
+- Cài cập nhật APK, mở Home và foreground service thông tin xe.
+- Máy ảo thiếu dịch vụ FYT/Bluetooth SPP: trạng thái đúng, giá trị —.
+- Trang chi tiết cuộn được tới tải động cơ, bướm ga, cửa và ghi chú nguồn.
+- Chọn chỉ CAN: dấu chọn đúng. Chọn chỉ OBD: trang chi tiết báo không dùng CAN.
+- Chọn Tắt: dumpsys activity services xác nhận VehicleService không còn chạy.
+- Chọn lại Auto: VehicleService trở lại foreground. Tắt/bật tự kết nối lại không crash.
+- Home có tốc độ km/h và bốn lốp kPa, không dựng số liệu giả khi chưa có nguồn.
+- Tốc độ và lốp dùng chung TelemetryStore với trang chi tiết, cập nhật mỗi giây.
+
+GIẢI TRÍ / CHUYỂN ỨNG DỤNG
+- Cả nút YouTube và Nhạc hiện lựa chọn Trong launcher / Mở ứng dụng riêng.
+- YouTube thật mở trong khung native trên display10; chọn Mở riêng đưa cùng
+  ActivityRecord/task ra display0, Maps trở lại display10.
+- YouTube Music mở riêng trên display0; nhấn Home, chọn mở trong launcher:
+  cùng ActivityRecord/task trở lại display10; MG Home hiện trên display0.
+- Music đang phát có ảnh bìa/tên bài/thời lượng, tiến độ và điều khiển trên Home.
+- Chuyển Music -> Maps: bản đồ render, MediaSession Music STATE_PLAYING;
+  thẻ Home tiếp tục cập nhật tiến độ. Kết quả thuộc tài khoản đang đăng nhập.
+- Phát/tạm dừng/tua đã kiểm tra ở v0.7.2; phần transport được giữ nguyên ở0.7.3.
+  Không coi việc đổi màn hình là phép đo âm thanh phần cứng.
+
+CHƯA KIỂM TRA TRÊN PHẦN CỨNG
+Quyền bind FYT của TX8, ID profile CAN thực tế, TPMS/cửa thực,
+RFCOMM/pairing ELM327, thông số ECU MG HS, ACC/sleep dài hạn,
+phím vô lăng, camera lùi, DSP/âm lượng, dẫn đường ngoài đường và Waze ARM.
+Máy ảo dùng Google Play Services20.24.14; Maps có thông báo cần cập nhật.
+Map render được nhưng chưa xác nhận GPS/dẫn đường thực tế.
+Không có phép thử nào ở trên chứng minh cắm phần cứng thật là chạy ngay.
+
+CHẠY LẠI KIỂM TRA GIAO THỨC
+source/tests/Test-Core.ps1 -BuildDirectory <thư-mục-build>
+source/tests/Test-CanBinder.ps1 -Serial <serial-Android> -BuildDirectory <thư-mục-build>
+Test Binder chỉ nạp fixture bằng app_process, không thay dịch vụ CAN hệ thống.

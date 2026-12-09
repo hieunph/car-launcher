@@ -1,0 +1,30 @@
+MG HOME 0.7.3 — GIẢI TRÍ VÀ THÔNG TIN XE
+
+Chạm YouTube hoặc Nhạc: chọn Trong launcher hoặc Mở ứng dụng riêng.
+Lựa chọn xuất hiện mỗi lần mở, kể cả chạm tên/ảnh bìa của hai trình phát trên Home.
+Trong launcher dùng khung Android native, không dùng WebView.
+Mở riêng đưa ứng dụng ra màn hình chính Android; nhấn Home để quay lại MG Home
+khi đã chọn MG Home làm ứng dụng màn hình chính mặc định.
+Nếu cùng ứng dụng đang chiếm khung Home rồi được mở riêng, khung chuyển về Maps.
+Nút bản đồ đưa khung trở lại Google Maps/Waze đang chọn.
+Điều khiển nhạc lấy trạng thái thật của MediaSession; khả năng phát nền do ứng dụng
+và tài khoản quản lý. Không thay đổi giới hạn Premium của YouTube.
+
+Tốc độ km/h và áp suất bốn lốp kPa nằm cạnh hình xe trên Home.
+Chạm hình xe mở toàn bộ thông số, nguồn và thời điểm nhận.
+Chưa có dữ liệu hợp lệ sẽ hiện —, không phải giá trị 0 hay dữ liệu minh họa.
+Cài đặt > Nguồn thông tin xe chọn CAN/OBD, adapter đã ghép đôi, tự kết nối lại.
+Chi tiết nguồn thực sự hỗ trợ và giới hạn: CAN-va-OBD.txt.
+Cài đặt > Giao diện chọn Sáng/Tối và màu nhấn; cấu hình không đặt trên Home.
+Hình xe là render tĩnh, chưa phải mô hình 3D xoay tương tác.
+
+CÀI THỬ ANDROID 10
+powershell -ExecutionPolicy Bypass -File .\Start-Navigation-ADB.ps1 -Serial <serial-ADB>
+Script cài APK và companion cùng phiên bản, không tự đổi Home mặc định trên xe.
+Sau khi Android khởi động lại, cần chạy lại ADB companion để nhúng ứng dụng/media.
+Dịch vụ CAN/OBD riêng không cần companion; khả năng truy cập tùy firmware.
+Open-Demo.ps1 dành cho máy ảo trong workspace phát triển.
+Ứng dụng Maps/Waze/YouTube/Music phải cài riêng từ nguồn chính thức phù hợp CPU.
+
+Chưa xác nhận nhúng ứng dụng, CAN, OBD, GPS, DSP hoặc ACC trên TX8 thật.
+Xem Kiem-tra.txt để phân biệt kết quả máy ảo, bản tin mẫu và phần cứng chưa thử.

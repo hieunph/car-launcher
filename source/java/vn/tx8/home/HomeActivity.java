@@ -1,0 +1,394 @@
+package vn.tx8.home;
+
+import android.app.Activity;
+import android.app.AlertDialog;
+import android.net.Uri;
+import android.view.inputmethod.EditorInfo;
+import android.app.Dialog;
+import android.content.ComponentName;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.content.pm.ResolveInfo;
+import android.graphics.Canvas;
+import android.graphics.Color;
+import android.graphics.LinearGradient;
+import android.graphics.Paint;
+import android.graphics.Path;
+import android.graphics.RectF;
+import android.graphics.Shader;
+import android.graphics.Typeface;
+import android.graphics.drawable.Drawable;
+import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.RippleDrawable;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.provider.Settings;
+import android.text.Editable;
+import android.text.TextWatcher;
+import android.text.TextUtils;
+import android.view.Gravity;
+import android.view.View;
+import android.view.ViewGroup;
+import android.view.Window;
+import android.view.WindowManager;
+import android.widget.BaseAdapter;
+import android.widget.EditText;
+import android.widget.FrameLayout;
+import android.widget.GridView;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.ListView;
+import android.widget.ScrollView;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import java.text.Collator;
+import java.text.Normalizer;
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.Collections;
+import java.util.Date;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Locale;
+
+import vn.tx8.embed.EmbeddedMapView;
+
+public class HomeActivity extends Activity {
+    private int BG, PANEL, WHITE, MUTED, BORDER;
+    private ThemePalette theme;
+    private static final Locale VI = new Locale("vi", "VN");
+    private static final String[] SLOT_IDS = {"maps", "music", "phone", "youtube", "carlink", "radio"};
+    private static final String[] TITLES = {"Bản đồ", "Âm nhạc", "Điện thoại", "YouTube", "Car Link", "Radio"};
+    private static final String[][] PACKAGES = {
+        {"com.waze"},
+        {"com.google.android.apps.youtube.music", "com.spotify.music", "com.maxmpz.audioplayer", "com.android.music", "org.videolan.vlc"},
+        {"com.google.android.dialer", "com.android.dialer"},
+        {"com.google.android.youtube"}, {}, {}
+    };
+    private static final String[][] WORDS = {
+        {"maps", "waze", "ban do"}, {"music", "am nhac", "nhac", "spotify", "vlc"},
+        {"bluetooth", "dien thoai", "phone", "dialer"}, {"youtube"},
+        {"car link", "carlink", "autokit", "zlink", "tlink"}, {"radio", "dai fm"}
+    };
+    private SharedPreferences preferences;
+    private int accent;
+    private final List<AppEntry> apps = new ArrayList<>();
+    private final Handler handler = new Handler(Looper.getMainLooper());
+    private TextView clock, date, greeting;
+    private EmbeddedMapView mapHost; private View homeRoot; private String panePackage;
+
+    private MediaPanel mediaPanel;
+    private VehicleSummary vehicleSummary;
+    private boolean homeVisible;
+    private String navigationQuery = "";
+    private final Runnable tick = new Runnable() {
+        @Override public void run() { updateClock(); handler.postDelayed(this, 60000 - System.currentTimeMillis() % 60000); }
+    };
+
+    @Override public void onCreate(Bundle state) {
+        super.onCreate(state);
+        preferences = getSharedPreferences("tx8_home", MODE_PRIVATE);
+        accent = preferences.getInt("accent", Color.rgb(222, 61, 72));
+        applyTheme();
+        if (!preferences.getBoolean("mg_hs_2021_profile", false)) {
+            accent = Color.rgb(222, 61, 72);
+            preferences.edit().putBoolean("mg_hs_2021_profile", true).putInt("accent", accent).commit();
+        }
+        vn.tx8.vehicle.VehicleService.ensure(this);
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
+        getWindow().setNavigationBarColor(BG);
+    }
+
+    private void applyTheme() {
+        theme = new ThemePalette(preferences.getBoolean("light_theme", true), accent);
+        BG = theme.background; PANEL = theme.surface; WHITE = theme.text; MUTED = theme.secondary; BORDER = theme.border;
+        setTheme(getResources().getIdentifier(theme.light ? "AppThemeLight" : "AppTheme", "style", getPackageName()));
+        getWindow().setNavigationBarColor(BG);
+        getWindow().getDecorView().setSystemUiVisibility(theme.light ? View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR : 0);
+    }
+
+    @Override protected void onResume() {
+        super.onResume(); homeVisible=true; loadApps();
+        if(homeRoot==null)buildHome(); else {if(mediaPanel!=null)mediaPanel.start();if(vehicleSummary!=null)vehicleSummary.start();if(mapHost!=null)mapHost.resume();}
+        handler.removeCallbacks(tick);handler.post(tick);
+    }
+    @Override protected void onStart() { super.onStart(); }
+    @Override protected void onPause() { homeVisible = false; handler.removeCallbacks(tick); if (mediaPanel != null) mediaPanel.stop();if(vehicleSummary!=null)vehicleSummary.stop(); super.onPause(); }
+    @Override protected void onStop() { super.onStop(); }
+    @Override protected void onDestroy() { if (mapHost != null) mapHost.destroy(); super.onDestroy(); }
+    @Override public void onBackPressed() { if(mapHost!=null) mapHost.back(); }
+
+    private int dp(float value) { return Math.round(value * getResources().getDisplayMetrics().density); }
+    private TextView text(String value, float size, int color) {
+        TextView view = new TextView(this);
+        view.setText(value); view.setTextSize(size); view.setTextColor(color);
+        view.setFontFeatureSettings("kern"); view.setIncludeFontPadding(false);
+        return view;
+    }
+    private void medium(TextView view) { view.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL)); }
+    private LinearLayout column() { LinearLayout layout = new LinearLayout(this); layout.setOrientation(LinearLayout.VERTICAL); return layout; }
+    private LinearLayout row() { LinearLayout layout = new LinearLayout(this); layout.setOrientation(LinearLayout.HORIZONTAL); layout.setGravity(Gravity.CENTER_VERTICAL); return layout; }
+    private GradientDrawable surface(int color, int stroke, int radius) {
+        GradientDrawable drawable = new GradientDrawable(); drawable.setColor(color); drawable.setCornerRadius(dp(radius));
+        if (stroke != Color.TRANSPARENT) drawable.setStroke(dp(1), stroke);
+        return drawable;
+    }
+    private void clickable(View view, int color, int stroke, int radius) {
+        view.setBackground(new RippleDrawable(android.content.res.ColorStateList.valueOf(Color.argb(30, 255, 255, 255)), surface(color, stroke, radius), surface(Color.WHITE, Color.TRANSPARENT, radius)));
+        view.setClickable(true); view.setFocusable(true);
+    }
+    private LinearLayout.LayoutParams lp(int width, int height) { return new LinearLayout.LayoutParams(width < 0 ? width : dp(width), height < 0 ? height : dp(height)); }
+    private void space(LinearLayout parent, int size) { parent.addView(new View(this), lp(1, size)); }
+
+    private void buildHome() {
+        applyTheme();
+        if (mediaPanel != null) mediaPanel.stop();
+        if(vehicleSummary!=null)vehicleSummary.stop();
+        LinearLayout root = column(); root.setPadding(dp(24), dp(24), dp(24), dp(12)); root.setBackgroundColor(BG);
+        LinearLayout main = row(); main.setGravity(Gravity.TOP); root.addView(main, new LinearLayout.LayoutParams(-1, 0, 1));
+        LinearLayout left = column(); LinearLayout.LayoutParams leftParams = new LinearLayout.LayoutParams(0, -1, .37f); leftParams.rightMargin = dp(24); main.addView(left, leftParams);
+        LinearLayout identity = row(); identity.setPadding(dp(14), dp(9), dp(14), 0);
+        ImageView logo = new ImageView(this); logo.setImageResource(getResources().getIdentifier("mg_logo", "drawable", getPackageName())); logo.setColorFilter(WHITE); logo.setScaleType(ImageView.ScaleType.FIT_CENTER); logo.setContentDescription("Logo MG"); identity.addView(logo, lp(44, 44));
+        LinearLayout time = column(); time.setGravity(Gravity.RIGHT); identity.addView(time, new LinearLayout.LayoutParams(0, -2, 1));
+        clock = text("", 38, WHITE); clock.setTypeface(Typeface.create("sans-serif-light", 0)); clock.setGravity(Gravity.RIGHT); time.addView(clock);
+        space(time, 3); date = text("", 12, MUTED); date.setGravity(Gravity.RIGHT); time.addView(date); left.addView(identity, lp(-1, 86)); greeting = null;
+        vehicleSummary=new VehicleSummary(this,theme,()->showVehicleInfo());left.addView(vehicleSummary,new LinearLayout.LayoutParams(-1,0,1));if(homeVisible)vehicleSummary.start();
+        AppEntry music = resolveSlot(1); mediaPanel = new MediaPanel(this, theme, music == null ? "com.google.android.apps.youtube.music" : music.component.getPackageName(), pkg -> openMedia(pkg)); left.addView(mediaPanel, lp(-1, 184)); if (homeVisible) mediaPanel.start();
+
+        FrameLayout mapArea = new FrameLayout(this); mapArea.setBackground(surface(theme.inset, Color.TRANSPARENT, 28)); mapArea.setClipToOutline(true); main.addView(mapArea, new LinearLayout.LayoutParams(0, -1, .63f));
+        if(panePackage==null)panePackage=mapPackage();
+        if(mapHost==null)mapHost=new EmbeddedMapView(this,panePackage);
+        mapHost.selectPackage(panePackage); mapHost.setColors(BG,MUTED);
+        if(mapHost.getParent() instanceof ViewGroup)((ViewGroup)mapHost.getParent()).removeView(mapHost);
+        mapArea.addView(mapHost,new FrameLayout.LayoutParams(-1,-1));
+        space(root, 18); LinearLayout dock = row(); dock.setPadding(dp(10), dp(5), dp(10), dp(5)); dock.setBackground(surface(PANEL, Color.TRANSPARENT, 24));
+        dock.addView(dockButton(mapPackage().equals("com.waze")?"waze":"maps", mapLabel(), mapPackage(), () -> openEmbedded(mapPackage())), new LinearLayout.LayoutParams(0, dp(58), 1));
+        dock.addView(dockButton("music", "Nhạc", music == null ? null : music.component.getPackageName(), () -> openSlot(1)), new LinearLayout.LayoutParams(0, dp(58), 1));
+        AppEntry phone = resolveSlot(2), youtube = resolveSlot(3);
+        dock.addView(dockButton("phone", "Điện thoại", phone == null ? null : phone.component.getPackageName(), () -> openSlot(2)), new LinearLayout.LayoutParams(0, dp(58), 1));
+        dock.addView(dockButton("youtube", "YouTube", youtube == null ? null : youtube.component.getPackageName(), () -> openSlot(3)), new LinearLayout.LayoutParams(0, dp(58), 1));
+        dock.addView(dockButton("apps", "Ứng dụng", null, () -> showApps(null)), new LinearLayout.LayoutParams(0, dp(58), 1));
+        dock.addView(dockButton("settings", "Cài đặt", null, () -> showSettings()), new LinearLayout.LayoutParams(0, dp(58), 1)); root.addView(dock, lp(-1, 68));
+        root.setFocusableInTouchMode(true); root.requestFocus(); setContentView(root); homeRoot=root; updateClock();
+    }
+    private View dockButton(String icon, String label, String pkg, Runnable action) {
+        LinearLayout item = column(); item.setGravity(Gravity.CENTER); clickable(item, Color.TRANSPARENT, Color.TRANSPARENT, 16);
+        Drawable appIcon = null; if (pkg != null) try { appIcon = getPackageManager().getApplicationIcon(pkg); } catch (Exception ignored) {}
+        if (appIcon != null) { ImageView app = new ImageView(this); app.setImageDrawable(appIcon); item.addView(app, lp(28, 28)); }
+        else item.addView(new IconView(icon, WHITE), lp(25, 25));
+        space(item, 6); TextView caption = text(label, 10, MUTED); caption.setGravity(Gravity.CENTER); item.addView(caption); item.setContentDescription(label); item.setOnClickListener(v -> action.run()); return item;
+    }
+    private void openSlot(int slot) { AppEntry app = resolveSlot(slot); if (app == null) Toast.makeText(this, "Chưa chọn ứng dụng. Bạn có thể chọn trong Cài đặt.", Toast.LENGTH_LONG).show(); else launch(app); }
+    private void openMapPackage(String pkg, String label) { Intent intent = getPackageManager().getLaunchIntentForPackage(pkg); if (intent == null) missingApp(label, pkg); else try { startActivity(intent); } catch (RuntimeException e) { Toast.makeText(this, "Không mở được " + label, Toast.LENGTH_LONG).show(); } }
+
+    private TextView smallButton(String title, boolean selected) {
+        TextView button = text(title, 13, selected ? WHITE : MUTED); button.setGravity(Gravity.CENTER); medium(button); clickable(button, selected ? accent : Color.rgb(17, 25, 36), selected ? Color.TRANSPARENT : BORDER, 12); return button;
+    }
+    private View dockItem(final int slot) {
+        LinearLayout item = row(); item.setPadding(dp(18), dp(12), dp(14), dp(12)); clickable(item, PANEL, BORDER, 16); item.addView(new IconView(SLOT_IDS[slot], Color.rgb(190, 204, 221)), lp(27, 27));
+        LinearLayout labels = column(); LinearLayout.LayoutParams labelsParams = new LinearLayout.LayoutParams(0, -2, 1); labelsParams.leftMargin = dp(14); item.addView(labels, labelsParams); TextView title = text(TITLES[slot], 16, WHITE); medium(title); labels.addView(title); space(labels, 6);
+        AppEntry app = resolveSlot(slot); TextView subtitle = text(app == null ? "Chọn ứng dụng" : app.label, 11, MUTED); subtitle.setSingleLine(true); subtitle.setEllipsize(TextUtils.TruncateAt.END); labels.addView(subtitle);
+        item.setContentDescription(TITLES[slot] + ". " + (app == null ? "Chọn ứng dụng" : app.label)); item.setOnClickListener(v -> { AppEntry selected = resolveSlot(slot); if (selected == null) showApps(slot); else launch(selected); }); item.setOnLongClickListener(v -> { showApps(slot); return true; }); return item;
+    }
+    private void missingApp(String label, String pkg) {
+        new AlertDialog.Builder(this).setTitle("Chưa cài " + label).setMessage("Cài " + label + " trên màn hình để dùng chức năng này. Sau đó kết nối ADB companion trong Cài đặt launcher.").setPositiveButton("Mở Google Play", (dialog, which) -> {
+            try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=" + pkg))); }
+            catch (RuntimeException e) { try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=" + pkg))); } catch (RuntimeException ignored) { Toast.makeText(this, "Thiết bị chưa có ứng dụng mở Google Play.", Toast.LENGTH_LONG).show(); } }
+        }).setNegativeButton("Đóng", null).show();
+    }
+
+    private View railButton(String icon, String label, boolean selected, View.OnClickListener listener) {
+        FrameLayout frame = new FrameLayout(this); clickable(frame, selected ? Color.rgb((Color.red(accent) + 40) / 5, (Color.green(accent) + 64) / 5, (Color.blue(accent) + 96) / 5) : Color.TRANSPARENT, Color.TRANSPARENT, 18);
+        IconView image = new IconView(icon, selected ? accent : MUTED); frame.addView(image, new FrameLayout.LayoutParams(dp(28), dp(28), Gravity.CENTER)); frame.setContentDescription(label); frame.setOnClickListener(listener); return frame;
+    }
+
+    private View makeTile(int slot) {
+        boolean primary = slot == 0; int foreground = primary ? BG : WHITE; int tint = primary ? BG : (slot == 1 ? Color.rgb(149, 183, 255) : slot == 2 ? Color.rgb(120, 220, 192) : slot == 3 ? Color.rgb(224, 175, 255) : slot == 4 ? Color.rgb(255, 191, 125) : Color.rgb(141, 207, 240));
+        FrameLayout tile = new FrameLayout(this); clickable(tile, primary ? accent : PANEL, primary ? Color.TRANSPARENT : BORDER, 22);
+        LinearLayout interior = column(); interior.setGravity(Gravity.CENTER_VERTICAL); interior.setPadding(dp(24), dp(18), dp(22), dp(18)); tile.addView(interior, new FrameLayout.LayoutParams(-1, -1));
+        interior.addView(new IconView(SLOT_IDS[slot], tint), lp(37, 37)); space(interior, 15);
+        TextView title = text(TITLES[slot], 22, foreground); medium(title); interior.addView(title); space(interior, 6);
+        AppEntry app = resolveSlot(slot); TextView subtitle = text(app == null ? "Chọn ứng dụng" : app.label, 12, primary ? Color.rgb(53, 75, 34) : MUTED); subtitle.setSingleLine(true); subtitle.setEllipsize(TextUtils.TruncateAt.END); interior.addView(subtitle, lp(-1, -2));
+        IconView arrow = new IconView("arrow", primary ? Color.rgb(54, 78, 34) : Color.rgb(75, 94, 112)); FrameLayout.LayoutParams arrowParams = new FrameLayout.LayoutParams(dp(18), dp(18), Gravity.TOP | Gravity.RIGHT); arrowParams.setMargins(0, dp(22), dp(22), 0); tile.addView(arrow, arrowParams);
+        tile.setContentDescription(TITLES[slot] + ". " + (app == null ? "Chọn ứng dụng" : app.label) + ". Nhấn giữ để đổi ứng dụng."); tile.setDescendantFocusability(ViewGroup.FOCUS_BLOCK_DESCENDANTS);
+        tile.setOnClickListener(v -> { AppEntry current = resolveSlot(slot); if (current == null) showApps(slot); else launch(current); }); tile.setOnLongClickListener(v -> { showApps(slot); return true; }); return tile;
+    }
+
+    private void updateClock() {
+        if (clock == null) return; Date now = new Date(); String clockText = new SimpleDateFormat("HH:mm", VI).format(now); if (!clockText.contentEquals(clock.getText())) clock.setText(clockText);
+        String dateText = new SimpleDateFormat("EEEE, d 'tháng' M", VI).format(now); dateText = dateText.substring(0, 1).toUpperCase(VI) + dateText.substring(1); if (!dateText.contentEquals(date.getText())) date.setText(dateText);
+        int hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY); String greetingText = hour < 11 ? "Chào buổi sáng." : hour < 14 ? "Chào buổi trưa." : hour < 18 ? "Chào buổi chiều." : "Chào buổi tối."; if (greeting != null && !greetingText.contentEquals(greeting.getText())) greeting.setText(greetingText);
+    }
+
+    private String normalized(String value) { return Normalizer.normalize(value.toLowerCase(VI).replace('đ', 'd'), Normalizer.Form.NFD).replaceAll("\\p{M}", ""); }
+    private void loadApps() {
+        apps.clear(); Intent query = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER); HashSet<String> seen = new HashSet<>();
+        for (ResolveInfo info : getPackageManager().queryIntentActivities(query, 0)) {
+            if (info.activityInfo.packageName.equals(getPackageName())) continue;
+            ComponentName component = new ComponentName(info.activityInfo.packageName, info.activityInfo.name);
+            if (seen.add(component.flattenToString())) apps.add(new AppEntry(info.loadLabel(getPackageManager()).toString(), component, info));
+        }
+        Collator collator = Collator.getInstance(VI); Collections.sort(apps, (a, b) -> collator.compare(a.label, b.label));
+    }
+    private AppEntry resolveSlot(int slot) {
+        String saved = preferences.getString(SLOT_IDS[slot], null);
+        if (saved != null) { for (AppEntry app : apps) if (app.component.flattenToString().equals(saved)) return app; return null; }
+        for (String wanted : PACKAGES[slot]) for (AppEntry app : apps) if (app.component.getPackageName().equals(wanted)) return app;
+        for (String wanted : WORDS[slot]) for (AppEntry app : apps) if (normalized(app.label).contains(wanted)) return app;
+        return null;
+    }
+    private String mapPackage(){return preferences.getString("embedded_map_package","com.google.android.apps.maps");}
+    private String mapLabel(){return mapPackage().equals("com.waze")?"Waze":"Google Maps";}
+    private void openEmbedded(String pkg){
+        if(getPackageManager().getLaunchIntentForPackage(pkg)==null){missingApp(pkg.equals("com.google.android.youtube")?"YouTube":pkg.equals("com.google.android.apps.youtube.music")?"YouTube Music":mapLabel(),pkg);return;}
+        panePackage=pkg;mapHost.selectPackage(pkg);mapHost.focusMap();
+    }
+    private void openMedia(String pkg){
+        if(pkg.equals("com.google.android.youtube")||pkg.equals("com.google.android.apps.youtube.music")){chooseMediaLaunch(pkg);return;}
+        for(AppEntry entry:apps)if(entry.component.getPackageName().equals(pkg)){launch(entry);return;}
+        openSlot(1);
+    }
+    private void launch(AppEntry app) {
+        String selected=app.component.getPackageName();
+        if(selected.equals("com.google.android.apps.maps")||selected.equals("com.waze")){preferences.edit().putString("embedded_map_package",selected).commit();panePackage=selected;buildHome();mapHost.focusMap();return;}
+        if(selected.equals("com.google.android.youtube")||selected.equals("com.google.android.apps.youtube.music")){chooseMediaLaunch(selected);return;}
+        try { startActivity(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER).setComponent(app.component).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED)); }
+        catch (RuntimeException error) { Toast.makeText(this, "Không mở được ứng dụng. Bạn hãy chọn lại ứng dụng cho ô này.", Toast.LENGTH_LONG).show(); loadApps(); buildHome(); }
+    }
+    private void chooseMediaLaunch(String pkg){
+        String label=pkg.equals("com.google.android.youtube")?"YouTube":"YouTube Music";
+        if(getPackageManager().getLaunchIntentForPackage(pkg)==null){missingApp(label,pkg);return;}
+        new AlertDialog.Builder(this).setTitle("Mở "+label).setItems(new String[]{"Trong launcher","Mở ứng dụng riêng"},(dialog,which)->{if(which==0)openEmbedded(pkg);else openMediaExternal(pkg);}).setNegativeButton("Hủy",null).show();
+    }
+    private void openMediaExternal(String pkg){
+        Intent intent=getPackageManager().getLaunchIntentForPackage(pkg);if(intent==null)return;
+        // Return the Home pane to navigation before moving the media task to the primary display.
+        if(pkg.equals(panePackage)){panePackage=mapPackage();mapHost.selectPackage(panePackage);}
+        try{android.app.ActivityOptions options=android.app.ActivityOptions.makeBasic().setLaunchDisplayId(0);startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED),options.toBundle());}
+        catch(RuntimeException error){Toast.makeText(this,"Chưa mở được ứng dụng riêng trên firmware này",Toast.LENGTH_LONG).show();}
+    }
+    private boolean isDefaultHome() {
+        ResolveInfo result = getPackageManager().resolveActivity(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), android.content.pm.PackageManager.MATCH_DEFAULT_ONLY);
+        return result != null && result.activityInfo != null && getPackageName().equals(result.activityInfo.packageName);
+    }
+    private void openSettings(String action) {
+        try { startActivity(new Intent(action)); }
+        catch (RuntimeException error) { Toast.makeText(this, "Mở Cài đặt Android > Ứng dụng mặc định > Ứng dụng màn hình chính > MG Home.", Toast.LENGTH_LONG).show(); }
+    }
+
+    private final class AppEntry {
+        final String label; final ComponentName component; final ResolveInfo info;
+        AppEntry(String label, ComponentName component, ResolveInfo info) { this.label = label; this.component = component; this.info = info; }
+        Drawable icon() { return info.loadIcon(getPackageManager()); }
+    }
+    private final class Panel {
+        final Dialog dialog; final LinearLayout body;
+        Panel(String title, String description) {
+            dialog = new Dialog(HomeActivity.this); dialog.requestWindowFeature(Window.FEATURE_NO_TITLE); body = column(); body.setPadding(dp(28), dp(24), dp(28), dp(22)); body.setBackground(surface(BG, BORDER, 22));
+            LinearLayout head = row(); TextView heading = text(title, 24, WHITE); medium(heading); head.addView(heading, new LinearLayout.LayoutParams(0, -2, 1));
+            TextView close = text("Đóng", 14, MUTED); close.setGravity(Gravity.CENTER); clickable(close, PANEL, BORDER, 12); close.setOnClickListener(v -> dialog.dismiss()); head.addView(close, lp(80, 42)); body.addView(head); space(body, 12);
+            TextView caption = text(description, 14, MUTED); body.addView(caption); space(body, 20); dialog.setContentView(body);
+        }
+        void show() {
+            dialog.show(); Window window = dialog.getWindow(); if (window != null) { window.setBackgroundDrawableResource(android.R.color.transparent); window.addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND); window.setDimAmount(.65f); window.setLayout((int)(getResources().getDisplayMetrics().widthPixels * .86f), (int)(getResources().getDisplayMetrics().heightPixels * .84f)); window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE); }
+        }
+    }
+
+    private void showApps(final Integer slot) {
+        loadApps(); Panel panel = new Panel(slot == null ? "Tất cả ứng dụng" : "Ứng dụng cho “" + TITLES[slot] + "”", slot == null ? "Mở nhanh các ứng dụng đã cài trên thiết bị." : "Chọn ứng dụng sẽ mở khi chạm vào ô này.");
+        EditText search = new EditText(this); search.setSingleLine(true); search.setTextColor(WHITE); search.setHintTextColor(MUTED); search.setHint("Tìm ứng dụng…"); search.setTextSize(16); search.setPadding(dp(18), 0, dp(18), 0); search.setBackground(surface(PANEL, BORDER, 12)); panel.body.addView(search, lp(-1, 52)); space(panel.body, 16);
+        AppAdapter adapter = new AppAdapter(slot == null); final TextView empty = text("Không tìm thấy ứng dụng", 16, MUTED); empty.setGravity(Gravity.CENTER);
+        FrameLayout results = new FrameLayout(this); panel.body.addView(results, new LinearLayout.LayoutParams(-1, 0, 1)); results.addView(empty, new FrameLayout.LayoutParams(-1, -1));
+        if (slot == null) {
+            GridView list = new GridView(this); list.setNumColumns(5); list.setVerticalSpacing(dp(14)); list.setHorizontalSpacing(dp(12)); list.setStretchMode(GridView.STRETCH_COLUMN_WIDTH); list.setAdapter(adapter); list.setEmptyView(empty); list.setSelector(new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT)); list.setOnItemClickListener((parent, view, position, id) -> { AppEntry app = adapter.filtered.get(position); panel.dialog.dismiss(); launch(app); }); results.addView(list, new FrameLayout.LayoutParams(-1, -1));
+        } else {
+            ListView list = new ListView(this); list.setDivider(new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT)); list.setDividerHeight(dp(6)); list.setAdapter(adapter); list.setEmptyView(empty); list.setSelector(new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT)); list.setOnItemClickListener((parent, view, position, id) -> { AppEntry app = adapter.filtered.get(position); preferences.edit().putString(SLOT_IDS[slot], app.component.flattenToString()).commit(); panel.dialog.dismiss(); buildHome(); }); results.addView(list, new FrameLayout.LayoutParams(-1, -1));
+            space(panel.body, 14); TextView automatic = text("Tự động chọn ứng dụng phù hợp", 14, accent); automatic.setGravity(Gravity.CENTER); clickable(automatic, PANEL, BORDER, 12); automatic.setOnClickListener(v -> { preferences.edit().remove(SLOT_IDS[slot]).commit(); panel.dialog.dismiss(); buildHome(); }); panel.body.addView(automatic, lp(-1, 48));
+        }
+        search.addTextChangedListener(new TextWatcher() { public void beforeTextChanged(CharSequence s, int start, int count, int after) {} public void onTextChanged(CharSequence s, int start, int before, int count) { adapter.filter(s.toString()); } public void afterTextChanged(Editable value) {} }); panel.show(); panel.body.setFocusableInTouchMode(true); panel.body.requestFocus();
+    }
+
+    private final class AppAdapter extends BaseAdapter {
+        final List<AppEntry> filtered = new ArrayList<>(apps); final boolean grid;
+        AppAdapter(boolean grid) { this.grid = grid; }
+        void filter(String query) { String match = normalized(query.trim()); filtered.clear(); for (AppEntry app : apps) if (normalized(app.label).contains(match) || app.component.getPackageName().toLowerCase(Locale.ROOT).contains(match)) filtered.add(app); notifyDataSetChanged(); }
+        public int getCount() { return filtered.size(); } public Object getItem(int index) { return filtered.get(index); } public long getItemId(int index) { return index; }
+        public View getView(int position, View convertView, ViewGroup parent) {
+            AppEntry app = filtered.get(position); LinearLayout item = grid ? column() : row(); item.setPadding(dp(16), dp(12), dp(16), dp(12)); item.setGravity(grid ? Gravity.CENTER : Gravity.CENTER_VERTICAL); item.setBackground(surface(PANEL, BORDER, 14));
+            ImageView icon = new ImageView(HomeActivity.this); icon.setImageDrawable(app.icon()); item.addView(icon, lp(grid ? 46 : 40, grid ? 46 : 40));
+            if (grid) { space(item, 12); TextView label = text(app.label, 14, WHITE); label.setGravity(Gravity.CENTER); label.setMaxLines(2); label.setEllipsize(TextUtils.TruncateAt.END); item.addView(label, lp(-1, 40)); item.setLayoutParams(new GridView.LayoutParams(-1, dp(126))); }
+            else { LinearLayout labels = column(); LinearLayout.LayoutParams labelsParams = new LinearLayout.LayoutParams(0, -2, 1); labelsParams.leftMargin = dp(18); item.addView(labels, labelsParams); TextView label = text(app.label, 17, WHITE); medium(label); labels.addView(label); space(labels, 5); TextView pkg = text(app.component.getPackageName(), 12, MUTED); pkg.setSingleLine(true); pkg.setEllipsize(TextUtils.TruncateAt.END); labels.addView(pkg); item.setLayoutParams(new ListView.LayoutParams(-1, dp(78))); }
+            item.setContentDescription(app.label); return item;
+        }
+    }
+
+    private void showSettings() {
+        Panel panel = new Panel("Cài đặt", "Cá nhân hóa không gian của bạn."); ScrollView scroll = new ScrollView(this); LinearLayout settings = column(); scroll.addView(settings); panel.body.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1));
+        settings.addView(settingRow("home", "Màn hình chính mặc định", isDefaultHome() ? "Đang dùng MG Home Preview" : "Chọn MG Home Preview", () -> { panel.dialog.dismiss(); openSettings(Settings.ACTION_HOME_SETTINGS); })); space(settings, 20);
+        TextView appearanceLabel = text("GIAO DIỆN", 11, MUTED); appearanceLabel.setLetterSpacing(.12f); settings.addView(appearanceLabel); space(settings, 12);
+        LinearLayout appearance = row(); String[] toneNames = {"Sáng", "Tối"};
+        for (int i=0; i<2; i++) { final boolean light = i==0; boolean selected = theme.light==light; TextView choice = text((selected ? "✓  " : "") + toneNames[i], 17, selected ? accent : WHITE); choice.setGravity(Gravity.CENTER); clickable(choice, selected ? theme.inset : PANEL, selected ? accent : BORDER, 16); LinearLayout.LayoutParams toneParams = new LinearLayout.LayoutParams(0, dp(58), 1); if (i==0) toneParams.rightMargin=dp(12); appearance.addView(choice,toneParams); choice.setContentDescription("Giao diện " + toneNames[i].toLowerCase(VI)); choice.setOnClickListener(v -> { preferences.edit().putBoolean("light_theme", light).commit(); panel.dialog.dismiss(); buildHome(); }); } settings.addView(appearance); space(settings,22);
+        TextView colorLabel = text("MÀU NHẤN", 11, MUTED); colorLabel.setLetterSpacing(.12f); settings.addView(colorLabel); space(settings, 12); LinearLayout colors = row();
+        int[] palette = {Color.rgb(222, 61, 72), Color.rgb(73, 173, 204), Color.rgb(184, 146, 98)}; String[] names = {"Đỏ", "Xanh", "Đồng"};
+        for (int i = 0; i < palette.length; i++) { final int color = palette[i]; TextView option = text(names[i] + (accent == color ? "  ✓" : ""), 15, color); option.setGravity(Gravity.CENTER); clickable(option, PANEL, accent == color ? color : BORDER, 12); LinearLayout.LayoutParams colorParams = new LinearLayout.LayoutParams(0, dp(48), 1); colorParams.rightMargin = dp(10); colors.addView(option, colorParams); option.setOnClickListener(v -> { accent = color; preferences.edit().putInt("accent", color).commit(); panel.dialog.dismiss(); buildHome(); }); } settings.addView(colors); space(settings, 22);
+        settings.addView(settingRow("maps","Ứng dụng bản đồ trên Home",mapLabel(),()->{panel.dialog.dismiss();new AlertDialog.Builder(this).setTitle("Bản đồ trong Home").setSingleChoiceItems(new String[]{"Google Maps","Waze"},mapPackage().equals("com.waze")?1:0,(dialog,which)->{preferences.edit().putString("embedded_map_package",which==0?"com.google.android.apps.maps":"com.waze").commit();dialog.dismiss();panePackage=mapPackage();buildHome();}).setNegativeButton("Đóng",null).show();}));space(settings,8);
+        boolean installed=getPackageManager().getLaunchIntentForPackage(mapPackage())!=null;
+        settings.addView(settingRow("maps","Kết nối bản đồ native",mapHost.status(),()->{panel.dialog.dismiss();if(!installed){missingApp(mapLabel(),mapPackage());return;}new AlertDialog.Builder(this).setTitle("Bản đồ trong Home").setMessage(mapHost.status()+"\n\nCompanion được khởi động bằng Start-Navigation-ADB.ps1. Sau khi Android khởi động lại, chạy lại script. Google Maps và Waze dùng giao diện tìm kiếm riêng ngay trong khung.").setPositiveButton("Kết nối lại",(d,w)->mapHost.connect()).setNegativeButton("Đóng",null).show();}));space(settings,8);
+        settings.addView(settingRow("settings","Cài đặt "+mapLabel(),"Quyền vị trí, âm thanh và giao diện của ứng dụng",()->{panel.dialog.dismiss();if(!installed){missingApp(mapLabel(),mapPackage());return;}startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,Uri.parse("package:"+mapPackage())));}));space(settings,8);
+        settings.addView(settingRow("music", "Điều khiển nhạc và video", "YouTube / YouTube Music qua companion", () -> { panel.dialog.dismiss();new AlertDialog.Builder(this).setTitle("Điều khiển trình phát").setMessage("YouTube và YouTube Music dùng ADB companion để đọc tên bài, ảnh bìa, tiến độ và điều khiển phát. Không cần cấp quyền đọc toàn bộ thông báo cho hai ứng dụng này.\n\nCác trình phát khác có thể dùng quyền truy cập thông báo tùy chọn của Android.").setPositiveButton("Đóng",null).setNeutralButton("Trình phát khác",(d,w)->openSettings(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)).show(); })); space(settings, 22);
+        settings.addView(settingRow("car", "Nguồn thông tin xe · CAN / OBD", "Tự kết nối CAN TX8 và ELM327 Bluetooth SPP", () -> {panel.dialog.dismiss();new vn.tx8.vehicle.VehiclePanel(this,theme,true).show();}));space(settings,8);
+        settings.addView(settingRow("music", "Âm lượng đa phương tiện", "Điều chỉnh âm lượng Android", () -> {panel.dialog.dismiss();showVolume();}));space(settings,22);
+        TextView shortcutLabel = text("ỨNG DỤNG", 11, MUTED); shortcutLabel.setLetterSpacing(.12f); settings.addView(shortcutLabel); space(settings, 12);
+        for (int i = 1; i < SLOT_IDS.length; i++) { final int slot = i; AppEntry app = resolveSlot(slot); settings.addView(settingRow(SLOT_IDS[i], TITLES[i], app == null ? "Chưa chọn ứng dụng" : app.label, () -> { panel.dialog.dismiss(); showApps(slot); })); space(settings, 8); }
+        space(settings, 12); settings.addView(settingRow("settings", "Cài đặt Android", "Kết nối, âm thanh và cài đặt hệ thống", () -> { panel.dialog.dismiss(); openSettings(Settings.ACTION_SETTINGS); })); space(settings, 20);
+        TextView about = text("MG Home Preview · 0.7.3\nGoogle Maps hoặc Waze chạy native trong Home qua ADB companion. Chưa xác nhận trên TX8 thật. Thông tin CAN chờ kiểm tra trên TX8 thật.\nẢnh xe là render minh họa, không phải mô hình 3D tương tác.", 12, MUTED); about.setLineSpacing(dp(5), 1); settings.addView(about); panel.show();
+    }
+    private void showVolume(){
+        android.media.AudioManager audio=(android.media.AudioManager)getSystemService(AUDIO_SERVICE);
+        Panel panel=new Panel("Âm lượng đa phương tiện","Áp dụng cho nhạc, video và âm thanh dẫn đường dùng luồng media của Android.");
+        android.widget.SeekBar bar=new android.widget.SeekBar(this);bar.setMax(audio.getStreamMaxVolume(android.media.AudioManager.STREAM_MUSIC));bar.setProgress(audio.getStreamVolume(android.media.AudioManager.STREAM_MUSIC));bar.setContentDescription("Âm lượng đa phương tiện");
+        TextView value=text(bar.getProgress()+" / "+bar.getMax(),24,WHITE);panel.body.addView(value);space(panel.body,20);panel.body.addView(bar,lp(-1,64));
+        bar.setOnSeekBarChangeListener(new android.widget.SeekBar.OnSeekBarChangeListener(){public void onStartTrackingTouch(android.widget.SeekBar b){}public void onStopTrackingTouch(android.widget.SeekBar b){}public void onProgressChanged(android.widget.SeekBar b,int n,boolean user){if(user)audio.setStreamVolume(android.media.AudioManager.STREAM_MUSIC,n,0);value.setText(n+" / "+b.getMax());}});panel.show();
+    }
+    private void showVehicleInfo(){new vn.tx8.vehicle.VehiclePanel(this,theme,false).show();}
+    private View settingRow(String icon, String title, String detail, Runnable action) {
+        LinearLayout item = row(); item.setPadding(dp(18), dp(12), dp(18), dp(12)); clickable(item, PANEL, BORDER, 14); item.addView(new IconView(icon, accent), lp(28, 28)); LinearLayout labels = column(); LinearLayout.LayoutParams labelParams = new LinearLayout.LayoutParams(0, -2, 1); labelParams.leftMargin = dp(18); item.addView(labels, labelParams);
+        TextView heading = text(title, 17, WHITE); medium(heading); labels.addView(heading); space(labels, 6); labels.addView(text(detail, 13, MUTED)); item.addView(new IconView("arrow", MUTED), lp(18, 18)); item.setOnClickListener(v -> action.run()); item.setContentDescription(title + ". " + detail); return item;
+    }
+
+    private final class RoadArt extends View {
+        final Paint paint = new Paint(3); RoadArt() { super(HomeActivity.this); }
+        @Override protected void onDraw(Canvas canvas) {
+            super.onDraw(canvas); float w = getWidth(), h = getHeight(); paint.setStyle(Paint.Style.FILL); paint.setShader(new LinearGradient(0, 0, w, h, Color.rgb(26, 40, 52), Color.rgb(14, 24, 33), Shader.TileMode.CLAMP)); canvas.drawRect(0, 0, w, h, paint); paint.setShader(null);
+            canvas.save(); canvas.translate(w * .50f, h * .69f); canvas.rotate(-28); paint.setStyle(Paint.Style.STROKE); paint.setStrokeWidth(dp(2));
+            for (int i = 0; i < 5; i++) { paint.setColor(Color.argb(10 + i * 3, Color.red(accent), Color.green(accent), Color.blue(accent))); Path road = new Path(); road.moveTo(-w, h * .2f + i * dp(24)); road.cubicTo(-w * .4f, -h * .05f + i * dp(24), w * .1f, h * .4f + i * dp(24), w, h * .12f + i * dp(24)); canvas.drawPath(road, paint); }
+            canvas.restore(); paint.setStyle(Paint.Style.FILL);
+        }
+    }
+    private final class IconView extends View {
+        final String type; final int color; final Paint paint = new Paint(3);
+        IconView(String type, int color) { super(HomeActivity.this); this.type = type; this.color = color; setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO); }
+        private void line(Canvas c, float a, float b, float d, float e) { c.drawLine(a, b, d, e, paint); }
+        @Override protected void onDraw(Canvas c) {
+            super.onDraw(c); c.save(); c.scale(getWidth()/64f, getHeight()/64f); paint.setColor(color); paint.setStrokeWidth(3.5f); paint.setStrokeCap(Paint.Cap.ROUND); paint.setStrokeJoin(Paint.Join.ROUND); paint.setStyle(Paint.Style.STROKE); Path p = new Path();
+            switch (type) {
+                case "maps": p.moveTo(32, 7); p.lineTo(52, 54); p.lineTo(32, 43); p.lineTo(12, 54); p.close(); c.drawPath(p, paint); line(c, 32, 8, 32, 43); break;
+                case "waze": c.drawRoundRect(new RectF(8, 13, 56, 49), 16, 16, paint); line(c, 17, 45, 12, 55); c.drawCircle(23, 30, 2, paint); c.drawCircle(42, 30, 2, paint); c.drawArc(new RectF(22, 26, 42, 42), 20, 140, false, paint); break;
+                case "music": line(c, 26, 47, 26, 16); line(c, 26, 16, 51, 10); line(c, 51, 10, 51, 41); line(c, 26, 25, 51, 19); c.drawOval(new RectF(10, 42, 26, 54), paint); c.drawOval(new RectF(35, 36, 51, 48), paint); break;
+                case "phone": p.moveTo(15, 9); p.lineTo(25, 21); p.lineTo(19, 28); p.cubicTo(22, 36, 28, 42, 36, 45); p.lineTo(43, 39); p.lineTo(55, 49); p.cubicTo(52, 60, 42, 58, 31, 51); p.cubicTo(18, 43, 5, 26, 8, 15); p.close(); c.drawPath(p, paint); break;
+                case "youtube": c.drawRoundRect(new RectF(6,16,58,49),10,10,paint);p.moveTo(27,25);p.lineTo(41,32);p.lineTo(27,40);p.close();c.drawPath(p,paint);break;
+                case "car":c.drawRoundRect(new RectF(8,28,56,47),5,5,paint);p.moveTo(14,28);p.lineTo(21,16);p.lineTo(44,16);p.lineTo(51,28);c.drawPath(p,paint);c.drawCircle(18,49,5,paint);c.drawCircle(47,49,5,paint);break;
+                case "carlink": c.drawRoundRect(new RectF(12, 6, 39, 57), 5, 5, paint); line(c, 22, 12, 29, 12); line(c, 23, 50, 28, 50); p.moveTo(43, 23); p.cubicTo(55, 23, 55, 39, 45, 39); p.moveTo(42, 30); p.cubicTo(32, 30, 32, 45, 44, 45); c.drawPath(p, paint); break;
+                case "radio": c.drawRoundRect(new RectF(7, 22, 57, 53), 5, 5, paint); line(c, 14, 21, 47, 9); c.drawCircle(43, 37, 9, paint); line(c, 15, 31, 25, 31); line(c, 15, 38, 25, 38); line(c, 15, 45, 21, 45); break;
+                case "apps": for (int x = 0; x < 3; x++) for (int y = 0; y < 3; y++) c.drawRoundRect(new RectF(10 + x * 17, 10 + y * 17, 20 + x * 17, 20 + y * 17), 2, 2, paint); break;
+                case "home": p.moveTo(8, 29); p.lineTo(32, 9); p.lineTo(56, 29); p.moveTo(15, 25); p.lineTo(15, 54); p.lineTo(49, 54); p.lineTo(49, 25); p.moveTo(26, 54); p.lineTo(26, 37); p.lineTo(38, 37); p.lineTo(38, 54); c.drawPath(p, paint); break;
+                case "settings": c.drawCircle(32, 32, 18, paint); c.drawCircle(32, 32, 7, paint); for (int i = 0; i < 8; i++) { c.save(); c.rotate(i * 45, 32, 32); line(c, 32, 7, 32, 13); c.restore(); } break;
+                default: line(c, 17, 47, 47, 17); line(c, 23, 17, 47, 17); line(c, 47, 17, 47, 41); break;
+            }
+            c.restore();
+        }
+    }
+}
