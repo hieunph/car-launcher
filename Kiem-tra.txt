@@ -1,5 +1,20 @@
 MG HOME 0.7.3 — KIỂM TRA 09/12/2026
 
+CẬP NHẬT UI 10/12/2026 · versionCode11 / 0.7.3-ui
+- Build và ký v2/v3 thành công; cài cập nhật trên máy ảo Android10.
+- Quan sát Home ở cả Sáng và Tối: tốc độ, bốn lốp, ảnh xe, media, bản đồ
+  và ô cảnh báo riêng hiển thị trong bố cục 1920x1200.
+- Chạm ô cảnh báo mở chi tiết: giới hạn tốc độ, biển báo, khoảng cách.
+- Ô cảnh báo và chi tiết ghi Chưa kết nối; không dựng biển/tốc độ cảnh báo giả.
+- Cài đặt > Ô cảnh báo tốc độ: Ẩn làm bản đồ mở rộng; Hiện khôi phục ô.
+- Hộp lựa chọn mở YouTube vẫn hiển thị trong bố cục mới.
+- YouTube Music render trong khung mới cùng ô cảnh báo bên dưới;
+  thẻ Home nhận metadata thật. Không thấy crash launcher sau cold boot/cài cập nhật.
+- WYN2.4.0 cài riêng từ Google Play, x86_64. Không có AppWidget provider
+  trong bản đã cài. Theo yêu cầu hiện tại chỉ phát triển UI, chưa tích hợp
+  WYN vào companion/khung cảnh báo và chưa thử cảnh báo thực ngoài đường.
+- Mã nguồn và tài liệu được đưa lên github.com/hieunph/car-launcher.
+
 MÔI TRƯỜNG
 Android 10/API29 Google Play x86_64, 1920x1200, density240,
 RAM4GB, 8vCPU, /data32GiB, Android Emulator35.6.11.

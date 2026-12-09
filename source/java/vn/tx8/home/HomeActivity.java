@@ -158,12 +158,14 @@ public class HomeActivity extends Activity {
         vehicleSummary=new VehicleSummary(this,theme,()->showVehicleInfo());left.addView(vehicleSummary,new LinearLayout.LayoutParams(-1,0,1));if(homeVisible)vehicleSummary.start();
         AppEntry music = resolveSlot(1); mediaPanel = new MediaPanel(this, theme, music == null ? "com.google.android.apps.youtube.music" : music.component.getPackageName(), pkg -> openMedia(pkg)); left.addView(mediaPanel, lp(-1, 184)); if (homeVisible) mediaPanel.start();
 
-        FrameLayout mapArea = new FrameLayout(this); mapArea.setBackground(surface(theme.inset, Color.TRANSPARENT, 28)); mapArea.setClipToOutline(true); main.addView(mapArea, new LinearLayout.LayoutParams(0, -1, .63f));
+        LinearLayout right=column();main.addView(right,new LinearLayout.LayoutParams(0,-1,.63f));
+        FrameLayout mapArea = new FrameLayout(this); mapArea.setBackground(surface(theme.inset, Color.TRANSPARENT, 28)); mapArea.setClipToOutline(true); right.addView(mapArea,new LinearLayout.LayoutParams(-1,0,1));
         if(panePackage==null)panePackage=mapPackage();
         if(mapHost==null)mapHost=new EmbeddedMapView(this,panePackage);
         mapHost.selectPackage(panePackage); mapHost.setColors(BG,MUTED);
         if(mapHost.getParent() instanceof ViewGroup)((ViewGroup)mapHost.getParent()).removeView(mapHost);
         mapArea.addView(mapHost,new FrameLayout.LayoutParams(-1,-1));
+        if(preferences.getBoolean("speed_warning_widget",true)){space(right,12);right.addView(new SpeedWarningCard(this,theme,()->showSpeedWarning()),lp(-1,88));}
         space(root, 18); LinearLayout dock = row(); dock.setPadding(dp(10), dp(5), dp(10), dp(5)); dock.setBackground(surface(PANEL, Color.TRANSPARENT, 24));
         dock.addView(dockButton(mapPackage().equals("com.waze")?"waze":"maps", mapLabel(), mapPackage(), () -> openEmbedded(mapPackage())), new LinearLayout.LayoutParams(0, dp(58), 1));
         dock.addView(dockButton("music", "Nhạc", music == null ? null : music.component.getPackageName(), () -> openSlot(1)), new LinearLayout.LayoutParams(0, dp(58), 1));
@@ -340,6 +342,8 @@ public class HomeActivity extends Activity {
         settings.addView(settingRow("settings","Cài đặt "+mapLabel(),"Quyền vị trí, âm thanh và giao diện của ứng dụng",()->{panel.dialog.dismiss();if(!installed){missingApp(mapLabel(),mapPackage());return;}startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,Uri.parse("package:"+mapPackage())));}));space(settings,8);
         settings.addView(settingRow("music", "Điều khiển nhạc và video", "YouTube / YouTube Music qua companion", () -> { panel.dialog.dismiss();new AlertDialog.Builder(this).setTitle("Điều khiển trình phát").setMessage("YouTube và YouTube Music dùng ADB companion để đọc tên bài, ảnh bìa, tiến độ và điều khiển phát. Không cần cấp quyền đọc toàn bộ thông báo cho hai ứng dụng này.\n\nCác trình phát khác có thể dùng quyền truy cập thông báo tùy chọn của Android.").setPositiveButton("Đóng",null).setNeutralButton("Trình phát khác",(d,w)->openSettings(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)).show(); })); space(settings, 22);
         settings.addView(settingRow("car", "Nguồn thông tin xe · CAN / OBD", "Tự kết nối CAN TX8 và ELM327 Bluetooth SPP", () -> {panel.dialog.dismiss();new vn.tx8.vehicle.VehiclePanel(this,theme,true).show();}));space(settings,8);
+        boolean warningVisible=preferences.getBoolean("speed_warning_widget",true);
+        settings.addView(settingRow("car","Ô cảnh báo tốc độ",warningVisible?"Đang hiển thị · WYN chờ kết nối":"Đang ẩn",()->{new AlertDialog.Builder(this).setTitle("Ô cảnh báo tốc độ").setSingleChoiceItems(new String[]{"Hiển thị trên Home","Ẩn khỏi Home"},warningVisible?0:1,(d,n)->{preferences.edit().putBoolean("speed_warning_widget",n==0).commit();d.dismiss();panel.dialog.dismiss();buildHome();}).setNegativeButton("Đóng",null).show();}));space(settings,8);
         settings.addView(settingRow("music", "Âm lượng đa phương tiện", "Điều chỉnh âm lượng Android", () -> {panel.dialog.dismiss();showVolume();}));space(settings,22);
         TextView shortcutLabel = text("ỨNG DỤNG", 11, MUTED); shortcutLabel.setLetterSpacing(.12f); settings.addView(shortcutLabel); space(settings, 12);
         for (int i = 1; i < SLOT_IDS.length; i++) { final int slot = i; AppEntry app = resolveSlot(slot); settings.addView(settingRow(SLOT_IDS[i], TITLES[i], app == null ? "Chưa chọn ứng dụng" : app.label, () -> { panel.dialog.dismiss(); showApps(slot); })); space(settings, 8); }
@@ -354,6 +358,12 @@ public class HomeActivity extends Activity {
         bar.setOnSeekBarChangeListener(new android.widget.SeekBar.OnSeekBarChangeListener(){public void onStartTrackingTouch(android.widget.SeekBar b){}public void onStopTrackingTouch(android.widget.SeekBar b){}public void onProgressChanged(android.widget.SeekBar b,int n,boolean user){if(user)audio.setStreamVolume(android.media.AudioManager.STREAM_MUSIC,n,0);value.setText(n+" / "+b.getMax());}});panel.show();
     }
     private void showVehicleInfo(){new vn.tx8.vehicle.VehiclePanel(this,theme,false).show();}
+    private void showSpeedWarning(){
+        Panel panel=new Panel("Cảnh báo tốc độ","WYN · Chưa kết nối");
+        String[] labels={"Giới hạn tốc độ","Biển báo tiếp theo","Khoảng cách"};String[] values={"— km/h","—","— m"};
+        for(int i=0;i<labels.length;i++){LinearLayout line=row();line.setPadding(dp(18),dp(18),dp(18),dp(18));line.setBackground(surface(PANEL,BORDER,14));line.addView(text(labels[i],17,MUTED),new LinearLayout.LayoutParams(0,-2,1));TextView value=text(values[i],24,WHITE);medium(value);line.addView(value);panel.body.addView(line,lp(-1,-2));space(panel.body,12);}
+        TextView note=text("Giao diện đã sẵn sàng. Dữ liệu cảnh báo WYN sẽ được kết nối ở bước tiếp theo.",14,MUTED);note.setLineSpacing(dp(5),1);panel.body.addView(note);panel.show();
+    }
     private View settingRow(String icon, String title, String detail, Runnable action) {
         LinearLayout item = row(); item.setPadding(dp(18), dp(12), dp(18), dp(12)); clickable(item, PANEL, BORDER, 14); item.addView(new IconView(icon, accent), lp(28, 28)); LinearLayout labels = column(); LinearLayout.LayoutParams labelParams = new LinearLayout.LayoutParams(0, -2, 1); labelParams.leftMargin = dp(18); item.addView(labels, labelParams);
         TextView heading = text(title, 17, WHITE); medium(heading); labels.addView(heading); space(labels, 6); labels.addView(text(detail, 13, MUTED)); item.addView(new IconView("arrow", MUTED), lp(18, 18)); item.setOnClickListener(v -> action.run()); item.setContentDescription(title + ". " + detail); return item;

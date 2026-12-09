@@ -18,6 +18,14 @@ Chi tiết nguồn thực sự hỗ trợ và giới hạn: CAN-va-OBD.txt.
 Cài đặt > Giao diện chọn Sáng/Tối và màu nhấn; cấu hình không đặt trên Home.
 Hình xe là render tĩnh, chưa phải mô hình 3D xoay tương tác.
 
+GIAO DIỆN CẢNH BÁO TỐC ĐỘ · 0.7.3-ui
+Ô cảnh báo riêng nằm dưới khung bản đồ/media. Biển giới hạn và khoảng cách
+hiển thị — khi chưa kết nối; không phải cảnh báo đang hoạt động.
+Chạm ô mở trang chi tiết. Cài đặt > Ô cảnh báo tốc độ để ẩn/hiện trên Home.
+Theo thứ tự phát triển hiện tại: làm UI trước, tích hợp WYN sau.
+WYN 2.4.0 đã cài riêng từ Google Play trên máy ảo; chưa kết nối dữ liệu vào launcher.
+Không cần mở WYN để xem thử giao diện mới.
+
 CÀI THỬ ANDROID 10
 powershell -ExecutionPolicy Bypass -File .\Start-Navigation-ADB.ps1 -Serial <serial-ADB>
 Script cài APK và companion cùng phiên bản, không tự đổi Home mặc định trên xe.

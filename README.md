@@ -6,6 +6,7 @@ Launcher Android native dành cho màn hình Texpad TX8 Limited, thiết kế th
 - YouTube và YouTube Music có lựa chọn mở trong launcher hoặc ứng dụng riêng.
 - Khung ứng dụng native cho Google Maps/Waze/YouTube/Music qua ADB companion; không dùng WebView.
 - Tốc độ và áp suất bốn lốp ngay trên Home; chạm hình xe xem thông số chi tiết.
+- Ô cảnh báo tốc độ riêng dưới bản đồ/media, hỗ trợ sáng/tối và ẩn/hiện trong Cài đặt. UI WYN hiện hiển thị trạng thái chưa kết nối.
 - Bộ đọc CAN FYT MG HS và OBD ELM327 Bluetooth Classic SPP, quản lý nguồn và tự kết nối lại.
 
 CAN/OBD đã có kiểm tra giao thức và dữ liệu mẫu. **Chưa xác nhận trên TX8, hộp CAN hoặc ELM327 thật.** Áp suất lốp cần CAN tương thích; bộ PID OBD chuẩn trong bản này không cung cấp TPMS. Không có dữ liệu thì hiển thị dấu “—”. WYN đang ở giai đoạn thiết kế giao diện, tích hợp dữ liệu thực sẽ làm sau.

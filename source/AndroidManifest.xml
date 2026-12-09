@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="vn.tx8.waze.preview" android:versionCode="10" android:versionName="0.7.3-vehicle">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="vn.tx8.waze.preview" android:versionCode="11" android:versionName="0.7.3-ui">
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="29" />
     <uses-permission android:name="android.permission.BLUETOOTH" />
     <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" />
