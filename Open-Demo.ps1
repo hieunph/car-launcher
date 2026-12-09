@@ -3,6 +3,7 @@ $adb=Join-Path $env:LOCALAPPDATA 'Android\Sdk\platform-tools\adb.exe'
 $devices=& $adb devices 2>&1 | Out-String
 if($devices -notmatch 'emulator-5580\s+device') {
     $labScript=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..\Texpad-TX8-Lab\Start-TX8-Lab.ps1'))
+    if(!(Test-Path -LiteralPath $labScript)){$labScript=Join-Path $PSScriptRoot 'lab\Start-TX8-Lab.ps1'}
     if(!(Test-Path -LiteralPath $labScript)){throw 'Mở máy ảo Android10 đã tạo, rồi chạy Start-Navigation-ADB.ps1 với serial máy ảo.'}
     & $labScript
     $deadline=(Get-Date).AddMinutes(2)

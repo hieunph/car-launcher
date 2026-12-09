@@ -1,0 +1,11 @@
+{
+  "bootCompleted": "1",
+  "androidRelease": "10",
+  "api": "29",
+  "abi": "x86_64",
+  "display": "Physical size: 1920x1200",
+  "density": "Physical density: 240",
+  "memory": "MemTotal:        4034932 kB\r\nMemFree:          722108 kB\r\nMemAvailable:    2049792 kB",
+  "cpus": "0-7",
+  "dataPartition": "Filesystem     Size  Used Avail Use% Mounted on\r\n/dev/block/vdc  31G  109M   31G   1% /data"
+}

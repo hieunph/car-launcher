@@ -9,8 +9,13 @@ local.properties
 .build/
 .test-build/
 .binder-test-build/
-Screenshots/
+.local/
 .idea/
 .vscode/
 Thumbs.db
 .DS_Store
+
+# Published builds are kept separately from generated root build outputs.
+!releases/**/*.apk
+!releases/**/*.idsig
+!releases/**/*.zip

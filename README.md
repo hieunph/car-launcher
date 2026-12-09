@@ -50,3 +50,5 @@ Bộ core có 36 kiểm tra; Binder có 26 kiểm tra trên Android với fixtur
 Hướng dẫn sử dụng: [Huong-dan.txt](Huong-dan.txt). Phạm vi CAN/OBD và tham chiếu giao thức: [CAN-va-OBD.txt](CAN-va-OBD.txt). Nguồn tài nguyên và ghi chú hình xe: [ASSETS.txt](source/ASSETS.txt). Hình xe là render bitmap tĩnh, không phải mô hình 3D tương tác. MG và tên/biểu tượng các ứng dụng thuộc chủ sở hữu tương ứng; dự án không đại diện cho các hãng đó.
 
 Khảo sát WYN: [kết quả thử bong bóng và phân tích khả năng làm cầu nối](docs/WYN-integration.md). Bong bóng WYN đã chạy trên Home, còn ô cảnh báo do launcher vẽ chưa nhận dữ liệu WYN.
+
+Tệp bàn giao: [APK và gói ZIP 0.7.3](releases/0.7.3/README.md). Ảnh giao diện nằm trong [Screenshots](Screenshots); cấu hình và script máy ảo trong [lab](lab/README.md).

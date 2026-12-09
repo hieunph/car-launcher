@@ -1,0 +1,32 @@
+{
+  "name": "Texpad TX8 Limited UI Lab",
+  "purpose": "Launcher development and Android application UI compatibility testing",
+  "android": {
+    "release": "10",
+    "api": 29,
+    "image": "google_apis_playstore",
+    "abi": "x86_64"
+  },
+  "display": {
+    "width": 1920,
+    "height": 1200,
+    "orientation": "landscape",
+    "densityDpi": 240,
+    "densityNote": "Provisional; measure wm density on the real head unit before final UI acceptance."
+  },
+  "resources": {
+    "ramMiB": 4096,
+    "virtualCpus": 8,
+    "dataPartitionGiB": 32
+  },
+  "limitations": [
+    "x86_64 virtual CPU does not reproduce UIS7862 ARM architecture, clock rate, GPU or performance.",
+    "The 32 GiB data partition is an approximate storage configuration, not a duplicate of the head unit partition layout.",
+    "No Texpad firmware, original launcher or vendor services are included.",
+    "MCU, CAN, steering wheel buttons, reverse camera, 360 camera, DSP, vehicle radio, Bluetooth stack and Car Link require real-device testing.",
+    "ARM-only vendor APKs and privileged system integrations may not work in this image."
+  ],
+  "imageSource": "https://dl.google.com/android/repository/sys-img/google_apis_playstore/x86_64-29_r09.zip",
+  "imageSha1": "96569c901288b5c29f3699c481ac491eadf368d1",
+  "emulatorRuntime": "35.6.11 (13610412), isolated workspace copy; original SDK emulator preserved"
+}
