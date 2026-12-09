@@ -15,6 +15,18 @@ CẬP NHẬT UI 10/12/2026 · versionCode11 / 0.7.3-ui
   WYN vào companion/khung cảnh báo và chưa thử cảnh báo thực ngoài đường.
 - Mã nguồn và tài liệu được đưa lên github.com/hieunph/car-launcher.
 
+KHẢO SÁT WYN SAU UI · 10/12/2026
+- WYN gốc2.4.0 mở được; thấy banner quảng cáo trong màn hình chính.
+- Bong bóng chính thức xuất hiện trên MG Home trong khi Music hiển thị,
+  và tiếp tục hiện sau khi chuyển sang Maps.
+- Android xác nhận OverlayService và GeolocatorLocationService của WYN
+  foreground, cửa sổ APPLICATION_OVERLAY trên display0, quyền overlay allow.
+- Inspect-WYN.ps1 chạy thành công, không có AppWidget provider.
+- Phân tích bản sao APK xác định kênh trạng thái nội bộ và kiểm tra host
+  Android Auto. Chưa sửa hoặc ký lại APK; chưa nối dữ liệu vào SpeedWarningCard.
+- Chưa xác nhận cảnh báo khi xe chuyển động hoặc giá trị biển báo ngoài đường.
+  Xem docs/WYN-integration.md để phân biệt đường đã thử và phương án nghiên cứu.
+
 MÔI TRƯỜNG
 Android 10/API29 Google Play x86_64, 1920x1200, density240,
 RAM4GB, 8vCPU, /data32GiB, Android Emulator35.6.11.

@@ -26,6 +26,13 @@ Theo thứ tự phát triển hiện tại: làm UI trước, tích hợp WYN sa
 WYN 2.4.0 đã cài riêng từ Google Play trên máy ảo; chưa kết nối dữ liệu vào launcher.
 Không cần mở WYN để xem thử giao diện mới.
 
+DÙNG WYN SONG SONG HIỆN TẠI
+WYN > Điều chỉnh > Bong bóng cảnh báo > Tự động popup, cho phép hiển thị
+trên ứng dụng khác khi Android yêu cầu. Quay lại màn hình chính WYN rồi nhấn Home.
+Bong bóng của WYN đã hiển thị trên MG Home khi dùng Maps/Music trong máy ảo.
+Đây là cửa sổ WYN riêng, chưa đưa số liệu vào ô cảnh báo launcher. Quảng cáo vẫn
+do WYN quản lý. Chưa kiểm tra cảnh báo khi chạy xe thật; xem docs/WYN-integration.md.
+
 CÀI THỬ ANDROID 10
 powershell -ExecutionPolicy Bypass -File .\Start-Navigation-ADB.ps1 -Serial <serial-ADB>
 Script cài APK và companion cùng phiên bản, không tự đổi Home mặc định trên xe.
