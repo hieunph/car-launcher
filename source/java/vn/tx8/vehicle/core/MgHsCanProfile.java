@@ -4,6 +4,7 @@ package vn.tx8.vehicle.core;
 public final class MgHsCanProfile {
     public static boolean matches(int id){return id==852241||id==1048849;}
     public static final int[] CODES={0,1,2,3,4,5,160,161,162,163,172};
+    public static boolean supports(Metric metric){return metric==Metric.TIRE_FL||metric==Metric.TIRE_FR||metric==Metric.TIRE_RL||metric==Metric.TIRE_RR;}
     private MgHsCanProfile(){}
     public static Double tireKpa(int raw,int unit){
         if(raw<=0||raw==255||raw==65535)return null;

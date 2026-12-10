@@ -1,44 +1,40 @@
-# WYN: kết quả khảo sát tích hợp
+# WYN trong ô cảnh báo Home
 
-Kiểm tra ngày 10/12/2026 với **WYN 2.4.0, versionCode 110**, cài từ Google Play trên Android 10 x86_64. Phân tích bản sao APK ở thư mục làm việc; chưa sửa, ký lại hoặc thay APK WYN đang cài. Không đưa APK, mã decompile, dữ liệu biển báo hoặc thông tin tài khoản vào kho này.
+MG Home đọc thụ động tốc độ và biển giới hạn đang hiển thị trong bong bóng của WYN chính thức. Người dùng bật kết nối trong Home và cấp Trợ năng Android. Bản đối chiếu trực tiếp: WYN 2.4.0, versionCode 110, giao diện bong bóng Nhỏ, Android 10.
 
-## Đã chạy được
+## Cách bật
 
-Bong bóng WYN thật đã xuất hiện trên MG Home khi YouTube Music hiển thị trong khung launcher, rồi tiếp tục xuất hiện khi đổi sang Google Maps. Android xác nhận `OverlayService` và dịch vụ vị trí của WYN đang chạy foreground; cửa sổ thuộc WYN, loại `APPLICATION_OVERLAY` trên display0.
+1. Cài WYN từ [Google Play](https://play.google.com/store/apps/details?id=com.wynauto.wyn).
+2. Trong WYN > Điều chỉnh > Bong bóng cảnh báo, cấp quyền hiển thị trên ứng dụng khác, bật Tự động popup và chọn giao diện Nhỏ. Cấp quyền vị trí theo hướng dẫn WYN.
+3. Trong Home, chạm ô cảnh báo > Kết nối dữ liệu vào ô Home > Mở cài đặt. Bật **MG Home — kết nối WYN** trong Trợ năng Android.
+4. Mở WYN, hoàn thành màn hình khởi động/quảng cáo, chờ dashboard sẵn sàng rồi nhấn Home. Nếu WYN không hiện lại bong bóng sau khi bị dừng, tắt/bật lại Tự động popup trong WYN. Bong bóng phải đang hiển thị để Home đọc được số liệu. Có thể di chuyển bong bóng bằng điều khiển của WYN.
 
-Đây là cách dùng cảnh báo của WYN song song với launcher. **Bong bóng chưa phải dữ liệu trong `SpeedWarningCard` của MG Home.** Ô do launcher vẽ vẫn ghi “Chưa kết nối”. Các số 0/50 quan sát trong WYN không chứng minh tốc độ hoặc biển báo đúng ngoài đường; chưa thử hành trình/GPS thực tế.
+Chạm ô Home để xem trạng thái hoặc tắt đọc. Các bước cấp quyền do người dùng thực hiện; launcher không tự bật quyền hay bấm trong WYN. [Hướng dẫn bong bóng của WYN](https://www.wynauto.com/en/news/bong-bong-giao-thong) mô tả cách dùng chính thức.
 
-Theo [hướng dẫn của WYN](https://www.wynauto.com/en/news/bong-bong-giao-thong), bong bóng Android miễn phí và cần quyền hiển thị trên ứng dụng khác. Trên bản thử, “Tự động popup” đã bật và quyền này đã được cấp sẵn. Khi đóng màn hình chính WYN bằng nút Home, bong bóng xuất hiện. Không cần giữ màn hình chính có banner của WYN bên trong Home.
+## Dữ liệu và giới hạn
 
-WYN vẫn quản lý quảng cáo: đã thấy banner trong màn hình chính và vùng quảng cáo/tải nội dung ở bong bóng. Chưa thay đổi quảng cáo hoặc các tính năng có khóa trong WYN.
+- Ô cảnh báo chia rõ TỐC ĐỘ HIỆN TẠI (số lớn) và GIỚI HẠN TỐC ĐỘ (biển tròn + km/h). Vượt giới hạn thì số tốc độ hiện tại và dòng báo vượt đổi màu đỏ, kèm mức vượt. Tốc độ trong ô cảnh báo Home, trang xem xe 360° và trang tất cả thông số cũng lấy từ WYN; thiếu WYN hiển thị —. WYN tiếp tục quản lý cảnh báo âm thanh và ngưỡng riêng.
+- Chỉ chấp nhận đúng cặp tốc độ/giới hạn; không đoán từ các số rời rạc. Bản 2.4.0/code110 dùng một nhãn Flutter gộp ba dòng: tốc độ, `km/h`, giới hạn. Bộ đọc này được khóa theo phiên bản, package và chứng thư WYN chính thức.
+- Biển tiếp theo/khoảng cách có bộ xử lý nhãn tường minh nhưng **chưa xác minh luồng WYN thật cho các trường này**. Khi chưa đọc được vẫn hiển thị —; không suy ra camera hay khoảng cách từ ảnh.
+- Mất bong bóng, ngắt dịch vụ, tắt đọc hoặc không đọc rõ sẽ xóa số liệu. Quan sát trong RAM hết hạn sau 5 giây nếu không được đọc lại. Không lưu lịch sử hành trình hoặc gửi dữ liệu ra mạng.
+- Đây là thời điểm Home đọc giao diện, **không phải thời điểm GPS đo**. WYN có thể tiếp tục hiển thị số cũ khi mất GPS mà không cung cấp nhãn báo lỗi. Home không có trạng thái fix/thời điểm GPS đầy đủ để phát hiện trường hợp đó.
+- Bong bóng phải hiển thị; thu nhỏ thành logo/đổi giao diện hoặc cập nhật WYN có thể làm bộ đọc ngừng nhận dữ liệu. Tài khoản, quảng cáo và quyền sử dụng tính năng vẫn do WYN quản lý.
 
-## Những gì APK cho biết
+## Cách triển khai
 
-| Thành phần | Kết quả |
-| --- | --- |
-| Android AppWidget | Không có provider trong bản đã cài; không thể bind như widget Android tiêu chuẩn |
-| OverlayService | Có, `exported=false`; launcher không thể gọi trực tiếp như API công khai |
-| WynCarAppService | Có, exported, nhóm NAVIGATION, Car App API tối thiểu 7 |
-| Xác thực host Android Auto | Bản release kiểm tra host và danh sách chứng thư/package cho phép; exported không có nghĩa launcher được nhận dữ liệu |
-| Kênh Flutter `wyn/car` | Có luồng trạng thái nội bộ với tốc độ, giới hạn, vượt tốc, thông tin GPS/đường và biển báo |
-| Broadcast/API widget công khai | Chưa tìm thấy trong manifest và phần bridge đã khảo sát |
+`WynAccessibilityService` chỉ nhận sự kiện package WYN; chỉ duyệt cửa sổ TYPE_SYSTEM nhỏ có root thuộc WYN, bỏ màn hình ứng dụng đầy đủ, trường nhập, mật khẩu và WebView. Không chụp màn hình, phát thao tác, nghe phím hay đọc tài khoản. Chỉ giữ số liệu trong `WynStore`; `SpeedWarningCard` và bảng kết nối đọc cùng nguồn.
 
-Các trường đã xác định trong bộ xử lý trạng thái gồm `speedKmh`, `limitKmh`, `overSpeeding`, `fixSpeed`, `roadName`; còn có dữ liệu biển báo và trạng thái quyền sử dụng. Đây là **MethodChannel nội bộ trong tiến trình WYN**, không phải URL hoặc Binder API mà launcher hiện có thể gọi. Chưa xác nhận thời điểm kênh phát dữ liệu khi không có phiên Android Auto.
+APK WYN gốc được giữ nguyên chữ ký. Không gỡ, sửa, ký lại hay bỏ xác thực host Android Auto. Khảo sát bản 2.4.0 không tìm thấy AppWidget hoặc API/broadcast công khai phù hợp. `wyn/car` là MethodChannel nội bộ; `WynCarAppService` có xác thực host và không được dùng làm đường tắt lấy dữ liệu.
 
-## Hướng thực hiện
+## Kiểm thử ngày 10/12/2026
 
-1. **Dùng được hiện tại:** chạy WYN nền và dùng bong bóng chính thức trên Home/Maps/Music. Điều chỉnh vị trí/kích thước trong khả năng WYN cho phép. Cần kiểm tra lại trên TX8 thật.
-2. **Widget đúng giao diện MG Home:** cần một cầu nối đưa trạng thái thật sang launcher, ưu tiên giao tiếp được WYN hỗ trợ. Receiver chỉ nhận bên tin cậy, có thời điểm đo, trạng thái GPS và xóa dữ liệu quá hạn. Quyền sử dụng/tính năng của WYN được giữ nguyên.
-3. **Thử sửa APK nếu cần cầu nối riêng:** điểm khảo sát phù hợp là bộ xử lý trạng thái native nhận `wyn/car`, thay vì viết lại engine/bóc cơ sở dữ liệu biển báo. Cần thử trong môi trường tách biệt: xác nhận sự kiện thực sự phát, thêm kênh IPC giới hạn MG Home, build/ký và kiểm tra khởi động, vị trí, đăng nhập, cập nhật. Đây mới là phương án kỹ thuật, chưa có APK chỉnh sửa đã kiểm chứng.
+Toàn bộ thử nghiệm cho phần này chạy trên `emulator-5582`, AVD riêng không cửa sổ, không sao chép tài khoản/dữ liệu cá nhân. Máy ảo người dùng `emulator-5580` được để nguyên để người dùng thử song song.
 
-Ký lại làm đổi chứng thư APK và không cài cập nhật đè được lên bản gốc có chữ ký khác. App có mã đọc chứng thư ký của chính nó; tác động của việc ký lại đến dịch vụ WYN chưa được xác nhận. Bản Play là split APK nên cần xử lý cả bộ split cùng chữ ký. Không gỡ bản đang dùng hoặc xóa dữ liệu để thử.
+- Build APK và xác minh chữ ký v2/v3 thành công.
+- 41 kiểm tra Java thuần qua `source/tests/Test-WynCore.ps1`: nhãn Việt/Anh, định dạng bong bóng thực đã quan sát, quảng cáo không liên quan, số mơ hồ, xung đột, số ngoài phạm vi, dữ liệu quá hạn và vòng đời phiên.
+- APK WYN chính thức hiển thị 0 km/h và biển 50; **ô do Home vẽ** đồng thời hiển thị 0/50 khớp bong bóng. Đây là luồng liên ứng dụng thật, không phải dữ liệu mẫu đưa thẳng vào ô Home.
+- Force-stop WYN trên máy ảo thử: bong bóng mất, ô Home trở về — và “Chưa thấy bong bóng WYN” trong lần kiểm tra sau 2 giây.
+- GPS mô phỏng trên máy ảo ngầm: WYN hiển thị 72 km/h, Home nhận 72/50 và trạng thái vượt giới hạn; đổi GPS xuống 36 km/h thì bong bóng và Home cùng hiển thị 36/50. Khởi động lại WYN và bật lại popup cũng đã nhận lại dữ liệu. Chưa coi đây là xác nhận chạy xe thực tế; cảnh báo biển kế tiếp vẫn cần đối chiếu nguồn thật.
+- Chưa kiểm tra TX8/MG HS thật, mất GPS ngoài đường hoặc độ chính xác cơ sở dữ liệu biển báo WYN. Bộ thử fixture không thay thế kiểm tra nguồn thật.
 
-Không nên coi việc nhìn thấy `speedKmh` trong mã là đã tích hợp thành công. Điều kiện hoàn tất widget là nhận bản tin thật trong lúc WYN chạy, đối chiếu thay đổi, thử mất GPS/mất tiến trình và thử trên TX8.
-
-## Tham chiếu
-
-- [WYN trên Google Play](https://play.google.com/store/apps/details?id=com.wynauto.wyn)
-- [Bong bóng giao thông WYN](https://www.wynauto.com/en/news/bong-bong-giao-thong)
-- [Android CarAppService và kiểm tra host](https://developer.android.com/reference/androidx/car/app/CarAppService)
-
-`Inspect-WYN.ps1 -Serial <ADB>` kiểm tra lại phiên bản, quyền overlay, provider widget và dịch vụ đang chạy, không thay cài đặt.
+Tham chiếu Android: [AccessibilityService](https://developer.android.com/reference/android/accessibilityservice/AccessibilityService), [AccessibilityServiceInfo](https://developer.android.com/reference/android/accessibilityservice/AccessibilityServiceInfo).

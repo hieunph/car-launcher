@@ -1,15 +1,22 @@
 # car-launcher · MG Home
 
-Launcher Android native dành cho màn hình Texpad TX8 Limited, thiết kế theo xe MG HS. Bản phát triển hiện tại: **0.7.3**, Android 10, màn hình ngang 1920 × 1200.
+Launcher Android native dành cho màn hình Texpad TX8 Limited, thiết kế theo xe MG HS. Bản phát triển hiện tại: **0.9.1 UI**, Android 10, màn hình ngang 1920 × 1200.
 
-- Giao diện sáng/tối, logo MG, hình xe cá nhân hóa, cấu hình trong Cài đặt.
+- Giao diện sáng/tối, logo MG, hình xe cá nhân hóa, cấu hình trong Cài đặt. [Thiết kế 0.8.0](docs/UI-0.8.0.md) bổ sung thanh thông tin chung, thẻ xe/media gọn, dock biểu tượng nét và bộ chọn ứng dụng trực tiếp.
+- Dock đánh dấu ứng dụng được chọn cho khung Home; thẻ và nút có phản hồi chạm, Home xuất hiện theo nhịp ngắn và bảng cài đặt có chuyển cảnh. Cài đặt > Chuyển động giao diện có chế độ giảm chuyển động.
 - YouTube và YouTube Music có lựa chọn mở trong launcher hoặc ứng dụng riêng.
+- YouTube Music là ứng dụng nhạc mặc định. Khi chưa cài, nút nhạc dẫn tới trang cài từ Google Play; không tự chuyển sang Google Play Music. Có thể chọn trình phát khác trong Cài đặt.
 - Khung ứng dụng native cho Google Maps/Waze/YouTube/Music qua ADB companion; không dùng WebView.
-- Tốc độ và áp suất bốn lốp ngay trên Home; chạm hình xe xem thông số chi tiết.
-- Ô cảnh báo tốc độ riêng dưới bản đồ/media, hỗ trợ sáng/tối và ẩn/hiện trong Cài đặt. UI WYN hiện hiển thị trạng thái chưa kết nối.
+- Home ưu tiên vòng tua, nhiệt độ nước làm mát, điện áp ECU và nhiên liệu; lấy nguồn còn hạn theo cấu hình Auto/CAN/OBD và ghi rõ nguồn khi có số liệu. Bốn PID đã có bộ đọc ELM327; CAN TX8 chưa có mapping xác nhận cho bốn thông số này. Tốc độ cảnh báo dùng WYN; TPMS vẫn ở trang chi tiết xe.
+- Bộ xem360° có36 góc danh nghĩa10°; thêm24 ảnh CGI, nạp trước lân cận theo hướng kéo, cache20MiB và cập nhật riêng hình xe khi xoay. [Chi tiết0.8.5](docs/UI-0.8.5.md). Kéo, thu/phóng hai ngón, chọn hướng, mở rộng và xoay một vòng vẫn giữ các thao tác của [0.8.4](docs/UI-0.8.4.md).
+- Màn hình xe bổ sung lối tắt Capo/Cửa/Cốp/Lốp, áp suất quanh bốn bánh với lựa chọn kPa/bar/psi và bảng động cơ 2×2. [Tham khảo Tesla, Xiaomi, Geely và phạm vi áp dụng](docs/UI-0.8.6.md).
+- Màn hình xem xe có bộ xoay 360° qua 36 ảnh CGI, các điểm chọn lốp và ảnh mở riêng bốn cửa, capo, cốp. Ảnh cửa dùng đúng bên trái/phải và bản lề ở mép trước; chế độ minh họa tách khỏi trạng thái CAN thực.
+- Ô cảnh báo dưới bản đồ/media hiển thị riêng tốc độ hiện tại và giới hạn tốc độ, hỗ trợ sáng/tối và ẩn/hiện trong Cài đặt. Đọc tốc độ và biển giới hạn từ bong bóng WYN chính thức qua kết nối Trợ năng do người dùng bật; thiếu dữ liệu hiện —.
 - Bộ đọc CAN FYT MG HS và OBD ELM327 Bluetooth Classic SPP, quản lý nguồn và tự kết nối lại.
 
-CAN/OBD đã có kiểm tra giao thức và dữ liệu mẫu. **Chưa xác nhận trên TX8, hộp CAN hoặc ELM327 thật.** Áp suất lốp cần CAN tương thích; bộ PID OBD chuẩn trong bản này không cung cấp TPMS. Không có dữ liệu thì hiển thị dấu “—”. WYN đang ở giai đoạn thiết kế giao diện, tích hợp dữ liệu thực sẽ làm sau.
+CAN/OBD đã có kiểm tra giao thức và dữ liệu mẫu. **Chưa xác nhận trên TX8, hộp CAN hoặc ELM327 thật.** Áp suất lốp cần CAN tương thích; bộ PID OBD chuẩn trong bản này không cung cấp TPMS. Không có dữ liệu thì hiển thị dấu “—”. Đã kiểm tra luồng bong bóng WYN 2.4.0 vào ô Home trên máy ảo ngầm; chưa xác nhận tốc độ khi xe chạy hoặc biển báo kế tiếp ngoài đường.
+
+Ưu tiên hiện tại: hoàn thiện UI. Bộ xem xe sử dụng ảnh; mô hình3D sẽ triển khai sau cùng. [Ghi chú0.9.1](docs/UI-0.9.1.md).
 
 ## Build trên Windows
 
@@ -34,7 +41,15 @@ Script cài APK và khởi động companion bằng ADB shell UID2000. Không c�
 ./source/tests/Test-CanBinder.ps1 -Serial <serial-Android> -BuildDirectory ./source/.binder-test-build
 ```
 
-Bộ core có 36 kiểm tra; Binder có 26 kiểm tra trên Android với fixture cục bộ. Đây không phải phép thử xe thật. Chi tiết kết quả và giới hạn trong [Kiem-tra.txt](Kiem-tra.txt).
+Bộ core có 61 kiểm tra; Binder có 26 kiểm tra trên Android với fixture cục bộ. Đây không phải phép thử xe thật. Chi tiết kết quả và giới hạn trong [Kiem-tra.txt](Kiem-tra.txt).
+
+## Kiểm tra firmware trực tiếp trên xe
+
+Công cụ riêng [Texpad Check](source/tools/headunit-check/README.md) đọc nhận diện FYT/SYU, API Android thực tế và chứng thư ký hệ thống để chọn cơ chế chạy độc lập. Build bằng script trong thư mục công cụ, cài APK trực tiếp trên xe, chọn Lưu báo cáo hoặc Chia sẻ. Không cần máy tính kết nối xe khi kiểm tra. Khả năng ActivityView, PiP native, ACC và cài bản ký nền tảng vẫn cần xác nhận trên firmware TX8 thật.
+
+## Chuẩn bị firmware TX8
+
+Chưa có APK từ xe để xác nhận thêm mapping CAN động cơ. `Export-TX8-Firmware.ps1 -Serial <serial-TX8> -AdbPath <adb.exe>` sao chép APK gốc của decoder, MainServer và Car UI/Settings, gồm các split APK. Kết quả trong `.local/TX8-Firmware`, kèm phiên bản, SHA256 và báo cáo thiếu/lỗi; không lấy dữ liệu ứng dụng hay đổi cấu hình xe. Hướng dẫn: [TX8-Firmware-README.txt](TX8-Firmware-README.txt). Không đưa APK hệ thống lên kho công khai.
 
 ## Mã nguồn
 
@@ -47,8 +62,8 @@ Bộ core có 36 kiểm tra; Binder có 26 kiểm tra trên Android với fixtur
 | `source/java/vn/tx8/vehicle/core` | Giải mã ELM327, profile CAN, quản lý số đo |
 | `source/tests` | Kiểm tra giao thức và Binder |
 
-Hướng dẫn sử dụng: [Huong-dan.txt](Huong-dan.txt). Phạm vi CAN/OBD và tham chiếu giao thức: [CAN-va-OBD.txt](CAN-va-OBD.txt). Nguồn tài nguyên và ghi chú hình xe: [ASSETS.txt](source/ASSETS.txt). Hình xe là render bitmap tĩnh, không phải mô hình 3D tương tác. MG và tên/biểu tượng các ứng dụng thuộc chủ sở hữu tương ứng; dự án không đại diện cho các hãng đó.
+Hướng dẫn sử dụng: [Huong-dan.txt](Huong-dan.txt). Phạm vi CAN/OBD và tham chiếu giao thức: [CAN-va-OBD.txt](CAN-va-OBD.txt). Nguồn tài nguyên và ghi chú hình xe: [ASSETS.txt](source/ASSETS.txt). Bộ xoay dùng ảnh CGI theo góc, không có mesh GLB/CAD; góc hiển thị là bước danh nghĩa của bộ ảnh. MG và tên/biểu tượng các ứng dụng thuộc chủ sở hữu tương ứng; dự án không đại diện cho các hãng đó.
 
-Khảo sát WYN: [kết quả thử bong bóng và phân tích khả năng làm cầu nối](docs/WYN-integration.md). Bong bóng WYN đã chạy trên Home, còn ô cảnh báo do launcher vẽ chưa nhận dữ liệu WYN.
+Kết nối WYN: [cách bật, phạm vi hỗ trợ và kết quả kiểm thử](docs/WYN-integration.md). Chạm ô cảnh báo > Kết nối dữ liệu vào ô Home, sau đó bật “MG Home — kết nối WYN” trong Trợ năng Android. Cần giữ bong bóng WYN đang hiển thị; bản 2.4.0/code110 với giao diện Nhỏ đã được đối chiếu trực tiếp.
 
-Tệp bàn giao: [APK và gói ZIP 0.7.3](releases/0.7.3/README.md). Ảnh giao diện nằm trong [Screenshots](Screenshots); cấu hình và script máy ảo trong [lab](lab/README.md).
+Cài trực tiếp: [MG-Home.apk](MG-Home.apk) · [Hướng dẫn cài](HUONG-DAN-CAI.txt) · [SHA256](SHA256SUMS.txt). Chỉ cần copy APK lên màn hình xe để cài. Nhúng ứng dụng trong Home vẫn cần ADB companion theo hướng dẫn. Lịch sử0.7.3 nằm trong [releases](releases/0.7.3/README.md). Ảnh giao diện nằm trong [Screenshots](Screenshots); cấu hình và script máy ảo trong [lab](lab/README.md).

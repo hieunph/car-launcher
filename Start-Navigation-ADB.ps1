@@ -15,7 +15,7 @@ if((Adb-Checked @('shell','id','-u')) -ne '2000'){throw 'Cần ADB shell UID2000
 $mapsPath=& $AdbPath -s $Serial shell pm path com.google.android.apps.maps 2>$null | Out-String
 $wazePath=& $AdbPath -s $Serial shell pm path com.waze 2>$null | Out-String
 if(!$mapsPath.Trim().StartsWith('package:') -and !$wazePath.Trim().StartsWith('package:')){throw 'Cài Google Maps hoặc Waze trên thiết bị trước.'}
-$apk=Join-Path $PSScriptRoot 'MG-Home-v0.7.3.apk'
+$apk=Join-Path $PSScriptRoot 'MG-Home.apk'
 $homeResolution=Adb-Checked @('shell','cmd','package','resolve-activity','--brief','-a','android.intent.action.MAIN','-c','android.intent.category.HOME')
 $previousHome=@($homeResolution -split "`n" | ForEach-Object {$_.Trim()} | Where-Object {$_ -match '^[a-zA-Z0-9_.]+/[a-zA-Z0-9_.$]+$' -and $_ -notmatch '^android/'}) | Select-Object -Last 1
 Adb-Checked @('install','--no-incremental','-r',$apk) | Write-Output

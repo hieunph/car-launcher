@@ -1,0 +1,33 @@
+MG HOME 0.9.1-ui — CÀI TRỰC TIẾP TỪ FILE APK
+
+File cần copy: MG-Home.apk
+Đây là một APK đầy đủ, đã ký. Không cần giải nén, không cần file .idsig,
+không cần chép ảnh, mã nguồn hoặc thư mục nào khác để cài ứng dụng.
+Bản đã kiểm tra trên Android 10; minSdk của APK là Android 8.0.
+
+CÀI ĐẶT
+1. Copy MG-Home.apk vào USB, thẻ nhớ hoặc bộ nhớ màn hình xe.
+2. Mở ứng dụng quản lý tệp trên màn hình, chạm MG-Home.apk.
+3. Nếu Android hỏi, cho phép ứng dụng quản lý tệp cài từ nguồn này rồi quay lại.
+4. Chọn Cài đặt; nếu đã có bản MG Home cùng khóa ký, chọn Cập nhật.
+5. Chọn Mở hoặc mở biểu tượng “MG Home Preview” trong danh sách ứng dụng.
+6. Nếu muốn dùng làm màn hình chính: nhấn Home, chọn MG Home Preview và
+   chọn Luôn dùng, hoặc chọn trong cài đặt ứng dụng màn hình chính của Android.
+
+SAU KHI CÀI
+- Launcher, ảnh xe và giao diện có sẵn trong APK.
+- Google Maps/Waze, YouTube Music và WYN là ứng dụng riêng, cài từ nguồn
+  chính thức; APK này không chứa các ứng dụng đó.
+- Để lấy tốc độ/biển báo: cài WYN, bật bong bóng, vào ô cảnh báo MG Home
+  và cấp quyền “MG Home — kết nối WYN” trong Trợ năng Android.
+- Thông số xe cần cấu hình nguồn CAN/ELM327 trong Cài đặt. Chưa có dữ liệu
+  hợp lệ sẽ hiện dấu —.
+- Nhúng Maps/Waze/YouTube/Music và điều khiển YouTube Music trong Home
+  vẫn cần ADB companion như bản hiện tại. Cài riêng APK chưa tự kích hoạt
+  phần này. Cần máy tính và Start-Navigation-ADB.ps1 trong repo; companion
+  phải được khởi động lại sau khi Android khởi động lại.
+
+Mã gói: vn.tx8.waze.preview
+Phiên bản: 0.9.1-ui / versionCode20
+Chữ ký: APK Signature Scheme v2/v3, cùng khóa bản phát triển hiện tại.
+SHA256: xem SHA256SUMS.txt. File checksum chỉ dùng đối chiếu, không cần để cài.

@@ -1,0 +1,113 @@
+{
+  "frames": [
+    {
+      "file": "mg_hs_orbit_00.png",
+      "bounds": [
+        493,
+        364,
+        1043,
+        840
+      ]
+    },
+    {
+      "file": "mg_hs_orbit_01.png",
+      "bounds": [
+        175,
+        242,
+        1360,
+        887
+      ]
+    },
+    {
+      "file": "mg_hs_orbit_02.png",
+      "bounds": [
+        84,
+        271,
+        1465,
+        895
+      ]
+    },
+    {
+      "file": "mg_hs_orbit_03.png",
+      "bounds": [
+        66,
+        256,
+        1471,
+        846
+      ]
+    },
+    {
+      "file": "mg_hs_orbit_04.png",
+      "bounds": [
+        81,
+        239,
+        1464,
+        876
+      ]
+    },
+    {
+      "file": "mg_hs_orbit_05.png",
+      "bounds": [
+        367,
+        198,
+        1180,
+        854
+      ]
+    },
+    {
+      "file": "mg_hs_orbit_06.png",
+      "bounds": [
+        292,
+        108,
+        1242,
+        944
+      ]
+    },
+    {
+      "file": "mg_hs_orbit_07.png",
+      "bounds": [
+        381,
+        252,
+        1136,
+        865
+      ]
+    },
+    {
+      "file": "mg_hs_orbit_08.png",
+      "bounds": [
+        141,
+        269,
+        1394,
+        872
+      ]
+    },
+    {
+      "file": "mg_hs_orbit_09.png",
+      "bounds": [
+        107,
+        255,
+        1455,
+        832
+      ]
+    },
+    {
+      "file": "mg_hs_orbit_10.png",
+      "bounds": [
+        103,
+        266,
+        1461,
+        879
+      ]
+    },
+    {
+      "file": "mg_hs_orbit_11.png",
+      "bounds": [
+        145,
+        212,
+        1417,
+        887
+      ]
+    }
+  ],
+  "registration": "Runtime ImageView matrix uses vehicle bounds to align center/contact plane, caps projected height, and keeps original PNGs intact."
+}

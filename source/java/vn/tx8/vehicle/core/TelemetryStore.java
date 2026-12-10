@@ -6,6 +6,12 @@ import java.util.function.LongSupplier;
 /** Per-source readings; never persists measurements or substitutes zero for absent data. */
 public final class TelemetryStore {
     public enum Source {CAN, OBD}
+    public enum Availability {READY, DISABLED, OFFLINE, WAITING, EXPIRED}
+    public static final class Snapshot {
+        public final Reading reading;public final Availability availability;
+        public final boolean canOnline,obdOnline;public final long observedAt;
+        private Snapshot(Reading reading,Availability availability,boolean canOnline,boolean obdOnline,long observedAt){this.reading=reading;this.availability=availability;this.canOnline=canOnline;this.obdOnline=obdOnline;this.observedAt=observedAt;}
+    }
     public static final class Reading {
         public final double value;public final long time;public final Source source;
         Reading(double value,long time,Source source){this.value=value;this.time=time;this.source=source;}
@@ -26,6 +32,19 @@ public final class TelemetryStore {
     public synchronized boolean putAt(Source source,Metric metric,double value,long time){if(!metric.accepts(value)||time<0||time>clock.getAsLong())return false;values.get(source).put(metric,new Reading(value,time,source));return true;}
     public synchronized void invalidate(Source source,Metric metric){values.get(source).remove(metric);}
     private boolean fresh(Reading r,Metric m,long now){return r!=null&&online.get(r.source)&&now>=r.time&&now-r.time<=m.ttl;}
-    public synchronized Reading get(Metric metric,String mode){if("off".equals(mode))return null;long now=clock.getAsLong();Reading can=values.get(Source.CAN).get(metric),obd=values.get(Source.OBD).get(metric);if(!"obd".equals(mode)&&fresh(can,metric,now))return can;if(!"can".equals(mode)&&fresh(obd,metric,now))return obd;return null;}
+    private Reading select(Metric metric,String mode,long now){if("off".equals(mode))return null;Reading can=values.get(Source.CAN).get(metric),obd=values.get(Source.OBD).get(metric);if(!"obd".equals(mode)&&fresh(can,metric,now))return can;if(!"can".equals(mode)&&fresh(obd,metric,now))return obd;return null;}
+    public synchronized Reading get(Metric metric,String mode){return select(metric,mode,clock.getAsLong());}
+    public synchronized Snapshot inspect(Metric metric,String mode){
+        long now=clock.getAsLong();boolean canOnline=online.get(Source.CAN),obdOnline=online.get(Source.OBD);Reading reading=select(metric,mode,now);Availability state;
+        if("off".equals(mode))state=Availability.DISABLED;
+        else if(reading!=null)state=Availability.READY;
+        else {
+            boolean canAllowed=!"obd".equals(mode)&&canOnline,obdAllowed=!"can".equals(mode)&&obdOnline;
+            if(!canAllowed&&!obdAllowed)state=Availability.OFFLINE;
+            else if((canAllowed&&values.get(Source.CAN).get(metric)!=null)||(obdAllowed&&values.get(Source.OBD).get(metric)!=null))state=Availability.EXPIRED;
+            else state=Availability.WAITING;
+        }
+        return new Snapshot(reading,state,canOnline,obdOnline,now);
+    }
     public long now(){return clock.getAsLong();}
 }

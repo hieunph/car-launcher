@@ -6,3 +6,5 @@ $sources=@(Get-ChildItem (Join-Path $PSScriptRoot '..\java\vn\tx8\vehicle\core')
 if($LASTEXITCODE -ne 0){throw 'Core test compilation failed'}
 & (Join-Path $JdkRoot 'bin\java.exe') -cp $BuildDirectory vn.tx8.vehicle.core.VehicleCoreTest
 if($LASTEXITCODE -ne 0){throw 'Core protocol tests failed'}
+& (Join-Path $JdkRoot 'bin\java.exe') -cp $BuildDirectory vn.tx8.vehicle.core.VehicleReadoutTest
+if($LASTEXITCODE -ne 0){throw 'Vehicle readout tests failed'}

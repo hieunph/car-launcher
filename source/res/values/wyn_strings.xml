@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wyn_reader_description">Đọc các nhãn tốc độ, giới hạn và biển báo trên bong bóng của ứng dụng WYN chính thức để hiển thị trong MG Home. Chỉ xử lý cửa sổ nhỏ thuộc WYN; không đọc màn hình tài khoản, không chụp ảnh, không bấm hay điều khiển thiết bị. Dữ liệu chỉ giữ tạm trên máy và tự hết hạn.</string>
+</resources>

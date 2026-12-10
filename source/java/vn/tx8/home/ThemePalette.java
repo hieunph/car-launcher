@@ -8,11 +8,11 @@ public final class ThemePalette {
     public final int background, surface, inset, text, secondary, border, accent;
     public ThemePalette(boolean light, int accent) {
         this.light = light; this.accent = accent;
-        background = Color.parseColor(light ? "#F2F3F5" : "#151719");
-        surface = Color.parseColor(light ? "#FFFFFF" : "#222528");
-        inset = Color.parseColor(light ? "#E9EBEE" : "#2D3135");
-        text = Color.parseColor(light ? "#20252B" : "#F2F3F5");
-        secondary = Color.parseColor(light ? "#616A74" : "#A5ADB6");
-        border = Color.parseColor(light ? "#DDE1E6" : "#363B41");
+        background = Color.parseColor(light ? "#EDF1F4" : "#0D141B");
+        surface = Color.parseColor(light ? "#FBFCFD" : "#17212B");
+        inset = Color.parseColor(light ? "#E6ECF1" : "#233240");
+        text = Color.parseColor(light ? "#182630" : "#F1F6FA");
+        secondary = Color.parseColor(light ? "#5B6B78" : "#ABBDCB");
+        border = Color.parseColor(light ? "#D8E1E8" : "#2B3E4D");
     }
 }

@@ -1,0 +1,833 @@
+{
+  "frames": [
+    {
+      "file": "mg_hs_orbit_dense_000.png",
+      "width": 1536,
+      "height": 1024,
+      "bounds": [
+        493,
+        364,
+        1043,
+        840
+      ],
+      "cornerAlpha": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "index": 0,
+      "nominalAngle": 0,
+      "resource": "mg_hs_orbit_00",
+      "source": "retained anchor",
+      "bytes": 1016960,
+      "sha256": "cc81f2cfb796855b524c590d64789955e51016a61141a5ea760a68f4359ff0a7"
+    },
+    {
+      "file": "mg_hs_orbit_dense_010.png",
+      "width": 1536,
+      "height": 1024,
+      "bounds": [
+        379,
+        251,
+        1148,
+        831
+      ],
+      "cornerAlpha": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "index": 1,
+      "nominalAngle": 10,
+      "resource": "mg_hs_orbit_dense_010",
+      "source": "built-in image_gen",
+      "bytes": 1313026,
+      "sha256": "b9590aba53d176e9f6a0d79182e989a76b0d0c65ea88127f53428628a14f1075"
+    },
+    {
+      "file": "mg_hs_orbit_dense_020.png",
+      "width": 1536,
+      "height": 1024,
+      "bounds": [
+        298,
+        243,
+        1265,
+        873
+      ],
+      "cornerAlpha": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "index": 2,
+      "nominalAngle": 20,
+      "resource": "mg_hs_orbit_dense_020",
+      "source": "built-in image_gen",
+      "bytes": 1443009,
+      "sha256": "3c1c7c6dfabca8b18647de5e85c6769d36bd62a0a6b989927bb351b3091f7e9e"
+    },
+    {
+      "file": "mg_hs_orbit_dense_030.png",
+      "width": 1536,
+      "height": 1024,
+      "bounds": [
+        175,
+        242,
+        1360,
+        887
+      ],
+      "cornerAlpha": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "index": 3,
+      "nominalAngle": 30,
+      "resource": "mg_hs_orbit_01",
+      "source": "retained anchor",
+      "bytes": 1549144,
+      "sha256": "9ef1865b9e68bb8f3343a01a2fcd0af677e4ca0cc77285972fdc90817a7eaea2"
+    },
+    {
+      "file": "mg_hs_orbit_dense_040.png",
+      "width": 1536,
+      "height": 1024,
+      "bounds": [
+        107,
+        257,
+        1417,
+        899
+      ],
+      "cornerAlpha": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "index": 4,
+      "nominalAngle": 40,
+      "resource": "mg_hs_orbit_dense_040",
+      "source": "built-in image_gen",
+      "bytes": 1610900,
+      "sha256": "7405c365c5467078c7968a659f0b0e427a950bfcd9d87881d78fe41d36bdd973"
+    },
+    {
+      "file": "mg_hs_orbit_dense_050.png",
+      "width": 1536,
+      "height": 1024,
+      "bounds": [
+        84,
+        271,
+        1469,
+        896
+      ],
+      "cornerAlpha": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "index": 5,
+      "nominalAngle": 50,
+      "resource": "mg_hs_orbit_dense_050",
+      "source": "built-in image_gen",
+      "bytes": 1592010,
+      "sha256": "f6997f73ebffd3d6969cee4322e5bed1da91a1b8923401303229e4b96d3b3259"
+    },
+    {
+      "file": "mg_hs_orbit_dense_060.png",
+      "width": 1536,
+      "height": 1024,
+      "bounds": [
+        84,
+        271,
+        1465,
+        895
+      ],
+      "cornerAlpha": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "index": 6,
+      "nominalAngle": 60,
+      "resource": "mg_hs_orbit_02",
+      "source": "retained anchor",
+      "bytes": 1580594,
+      "sha256": "0d21c8d0a11c23e7463653716f2cec8d7c0a6d79360fc6a5772fec60ae4c5464"
+    },
+    {
+      "file": "mg_hs_orbit_dense_070.png",
+      "width": 1536,
+      "height": 1024,
+      "bounds": [
+        75,
+        265,
+        1480,
+        845
+      ],
+      "cornerAlpha": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "index": 7,
+      "nominalAngle": 70,
+      "resource": "mg_hs_orbit_dense_070",
+      "source": "built-in image_gen",
+      "bytes": 1467849,
+      "sha256": "bb71d4a4c74863d705935e430fbe607b86a1d3256799bd4343906c3f3cce5e39"
+    },
+    {
+      "file": "mg_hs_orbit_dense_080.png",
+      "width": 1536,
+      "height": 1024,
+      "bounds": [
+        81,
+        265,
+        1465,
+        848
+      ],
+      "cornerAlpha": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "index": 8,
+      "nominalAngle": 80,
+      "resource": "mg_hs_orbit_dense_080",
+      "source": "built-in image_gen",
+      "bytes": 1644815,
+      "sha256": "6e5ff6cebd6f7090fe425c51b21d17ad251a2f4bb63f219ea654e950c31759b7"
+    },
+    {
+      "file": "mg_hs_orbit_dense_090.png",
+      "width": 1536,
+      "height": 1024,
+      "bounds": [
+        66,
+        256,
+        1471,
+        846
+      ],
+      "cornerAlpha": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "index": 9,
+      "nominalAngle": 90,
+      "resource": "mg_hs_orbit_03",
+      "source": "retained anchor",
+      "bytes": 1496136,
+      "sha256": "cfb25b3db24765ed2aacf9bc227f04a504e7c4bfebe6a5d8ec423bbe326ccc96"
+    },
+    {
+      "file": "mg_hs_orbit_dense_100.png",
+      "width": 1536,
+      "height": 1024,
+      "bounds": [
+        59,
+        244,
+        1472,
+        860
+      ],
+      "cornerAlpha": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "index": 10,
+      "nominalAngle": 100,
+      "resource": "mg_hs_orbit_dense_100",
+      "source": "built-in image_gen",
+      "bytes": 1528656,
+      "sha256": "4c7c3679da50aa6c594bb2a8809a7c1910359c6384e2188401d73748e89301b2"
+    },
+    {
+      "file": "mg_hs_orbit_dense_110.png",
+      "width": 1536,
+      "height": 1024,
+      "bounds": [
+        128,
+        236,
+        1430,
+        878
+      ],
+      "cornerAlpha": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "index": 11,
+      "nominalAngle": 110,
+      "resource": "mg_hs_orbit_dense_110",
+      "source": "built-in image_gen",
+      "bytes": 1500501,
+      "sha256": "c3e96c3e40db8995ba4c4fe3752e48a05015f2a1304fdf658c22b54b73a26370"
+    },
+    {
+      "file": "mg_hs_orbit_dense_120.png",
+      "width": 1536,
+      "height": 1024,
+      "bounds": [
+        81,
+        239,
+        1464,
+        876
+      ],
+      "cornerAlpha": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "index": 12,
+      "nominalAngle": 120,
+      "resource": "mg_hs_orbit_04",
+      "source": "retained anchor",
+      "bytes": 1520895,
+      "sha256": "3e2564e81896a341d209d55fa546466abf604324a3fe105a827f4e64df50360e"
+    },
+    {
+      "file": "mg_hs_orbit_dense_130.png",
+      "width": 1536,
+      "height": 1024,
+      "bounds": [
+        243,
+        200,
+        1321,
+        874
+      ],
+      "cornerAlpha": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "index": 13,
+      "nominalAngle": 130,
+      "resource": "mg_hs_orbit_dense_130",
+      "source": "built-in image_gen",
+      "bytes": 1454214,
+      "sha256": "db954db750940f9068c751d5c09c2898807108ed1a7c7c1b67b776682ddfb37a"
+    },
+    {
+      "file": "mg_hs_orbit_dense_140.png",
+      "width": 1536,
+      "height": 1024,
+      "bounds": [
+        352,
+        200,
+        1174,
+        857
+      ],
+      "cornerAlpha": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "index": 14,
+      "nominalAngle": 140,
+      "resource": "mg_hs_orbit_dense_140",
+      "source": "built-in image_gen",
+      "bytes": 1240883,
+      "sha256": "40d85526f85e800f40778d30a8bc67f6c69ede52fdaa05162cc717c78fa099f4"
+    },
+    {
+      "file": "mg_hs_orbit_dense_150.png",
+      "width": 1536,
+      "height": 1024,
+      "bounds": [
+        367,
+        198,
+        1180,
+        854
+      ],
+      "cornerAlpha": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "index": 15,
+      "nominalAngle": 150,
+      "resource": "mg_hs_orbit_05",
+      "source": "retained anchor",
+      "bytes": 1246334,
+      "sha256": "3dc3ee23d0ec6f8fb05d483900a63b2b3b33ea6fec8f714273cc09bbc3b0e1ed"
+    },
+    {
+      "file": "mg_hs_orbit_dense_160.png",
+      "width": 1536,
+      "height": 1024,
+      "bounds": [
+        358,
+        190,
+        1177,
+        863
+      ],
+      "cornerAlpha": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "index": 16,
+      "nominalAngle": 160,
+      "resource": "mg_hs_orbit_dense_160",
+      "source": "built-in image_gen",
+      "bytes": 1238786,
+      "sha256": "27648c3c337974029db4247fdd79aca0f6643e1b9320bae49fb0aa926aa5386d"
+    },
+    {
+      "file": "mg_hs_orbit_dense_170.png",
+      "width": 1536,
+      "height": 1024,
+      "bounds": [
+        299,
+        121,
+        1213,
+        922
+      ],
+      "cornerAlpha": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "index": 17,
+      "nominalAngle": 170,
+      "resource": "mg_hs_orbit_dense_170",
+      "source": "built-in image_gen",
+      "bytes": 1414596,
+      "sha256": "25539e18ab22acbea2d891e27bc55555e444b1f03d2254d81871f59b24982ab8"
+    },
+    {
+      "file": "mg_hs_orbit_dense_180.png",
+      "width": 1536,
+      "height": 1024,
+      "bounds": [
+        292,
+        108,
+        1242,
+        944
+      ],
+      "cornerAlpha": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "index": 18,
+      "nominalAngle": 180,
+      "resource": "mg_hs_orbit_06",
+      "source": "retained anchor",
+      "bytes": 1457953,
+      "sha256": "1e707b61cc203c46ce740f737de11268d0935429ec4ed452ab3e68a27cc2db55"
+    },
+    {
+      "file": "mg_hs_orbit_dense_190.png",
+      "width": 1536,
+      "height": 1024,
+      "bounds": [
+        388,
+        250,
+        1121,
+        865
+      ],
+      "cornerAlpha": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "index": 19,
+      "nominalAngle": 190,
+      "resource": "mg_hs_orbit_dense_190",
+      "source": "built-in image_gen",
+      "bytes": 1158812,
+      "sha256": "42ed34ae61a2e201a42b30fba32e7f6b40100dd9774b520d35dae7b230a3980b"
+    },
+    {
+      "file": "mg_hs_orbit_dense_200.png",
+      "width": 1536,
+      "height": 1024,
+      "bounds": [
+        353,
+        252,
+        1180,
+        864
+      ],
+      "cornerAlpha": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "index": 20,
+      "nominalAngle": 200,
+      "resource": "mg_hs_orbit_dense_200",
+      "source": "built-in image_gen",
+      "bytes": 1254621,
+      "sha256": "36475cd3b0ef00a0724d81a6f2ce0c2b2fe51db377a535367a8acfb53e07aafd"
+    },
+    {
+      "file": "mg_hs_orbit_dense_210.png",
+      "width": 1536,
+      "height": 1024,
+      "bounds": [
+        381,
+        252,
+        1136,
+        865
+      ],
+      "cornerAlpha": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "index": 21,
+      "nominalAngle": 210,
+      "resource": "mg_hs_orbit_07",
+      "source": "retained anchor",
+      "bytes": 1181995,
+      "sha256": "21a47cf213a8de264a3f473a760f3771718e2efa6507663426e73ef9ab9fe7e9"
+    },
+    {
+      "file": "mg_hs_orbit_dense_220.png",
+      "width": 1536,
+      "height": 1024,
+      "bounds": [
+        198,
+        266,
+        1323,
+        870
+      ],
+      "cornerAlpha": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "index": 22,
+      "nominalAngle": 220,
+      "resource": "mg_hs_orbit_dense_220",
+      "source": "built-in image_gen",
+      "bytes": 1385361,
+      "sha256": "89b4ad82779393b608c018a6ab2e67be634a54a7c28ece09a45b6ac807c0a49f"
+    },
+    {
+      "file": "mg_hs_orbit_dense_230.png",
+      "width": 1536,
+      "height": 1024,
+      "bounds": [
+        174,
+        268,
+        1364,
+        867
+      ],
+      "cornerAlpha": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "index": 23,
+      "nominalAngle": 230,
+      "resource": "mg_hs_orbit_dense_230",
+      "source": "built-in image_gen",
+      "bytes": 1410409,
+      "sha256": "72c104303f2f59dc610ef4702305a04f2675ad4f6ef5a762b4403c1aa4d1fd2c"
+    },
+    {
+      "file": "mg_hs_orbit_dense_240.png",
+      "width": 1536,
+      "height": 1024,
+      "bounds": [
+        141,
+        269,
+        1394,
+        872
+      ],
+      "cornerAlpha": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "index": 24,
+      "nominalAngle": 240,
+      "resource": "mg_hs_orbit_08",
+      "source": "retained anchor",
+      "bytes": 1441889,
+      "sha256": "1462b9f1c4a2e892e4b2577ea1ae9334d9a429ed4a05def69284a2bcfc81e533"
+    },
+    {
+      "file": "mg_hs_orbit_dense_250.png",
+      "width": 1536,
+      "height": 1024,
+      "bounds": [
+        114,
+        258,
+        1448,
+        870
+      ],
+      "cornerAlpha": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "index": 25,
+      "nominalAngle": 250,
+      "resource": "mg_hs_orbit_dense_250",
+      "source": "built-in image_gen",
+      "bytes": 1465301,
+      "sha256": "c15a52332664afad5e615eea0565882185537a93d3ffd300f63e19455b27bbb6"
+    },
+    {
+      "file": "mg_hs_orbit_dense_260.png",
+      "width": 1536,
+      "height": 1024,
+      "bounds": [
+        97,
+        258,
+        1473,
+        836
+      ],
+      "cornerAlpha": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "index": 26,
+      "nominalAngle": 260,
+      "resource": "mg_hs_orbit_dense_260",
+      "source": "built-in image_gen",
+      "bytes": 1470803,
+      "sha256": "13583c4f1d9d6d312fd8fbd951876be9dcba8a23445f9f4e1ec29103daafd3ab"
+    },
+    {
+      "file": "mg_hs_orbit_dense_270.png",
+      "width": 1536,
+      "height": 1024,
+      "bounds": [
+        107,
+        255,
+        1455,
+        832
+      ],
+      "cornerAlpha": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "index": 27,
+      "nominalAngle": 270,
+      "resource": "mg_hs_orbit_09",
+      "source": "retained anchor",
+      "bytes": 1406497,
+      "sha256": "7a80f61ee434a90c9f4e72e80786e32f97d90cf608d31d183a3060fcbbf72d85"
+    },
+    {
+      "file": "mg_hs_orbit_dense_280.png",
+      "width": 1536,
+      "height": 1024,
+      "bounds": [
+        94,
+        262,
+        1461,
+        845
+      ],
+      "cornerAlpha": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "index": 28,
+      "nominalAngle": 280,
+      "resource": "mg_hs_orbit_dense_280",
+      "source": "built-in image_gen",
+      "bytes": 1524510,
+      "sha256": "6404500b2338b5cf3c245aaa057194e034b8a917081fa3cf4b99382f8efe5842"
+    },
+    {
+      "file": "mg_hs_orbit_dense_290.png",
+      "width": 1536,
+      "height": 1024,
+      "bounds": [
+        99,
+        263,
+        1457,
+        868
+      ],
+      "cornerAlpha": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "index": 29,
+      "nominalAngle": 290,
+      "resource": "mg_hs_orbit_dense_290",
+      "source": "built-in image_gen",
+      "bytes": 1510958,
+      "sha256": "c5406103a9347a0e661e3af613edf86e85292a66b4147a8488a6c174e0277c5f"
+    },
+    {
+      "file": "mg_hs_orbit_dense_300.png",
+      "width": 1536,
+      "height": 1024,
+      "bounds": [
+        103,
+        266,
+        1461,
+        879
+      ],
+      "cornerAlpha": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "index": 30,
+      "nominalAngle": 300,
+      "resource": "mg_hs_orbit_10",
+      "source": "retained anchor",
+      "bytes": 1539463,
+      "sha256": "3d5078bcbb8f237a4f2821d2f286946b91536e1850f4b7104d6cafe7101ed19d"
+    },
+    {
+      "file": "mg_hs_orbit_dense_310.png",
+      "width": 1536,
+      "height": 1024,
+      "bounds": [
+        129,
+        219,
+        1433,
+        880
+      ],
+      "cornerAlpha": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "index": 31,
+      "nominalAngle": 310,
+      "resource": "mg_hs_orbit_dense_310",
+      "source": "built-in image_gen",
+      "bytes": 1631648,
+      "sha256": "bb49e244e9d9d13ea4774a93abe1be471f2b4dcf119f2691e5a7e0fba15a626b"
+    },
+    {
+      "file": "mg_hs_orbit_dense_320.png",
+      "width": 1536,
+      "height": 1024,
+      "bounds": [
+        144,
+        213,
+        1417,
+        879
+      ],
+      "cornerAlpha": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "index": 32,
+      "nominalAngle": 320,
+      "resource": "mg_hs_orbit_dense_320",
+      "source": "built-in image_gen",
+      "bytes": 1607556,
+      "sha256": "02b581e2fb1223e66d5e824dec01cc2337e6dbd678b3e3b74ba83f03c69d9220"
+    },
+    {
+      "file": "mg_hs_orbit_dense_330.png",
+      "width": 1536,
+      "height": 1024,
+      "bounds": [
+        145,
+        212,
+        1417,
+        887
+      ],
+      "cornerAlpha": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "index": 33,
+      "nominalAngle": 330,
+      "resource": "mg_hs_orbit_11",
+      "source": "retained anchor",
+      "bytes": 1599874,
+      "sha256": "05f0e8369301ced3966de0c46278144ba4eee066bbbdee4a4ddb0cad146c1b8f"
+    },
+    {
+      "file": "mg_hs_orbit_dense_340.png",
+      "width": 1536,
+      "height": 1024,
+      "bounds": [
+        391,
+        240,
+        1162,
+        861
+      ],
+      "cornerAlpha": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "index": 34,
+      "nominalAngle": 340,
+      "resource": "mg_hs_orbit_dense_340",
+      "source": "built-in image_gen",
+      "bytes": 1311178,
+      "sha256": "d25c6f5bbe66e10d7e4f80288a6d8c4130067fe081ac40d765a804dfd872b8e0"
+    },
+    {
+      "file": "mg_hs_orbit_dense_350.png",
+      "width": 1536,
+      "height": 1024,
+      "bounds": [
+        393,
+        211,
+        1158,
+        861
+      ],
+      "cornerAlpha": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "index": 35,
+      "nominalAngle": 350,
+      "resource": "mg_hs_orbit_dense_350",
+      "source": "built-in image_gen",
+      "bytes": 1271452,
+      "sha256": "749b2c34f99e1949836922af741d104b1c16dbeb4bf6c045a94b2cd9f3f2b293"
+    }
+  ],
+  "registration": "Runtime ImageView matrix aligns body center and tire contact plane from opaque alpha bounds. Original image pixels unchanged. Nominal camera angles; CGI sequence, not a mesh."
+}

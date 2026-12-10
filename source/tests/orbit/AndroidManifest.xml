@@ -1,0 +1,5 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="vn.tx8.orbit.tests">
+    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="29" />
+    <instrumentation android:name="vn.tx8.tests.OrbitInteractionTest" android:targetPackage="vn.tx8.waze.preview" android:label="MG Home orbit interaction checks" />
+    <application android:testOnly="true" android:label="MG Home orbit tests" android:allowBackup="false" />
+</manifest>

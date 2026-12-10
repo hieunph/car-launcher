@@ -1,0 +1,42 @@
+{
+  "tool": "Built-in image_gen",
+  "created": "2026-12-10",
+  "supersedes": "The four door files originally generated from the elevated master. Final door files now use matching LEFT/RIGHT side profiles.",
+  "convention": "Front points image left in LEFT-side images and image right in RIGHT-side images. Both front and rear doors use conventional hinges at their FRONT edge: A-pillar for front door, B-pillar for rear door.",
+  "doors": [
+    {
+      "file": "mg_hs_inspect_door_fl.png",
+      "prompt": "Open ONLY the near-side LEFT FRONT driver's door outward toward the viewer by about 55 degrees. The car's nose is IMAGE LEFT. The hinge MUST remain at the FRONT EDGE of that door, at the A-pillar beside the black mirror (around x520). The free edge/latch is the REAR EDGE next to the B-pillar (around x850) and swings OUT toward the camera. The opened door's mirror stays attached at its FRONT corner. This is a conventional front-hinged door, NOT a suicide door, NOT rear-hinged. Show the driver's seat through the FRONT door aperture. Keep the near-side LEFT REAR door completely closed and unchanged. Use case: precise-object-edit. The supplied EXACT LEFT PROFILE CLOSED FRAME is the edit target. Change only the selected door angle and its revealed aperture. Preserve exact image canvas1536x1024, car pixel center, scale, tire contact positions, camera, body panels, wheels, paint, lighting, all other openings closed. Do not redraw the vehicle, mirror it, swap front/rear or change viewpoint. Genuine alpha transparent background including all corners; no opaque backdrop, no text/arrows/UI/labels/watermark. The open state will be crossfaded with this exact closed frame."
+    },
+    {
+      "file": "mg_hs_inspect_door_rl.png",
+      "prompt": "Open ONLY the near-side LEFT REAR passenger door outward toward the viewer by about 55 degrees. The car's nose is IMAGE LEFT. The hinge MUST remain at the FRONT EDGE of the REAR door, at the B-pillar just behind the closed driver's door (around x850). The free edge/latch is at the REAR EDGE near C-pillar/rear wheel (around x1190) and swings OUT toward the camera. This is a conventional front-hinged rear door, NOT a suicide door, NOT hinged beside the rear wheel. Show the rear bench through the REAR door aperture. Keep the near-side LEFT FRONT driver door and its mirror completely CLOSED and unchanged. Use case: precise-object-edit. The supplied EXACT LEFT PROFILE CLOSED FRAME is the edit target. Change only the selected door angle and its revealed aperture. Preserve exact image canvas1536x1024, car pixel center, scale, tire contact positions, camera, body panels, wheels, paint, lighting, all other openings closed. Do not redraw the vehicle, mirror it, swap front/rear or change viewpoint. Genuine alpha transparent background including all corners; no opaque backdrop, no text/arrows/UI/labels/watermark. The open state will be crossfaded with this exact closed frame."
+    },
+    {
+      "file": "mg_hs_inspect_door_fr.png",
+      "prompt": "Open ONLY the near-side RIGHT FRONT passenger door outward toward the viewer about 55 degrees. Car nose is IMAGE RIGHT. The hinge MUST be on the FRONT EDGE of this front door at the A-pillar below the black front mirror, around image x1040; this is the RIGHTMOST edge of the FRONT door. The free/latch edge next to B-pillar around x730 is its LEFTMOST edge and swings OUT toward the camera. Keep mirror attached at the door's front corner. This is a conventional FRONT-HINGED door, not rear hinged or a suicide door. Show the front passenger seat through its opening. Keep the near-side RIGHT REAR door completely CLOSED. Use case: precise-object-edit. The supplied exact RIGHT PROFILE CLOSED FRAME is the edit target. Change only the selected door and revealed aperture. Preserve exact 1536x1024 framing, vehicle pixel position/size, tire contact points, paint, roof, normal factory body shape, camera, lighting and all other panels closed. No fuel-filler flap on this right side. Do NOT mirror the car or copy the other side. Genuine transparent PNG alpha, fully clear corners, minimal contact shadow only. No labels, UI, arrows, text, solid backdrop or watermark. Match the closed reference for a clean crossfade."
+    },
+    {
+      "file": "mg_hs_inspect_door_rr.png",
+      "prompt": "Open ONLY the near-side RIGHT REAR passenger door outward toward the viewer about 55 degrees. Car nose is IMAGE RIGHT. The hinge MUST be on the FRONT EDGE of this REAR door, at the B-pillar around image x730 just behind the CLOSED FRONT passenger door; this is the RIGHTMOST edge of the REAR door. Its free/latch edge is near C-pillar/rear wheel around x380, at the LEFTMOST edge of the REAR door, and swings OUT toward the viewer. This is a conventional FRONT-HINGED rear door, NOT rear hinged, NOT a suicide door. Show the rear bench through the REAR aperture. Keep the near-side RIGHT FRONT door and black mirror completely CLOSED and unchanged. Use case: precise-object-edit. The supplied exact RIGHT PROFILE CLOSED FRAME is the edit target. Change only the selected door and revealed aperture. Preserve exact 1536x1024 framing, vehicle pixel position/size, tire contact points, paint, roof, normal factory body shape, camera, lighting and all other panels closed. No fuel-filler flap on this right side. Do NOT mirror the car or copy the other side. Genuine transparent PNG alpha, fully clear corners, minimal contact shadow only. No labels, UI, arrows, text, solid backdrop or watermark. Match the closed reference for a clean crossfade."
+    }
+  ],
+  "orbitCorrections": [
+    {
+      "file": "mg_hs_orbit_07.png",
+      "prompt": "Use case: precise-object-edit. Keep this exact CGI MG HS view, identity, proportions, wheel positions, entire canvas1536x1024, camera, scale and lighting. Correct ONLY the small closed fuel-flap seam on the visible RIGHT rear quarter, just ahead of the right rear wheel on the receding side: remove the erroneous duplicated fuel filler flap and reconstruct smooth unbroken white paint. The fuel filler belongs only on the LEFT side of this car; this is the RIGHT passenger side. Do not mirror the whole vehicle or change any other exterior details. Genuine alpha transparent background, corners alpha0, preserve tiny contact shadow, no opaque backdrop, labels, UI or text."
+    },
+    {
+      "file": "mg_hs_orbit_11.png",
+      "prompt": "Use case: precise-object-edit. Keep this exact CGI MG HS view, identity, proportions, wheel positions, entire canvas1536x1024, camera, scale and lighting. Correct ONLY the clear oval/circular seam at the visible RIGHT rear quarter, at image x205 y465 behind the near-side rear door: remove the erroneous duplicated fuel filler flap and reconstruct smooth unbroken white paint. The fuel filler belongs only on the LEFT side of this car; this is the RIGHT passenger side. Do not mirror the whole vehicle or change any other exterior details. Genuine alpha transparent background, corners alpha0, preserve tiny contact shadow, no opaque backdrop, labels, UI or text."
+    },
+    {
+      "file": "mg_hs_orbit_09.png",
+      "prompt": "Use case: precise-object-edit. Input is the exact RIGHT PASSENGER SIDE profile of this LEFT-HAND-DRIVE white MG HS, nose pointing IMAGE RIGHT. Correct ONLY the erroneous circular fuel filler door on the near-side REAR QUARTER (currently the circle around image x290 y485): REMOVE that circle/seam and reconstruct a smooth continuous white rear quarter panel. This car's fuel filler belongs on its LEFT side, so it must not be duplicated on this RIGHT side. Preserve both closed side doors and all other body pixels, exact framing1536x1024, wheel contact positions, camera, vehicle center/size, dark mirrors, black wheels, yellow calipers, lighting and genuine transparent alpha background. No new symbols, no mirroring, no body redesign, no labels or text. Exterior right-side quarter panel must be smooth and seamless."
+    }
+  ],
+  "closedPairs": {
+    "left": "mg_hs_inspect_left_closed.png (same as orbit_03)",
+    "right": "mg_hs_inspect_right_closed.png (same as orbit_09)"
+  }
+}

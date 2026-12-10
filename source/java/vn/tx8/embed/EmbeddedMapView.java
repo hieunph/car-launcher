@@ -39,7 +39,7 @@ public final class EmbeddedMapView extends FrameLayout implements TextureView.Su
         super(activity);this.activity=activity;selectedPackage=target;
         texture=new TextureView(activity);texture.setSurfaceTextureListener(this);texture.setFocusableInTouchMode(true);
         addView(texture,new LayoutParams(-1,-1));
-        state=new TextView(activity);state.setGravity(Gravity.CENTER);state.setTextSize(17);state.setPadding(24,24,24,24);
+        state=new TextView(activity);state.setGravity(Gravity.CENTER);state.setTextSize(16);state.setLineSpacing(12,1);state.setPadding(32,32,32,32);state.setOnClickListener(v->{if(!connected&&!destroyed)connect();});
         addView(state,new LayoutParams(-1,-1));message("Đang kết nối ứng dụng…");
         texture.setOnTouchListener((view,event)->{
             if(!connected||destroyed)return true;
@@ -61,7 +61,7 @@ public final class EmbeddedMapView extends FrameLayout implements TextureView.Su
         for(int i=0;i<count;i++){properties[i]=new MotionEvent.PointerProperties();coordinates[i]=new MotionEvent.PointerCoords();event.getPointerProperties(i,properties[i]);event.getPointerCoords(i,coordinates[i]);}
         return MotionEvent.obtain(event.getDownTime(),event.getEventTime(),event.getAction(),count,properties,coordinates,event.getMetaState(),event.getButtonState(),event.getXPrecision(),event.getYPrecision(),0,event.getEdgeFlags(),InputDevice.SOURCE_TOUCHSCREEN,event.getFlags());
     }
-    private void message(String text){post(()->{if(!destroyed){state.setText(text);state.setVisibility(text.isEmpty()?GONE:VISIBLE);}});}
+    private void message(String text){post(()->{if(!destroyed){boolean retry=text.startsWith("Chưa");state.setText(retry?"Ứng dụng chưa sẵn sàng\n\nChạm để kết nối lại":text);state.setContentDescription(appName()+". "+state.getText());state.setClickable(retry);state.setVisibility(text.isEmpty()?GONE:VISIBLE);}});}
     private String transact(int command,int id,String target,MotionEvent event)throws Exception{
         IBinder binder=BridgeConnection.service;if(binder==null||!binder.isBinderAlive())throw new IllegalStateException("ADB companion chưa chạy");
         Parcel data=Parcel.obtain(),reply=Parcel.obtain();

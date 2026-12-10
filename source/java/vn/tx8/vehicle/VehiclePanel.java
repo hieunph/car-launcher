@@ -11,7 +11,10 @@ import android.view.*;
 import android.widget.*;
 import java.util.*;
 import vn.tx8.home.ThemePalette;
+import vn.tx8.home.PressureUnit;
 import vn.tx8.vehicle.core.*;
+import vn.tx8.wyn.WynData;
+import vn.tx8.wyn.WynReading;
 
 /** Vehicle information lives behind the car image; setup stays in launcher Settings. */
 public final class VehiclePanel extends Dialog {
@@ -43,19 +46,23 @@ public final class VehiclePanel extends Dialog {
         content.addView(text("Trạng thái cửa · CAN",16,theme.text));gap(content,10);doors=text("",13,theme.secondary);doors.setLineSpacing(dp(4),1);content.addView(doors);gap(content,20);
         TextView note=text("Mỗi số đo ghi rõ nguồn và thời điểm nhận. Dữ liệu quá hạn hoặc mất kết nối được ẩn. Áp suất lốp dùng CAN khi profile tương thích và hộp CAN có phát dữ liệu. ELM327 chuẩn chưa cung cấp áp suất lốp trong bộ PID đang hỗ trợ.\n\nKết nối nguồn trong Cài đặt launcher. Chưa xác nhận phần cứng TX8/MG HS thật.",12,theme.secondary);note.setLineSpacing(dp(5),1);content.addView(note);
     }
+    private void updateText(TextView view,String value){if(!value.contentEquals(view.getText()))view.setText(value);}
     private void render(){
-        if(can==null)return;can.setText("CAN  ·  "+VehicleData.canStatus);obd.setText("OBD  ·  "+VehicleData.obdStatus);
+        if(can==null)return;
         String mode=activity.getSharedPreferences("tx8_home",0).getString("vehicle_source","auto");
+        updateText(can,"CAN  ·  "+("off".equals(mode)?"Đã tắt":VehicleData.canStatus));updateText(obd,"OBD / ELM327  ·  "+("off".equals(mode)?"Đã tắt":VehicleData.obdStatus));
         for(Map.Entry<Metric,TextView[]> entry:cards.entrySet()){
-            Metric metric=entry.getKey();TelemetryStore.Reading reading=VehicleData.STORE.get(metric,mode);TextView[] labels=entry.getValue();
-            if(reading==null){labels[0].setText("—");boolean unsupported=VehicleData.obdConnected&&!"can".equals(mode)&&!VehicleData.obdSupported.contains(metric)&&metric!=Metric.ADAPTER_VOLTAGE&&!metric.name().startsWith("TIRE_");labels[1].setText(unsupported?"ECU không công bố PID này":"Chưa có dữ liệu hợp lệ");}
-            else {String value=(metric==Metric.VOLTAGE||metric==Metric.ADAPTER_VOLTAGE)?String.format(Locale.ROOT,"%.2f",reading.value):metric.name().startsWith("TIRE_")?String.format(Locale.ROOT,"%.0f",reading.value):String.format(Locale.ROOT,"%.0f",reading.value);labels[0].setText(value+" "+metric.unit);long seconds=Math.max(0,(VehicleData.STORE.now()-reading.time)/1000);labels[1].setText(reading.source.name()+" · nhận "+seconds+" giây trước");}
+            Metric metric=entry.getKey();TextView[] labels=entry.getValue();
+            if(metric==Metric.SPEED){WynReading wyn=WynData.STORE.get();updateText(labels[0],wyn==null||wyn.speedKmh==null?"—":wyn.speedKmh+" km/h");updateText(labels[1],wyn==null||wyn.speedKmh==null?"Chưa có dữ liệu WYN":"Theo hiển thị WYN");continue;}
+            MetricReadout readout=VehicleData.readout(metric,mode);PressureUnit unit=PressureUnit.from(activity.getSharedPreferences("tx8_home",0).getString("tire_unit","kpa"));updateText(labels[0],metric.name().startsWith("TIRE_")?unit.value(readout.snapshot.reading==null?null:readout.snapshot.reading.value):readout.value());updateText(labels[1],readout.detail());
         }
-        doors.setText("obd".equals(mode)||"off".equals(mode)?"Không dùng nguồn CAN":VehicleData.doors());
+        if(doors!=null)updateText(doors,"obd".equals(mode)||"off".equals(mode)?"Không dùng nguồn CAN":VehicleData.doors());
     }
     @SuppressWarnings("deprecation") private void settings(LinearLayout content){
         SharedPreferences prefs=activity.getSharedPreferences("tx8_home",0);String mode=prefs.getString("vehicle_source","auto");
+        can=text("",12,theme.secondary);obd=text("",12,theme.secondary);content.addView(can);gap(content,8);content.addView(obd);gap(content,18);
         TextView intro=text("Tự động ưu tiên CAN có dữ liệu hợp lệ, dùng OBD cho thông số còn thiếu. Ghép đôi ELM327 Bluetooth thường (SPP) một lần trong Android trước khi tự kết nối.",14,theme.secondary);intro.setLineSpacing(dp(5),1);content.addView(intro);gap(content,18);
+        TextView support=text("Bộ đọc CAN hiện hỗ trợ cửa và áp suất lốp. Các thông số động cơ trên Home hiện cần ELM327; phần CAN sẽ bổ sung khi xác nhận được firmware từ xe.",12,theme.secondary);support.setLineSpacing(dp(4),1);content.addView(support);gap(content,18);
         String[] ids={"auto","can","obd","off"},names={"Tự động: CAN + OBD","Chỉ CAN TX8","Chỉ OBD Bluetooth","Tắt kết nối nguồn xe"};
         for(int i=0;i<ids.length;i++){final String id=ids[i];fullButton(content,(id.equals(mode)?"✓  ":"")+names[i],()->{prefs.edit().putString("vehicle_source",id).commit();VehicleService.reconnect(activity);dismiss();new VehiclePanel(activity,theme,true).show();});}
         CheckBox reconnect=new CheckBox(activity);reconnect.setText("Tự kết nối lại khi nguồn khả dụng");reconnect.setTextColor(theme.text);reconnect.setChecked(prefs.getBoolean("vehicle_auto_reconnect",true));reconnect.setOnCheckedChangeListener((b,on)->{prefs.edit().putBoolean("vehicle_auto_reconnect",on).apply();VehicleService.reconnect(activity);});content.addView(reconnect);gap(content,16);

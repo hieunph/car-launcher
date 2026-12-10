@@ -1,11 +1,11 @@
-MG HOME 0.7.3 — CAN VÀ OBD
+MG HOME 0.8.1 — CAN VÀ OBD
 
 ĐÃ TRIỂN KHAI
 CAN: tự tìm dịch vụ FYT com.syu.ms/app.ToolkitService có sẵn trong firmware,
 đọc module CAN 7 và cấu hình xe. Hai profile MG HS RZC được nhận diện: 852241,
 1048849. Chỉ đăng ký bản tin trạng thái cửa, áp suất bốn lốp và đơn vị áp suất.
 Không có mã CAN tốc độ/vòng tua/nhiên liệu đã được xác nhận cho chiếc TX8 này;
-launcher không đoán các mã đó. Tốc độ trên Home hiện dùng nguồn OBD khi có PID.
+launcher không đoán các mã đó. Tốc độ cảnh báo trên Home hiện dùng WYN.
 
 OBD: Bluetooth Classic SPP/RFCOMM ELM327. Ghép đôi trong Bluetooth Android
 một lần. Tự chọn khi chỉ có một bộ đã ghép đôi mang tên OBD/ELM327/Vgate/Vlink;
@@ -26,7 +26,7 @@ Mất kết nối thì xóa giá trị nguồn đó ngay. Giá trị quá hạn 
 Hạn: tốc độ/vòng tua 4s; nhiệt độ/điện áp 15s; tải/bướm ga 10s;
 nhiên liệu 60s; áp suất lốp/cửa 120s. Hạn này không bảo đảm hộp CAN vừa đo cảm biến:
 firmware có thể trả lại bộ đệm; cần đối chiếu xe thật.
-Số đo và nguồn được hiển thị trong trang chi tiết; tốc độ và bốn lốp có trên Home.
+Home hiện vòng tua, nước làm mát, điện áp ECU và nhiên liệu; TPMS vẫn trong trang chi tiết. Bốn thông số Home đã có PID ELM327 0C/05/42/2F. CAN TX8 chưa có mapping xác nhận cho chúng, nên hiện không bảo đảm đọc được cả bốn qua CAN. Chỉ số đo hợp lệ và còn hạn mới hiển thị, kèm nguồn thực tế.
 Không lưu lịch sử đo, không phát telemetry qua broadcast hoặc gửi lên mạng.
 
 CẮM THỬ TRÊN XE
@@ -61,3 +61,5 @@ https://github.com/vasyl91/FYT-Launcher-Mod
 Đọc descriptor Binder, mã transaction, ID profile và phép đổi đơn vị làm thông tin
 tương thích. CanWire là client tối giản viết mới; không đưa thư viện, APK hệ thống,
 chữ ký nền tảng hoặc mã decompile của kho tham chiếu vào gói phân phối.
+
+XUẤT FIRMWARE: Export-TX8-Firmware.ps1 lấy APK/split và SHA256 qua ADB theo serial chỉ định. Xem TX8-Firmware-README.txt. Chưa có APK thực tế từ TX8 trong đợt này; chưa bổ sung mapping CAN động cơ/điều hòa/số lùi.

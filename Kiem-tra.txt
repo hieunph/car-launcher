@@ -1,5 +1,41 @@
 MG HOME 0.7.3 — KIỂM TRA 09/12/2026
 
+BỘ XEM XE / 360° · 10/12/2026
+- Tạo và lưu 22 PNG1536x1024 bằng built-in image_gen; kiểm tra kích thước
+  và alpha0 ở cả bốn góc. Có 12 ảnh xoay, lốp, capo/cốp và cặp đóng/mở cửa.
+- Làm lại cả bốn ảnh cửa từ đúng góc hông: đầu xe hướng trái ở ảnh bên trái,
+  hướng phải ở ảnh bên phải; bản lề phía trước tại trụ A/B. Đã quan sát riêng
+  từng ảnh mở. Bộ ảnh hông thay cho ảnh góc cao có hướng cửa khó kiểm chứng.
+- Bộ xoay là ảnh CGI theo bước danh nghĩa30°, không phải meshGLB/CAD;
+  app căn ảnh bằng khung bao pixel khi vẽ và giới hạn cache bitmap20MiB.
+- Build JDK17/Platform34/Build Tools34.0.0, ký v2/v3 và cài cập nhật lab thành công.
+- PASS29 fixture trạng thái cửa trong app_process riêng: không có dữ liệu,
+  mở/đóng cả sáu bộ phận, nguồn OBD/tắt, chỉ số/giá trị hỏng và xóa khi mất CAN.
+  Fixture không thay trạng thái xe của launcher đang chạy.
+- Đã mở màn hình xem xe và quan sát Tổng quan30° cùng ảnh cửa trước phải mở
+  trên Android10/1920x1200. Phần minh họa và dòng trạng thái xe thật tách riêng.
+- Đã bỏ cập nhật text trùng và tạm dừng observer Home khi inspector mở;
+  UIAutomator đọc lại được màn hình sau thay đổi. Log crash trống lúc kiểm tra.
+- Người dùng đang test trực tiếp trên lab. Chưa hoàn tất kiểm thử thủ công
+  mọi bước kéo vòng360°, toàn bộ hotspot lốp hoặc đo frame timing trên TX8 thật.
+- Nguồn ảnh/prompt: source/ASSETS.txt và docs/vehicle-assets/.
+
+TINH CHỈNH UI CỤC BỘ · 10/12/2026
+- Build mã nguồn bằng JDK17, SDK Platform34/Build Tools34.0.0 thành công;
+  APK xác minh chữ ký v2/v3. Chạy lại core: PASS36/36.
+- Bản UI đầu đợt đã cài trên lab Android10/API29, 1920x1200/DPI240:
+  Home Sáng/Tối, dock chọn Maps, thẻ xe/lốp/media/WYN và bảng Cài đặt hiển thị.
+- Mở Cài đặt, đổi Sáng sang Tối thành công; log crash không có bản ghi lúc kiểm tra.
+- Maps native khởi động trong khung; bản Maps có sẵn trong system image yêu cầu
+  cập nhật. Không coi lần kiểm tra này là xác nhận dẫn đường.
+- Đã mở cửa sổ lab cho người dùng đăng nhập/test. Bản build cuối bổ sung chuyển
+  biểu tượng Play/Pause và bỏ thu/phóng trong chế độ giảm chuyển động đã được
+  cài lại cùng cập nhật YouTube Music. Cần kiểm tra hai hiệu ứng này khi dùng thực.
+- Đã cài YouTube Music từ Google Play; Home dùng biểu tượng YT Music và thẻ
+  media ghi YouTube Music, thay Google Play Music. Mặc định không tự chọn
+  trình phát khác khi thiếu YouTube Music; người dùng vẫn có thể chọn trong Cài đặt.
+- Chưa đo frame timing/độ mượt trên TX8 thật. Các dữ liệu CAN/OBD/WYN chưa thay đổi.
+
 CẬP NHẬT UI 10/12/2026 · versionCode11 / 0.7.3-ui
 - Build và ký v2/v3 thành công; cài cập nhật trên máy ảo Android10.
 - Quan sát Home ở cả Sáng và Tối: tốc độ, bốn lốp, ảnh xe, media, bản đồ
@@ -78,3 +114,157 @@ CHẠY LẠI KIỂM TRA GIAO THỨC
 source/tests/Test-Core.ps1 -BuildDirectory <thư-mục-build>
 source/tests/Test-CanBinder.ps1 -Serial <serial-Android> -BuildDirectory <thư-mục-build>
 Test Binder chỉ nạp fixture bằng app_process, không thay dịch vụ CAN hệ thống.
+
+KẾT NỐI WYN VÀO HOME · 10/12/2026 (MỚI, THAY TRẠNG THÁI KHẢO SÁT Ở TRÊN)
+- WYN gốc 2.4.0/code110, bong bóng Nhỏ; đọc nhãn Trợ năng sau khi người dùng bật.
+- Tất cả thử nghiệm mới chạy trên emulator-5582/AVD không cửa sổ riêng.
+  emulator-5580 để người dùng thử, không cài hoặc điều khiển trong lượt kiểm tra này.
+- 41 fixture parser/session/freshness đạt; build và ký v2/v3 thành công.
+- Quan sát WYN thật 0/50 và Home 0/50; GPS mô phỏng 72/50 rồi 36/50
+  được phản ánh trong ô Home. Trạng thái vượt giới hạn đổi theo số hiển thị.
+- Force-stop WYN trên máy ảo ngầm: sau 2 giây ô về —, Chưa thấy bong bóng WYN.
+- Khởi động lại WYN, hoàn tất quảng cáo và bật lại popup: nhận lại số liệu.
+- Chưa xác minh biển kế tiếp/khoảng cách từ WYN thật hoặc trên xe thật.
+- 5 giây là hạn quan sát giao diện, không phải thời điểm GPS đo của WYN.
+- Chi tiết và cách bật kết nối: docs/WYN-integration.md.
+
+TỐC ĐỘ XE DÙNG WYN + BỐ CỤC CẢNH BÁO HAI GIÁ TRỊ · 10/12/2026
+- Thẻ xe Home, trang xem xe 360° và tất cả thông số: tốc độ lấy từ WYN.
+- Ô cảnh báo hiển thị riêng TỐC ĐỘ HIỆN TẠI và GIỚI HẠN TỐC ĐỘ.
+- Máy ảo ngầm emulator-5582: GPS mô phỏng 36/50 hiển thị khớp ở cả thẻ xe
+  và ô cảnh báo. Đổi lên 72/50: thẻ xe 72, ô cảnh báo 72 màu đỏ,
+  giới hạn 50 và dòng Vượt 22 km/h; hai trang thông tin xe cùng hiện 72/WYN.
+- Ngắt dịch vụ kết nối WYN: các vị trí tốc độ về —; ô giới hạn về biển trung tính.
+- Build/ký v2/v3 thành công; không thấy mục crash trong phiên kiểm tra cuối.
+- Không cài hay thao tác trên emulator-5580 của người dùng.
+- Chưa thay thế kiểm tra tốc độ/biển báo ngoài đường trên TX8 thật.
+
+GIAO DIỆN 0.8.0 · 10/12/2026
+- versionCode12, versionName0.8.0-ui; build và ký v2/v3 đạt.
+- Tham khảo Mercedes Zero Layer, BMW Panoramic iDrive, Volvo Car UX;
+  nguồn và thay đổi được ghi trong docs/UI-0.8.0.md.
+- Đã quan sát bố cục Home tối và màn hình xe 360° trên emulator-5582.
+- Đổi Giảm chuyển động: Home trở lại vị trí/alpha đầy đủ.
+- Bộ chọn ứng dụng hiển thị đúng Maps/Waze/YouTube Music/YouTube.
+  Chọn Waze chưa cài hiện hộp cài ứng dụng; chọn lại Maps trả về Home.
+- Kho ứng dụng từ dock mở được và có ô tìm kiếm.
+- WYN có lần bị Android báo không phản hồi trên máy ảo ngầm; đã dừng WYN,
+  ô Home về —. Lượt UI này chưa xác nhận lại hành trình WYN/GPS.
+- Máy ảo emulator-5580 của người dùng được giữ nguyên.
+- Chưa đo frame timing hoặc thử màn hình TX8 thật.
+
+- Bản UI cuối đã quan sát sáng/tối với nền và viền khung ứng dụng đồng nhất.
+- Ngắt companion rồi chạm kết nối lại: trạng thái trống hoạt động, bố cục giữ nguyên.
+- SHA256 APK cuối: 6AD1DFCCBD62F30DD3A6910B7CB4D3A6241B7244B6B410004C20BA299C7EBB96.
+
+THÔNG SỐ ƯU TIÊN 0.8.1 · 10/12/2026
+- Home thay TPMS bằng RPM, nước làm mát, điện áp ECU và nhiên liệu; Tổng quan xe cùng bốn trường.
+- 36 kiểm tra core/ELM/TTL/fallback bằng fixture đạt; build và ký v2/v3 đạt.
+- Đã cài trên emulator-5582, quan sát bố cục, chạm ô mở chi tiết và xác nhận tab TPMS còn.
+- CAN hiện chỉ cửa/TPMS, chưa có mapping bốn thông số mới; chưa xác nhận trên xe/ELM327 thật.
+- versionCode13/versionName0.8.1-ui; không đổi máy ảo người dùng.
+- SHA256: 4020BCF1941FEBF1C76E6F5884CED2C389EB7F5C37F0DF35A9E8F0A9401B3FE1.
+
+THANH MAPS THU GỌN 0.8.2 · 10/12/2026
+- Thanh tiêu đề từ56 xuống36dp, bỏ nhãn ỨNG DỤNG; tên ứng dụng12sp.
+- Nút Đổi ứng dụng100x28dp; vùng Maps tăng20dp chiều cao.
+- Build/ký v2/v3 đạt, cài trên emulator-5582; nút đổi mở đúng 4 lựa chọn.
+- Giữ nguyên máy ảo emulator-5580 của người dùng.
+
+TRẠNG THÁI DỮ LIỆU / CÔNG CỤ XUẤT APK · 0.8.3-ui · 10/12/2026
+- Build versionCode15; APK xác minh chữ ký v2/v3, cài cập nhật trên emulator-5582.
+- PASS36 VehicleCoreTest + PASS25 VehicleReadoutTest = 61 kiểm tra core.
+- PASS29 VehicleVisualStateTest qua app_process riêng trên Android10.
+- Các fixture kiểm tra lựa chọn nguồn, PID chưa hỗ trợ, CAN chưa có mapping,
+  trạng thái tắt/chờ/hết hạn, mất kết nối, giá trị0 hợp lệ, đơn vị/độ chính xác.
+- Không sửa/mở/cài ứng dụng trên máy ảo người dùng emulator-5580.
+- Exporter kiểm tra cú pháp PowerShell; tên package hỏng bị chặn trước ADB;
+  không tìm thấy package tạo báo cáo no_apks; pull bị ngắt tạo báo cáo partial.
+- Chưa có APK hệ thống TX8 để phân tích; chưa thử ELM327 hoặc CAN trên xe thật.
+
+- Exporter chạy lại thành công: đủ4 APK/split của WYN chính thức trên lab, SHA256 của từng file khớp cache gốc. Đây là kiểm tra công cụ sao chép, không phải APK TX8 hay kiểm tra nguồn WYN trực tiếp mới.
+- Bảng nguồn chỉ cập nhật TextView khi nội dung đổi, giảm sự kiện giao diện thừa.
+
+- UI bản cuối: mở Nguồn xe từ Tổng quan; dump UI ổn định sau khi bỏ cập nhật text thừa; Chỉ CAN hiện4 giải thích chưa hỗ trợ; Tắt hiện2 trạng thái nguồn tắt và4 thông số tắt; khôi phục Tự động hiện4 lời nhắc kết nối ELM327. Đã lưu ảnh trang xe, không bơm số đo giả vào launcher.
+
+BỘ XEM 360° · 0.8.4-ui / versionCode16 · 10/12/2026
+- Build JDK17 / SDK34; xác minh chữ ký APK v2/v3.
+- PASS54 kiểm tra tương tác Android qua instrumentation ký cùng khóa trên
+  emulator-5582: bốn hướng, vòng0/330°, kéo hai chiều, bỏ kéo dọc,
+  quán tính có giới hạn và hủy bằng chọn góc, thu/phóng thật trên matrix,
+  pinch hai ngón, reset bằng chạm hai lần, giới hạn1–1,8x, mở rộng/thu gọn,
+  tự xoay đúng một vòng, dừng khi chạm/đổi tab/mất tiêu điểm, không tự tiếp tục,
+  chế độ giảm chuyển động, hotspot lốp, sáu cặp mở/đóng minh họa,
+  tách chế độ CAN thật và đóng/mở lại khi đang animation.
+- Instrumentation dùng thao tác hai ngón trên Android View và chạm thật để
+  nhận focus display0; phục hồi cài đặt giảm chuyển động sau khi chạy.
+- Không bơm số liệu CAN/ELM/WYN, không thao tác emulator-5580.
+- Bộ ảnh22 PNG giữ nguyên. Vẫn12 góc xoay CGI, chưa có mesh GLB/CAD hoặc
+  camera3D tự do; không nội suy giả các góc ảnh trung gian.
+- Đợt này không xác nhận thêm phần cứng TX8/ELM327 hoặc dẫn đường thực tế.
+
+BỘ XOAY36 GÓC ·0.8.5-ui / versionCode17 ·10/12/2026
+- Tạo24 PNG mới bằng built-in image_gen, giữ nguyên12 ảnh cũ thành36 góc
+  danh nghĩa10°. Tất cả1536x1024 RGBA, alpha0 ở góc, SHA256 không trùng;
+ 12 ảnh giữ lại khớp SHA256 gốc. APK chỉ thêm24 resource mới.
+- Căn đồng nhất chiều cao thân xe/mặt tiếp đất, giữ tỉ lệ ảnh. PASS kiểm tra
+  matrix chiều cao giữa36 khung lệch dưới4% (cách căn cũ dao động khoảng15%).
+- Một yêu cầu ảnh đang chờ có thể thay thế; ưu tiên khung đang xem, prefetch
+  lân cận theo hướng kéo; PASS ngân sách cache20MiB, không giữ cả36 bitmap.
+- Tự xoay tối thiểu100ms/bước, chờ frame được vẽ rồi mới tiếp. Đã bắt được
+  36/36 asset riêng biệt qua OnDraw trong một lượt tự xoay, không bỏ góc.
+- PASS96 kiểm tra tương tác Android trên emulator-5582: tất cả36 frame thật
+  đã giải mã, chọn góc nhanh, xoay/pinch/quán tính, dừng/đổi tab/mất focus,
+  giảm chuyển động, lốp, cửa/capo/cốp, đóng/mở lại. Không bơm telemetry.
+- Lưu PNG giao diện và video8 giây; MP4 hoàn tất7,89 giây/110 mẫu video.
+  Không dùng số mẫu video làm số FPS màn hình hoặc benchmark phần cứng.
+- APK xác minh chữ ký v2/v3, mã17/0.8.5-ui. Log crash launcher trống khi chốt.
+- Chỉ thao tác máy ảo ngầm5582; không cài/mở/điều khiển emulator-5580.
+- Chưa đo độ mượt trên TX8 thật. Ảnh CGI có thể sai khác hình học giữa góc;
+  chưa có mesh GLB/CAD với camera tự do. CAN/ELM/WYN không thay đổi đợt này.
+
+UI XE THAM KHẢO TESLA / XIAOMI / GEELY ·0.8.6-ui / versionCode18
+- PASS25 kiểm tra chuyển đổi đơn vị kPa/bar/psi: số0 hợp lệ, giá trị thiếu,
+  âm, NaN, vô cực và cài đặt sai. Kho telemetry vẫn dùng kPa.
+- PASS118 kiểm tra tương tác Android trên emulator-5582, gồm các lối tắt
+  Capo/Cửa/Cốp/Lốp, chế độ xe thực, lưu đơn vị và nhãn bốn bánh.
+- Bộ kiểm tra xoay/thu phóng/quán tính/đổi tab/focus/giảm chuyển động vẫn đạt;
+  lượt tự xoay ghi nhận36/36 asset qua OnDraw, cache không vượt20MiB.
+- Chụp trang Tổng quan và áp suất trên Android; không bơm số đo CAN/ELM/WYN.
+- APK xác minh chữ ký v2/v3. Log crash trống sau kiểm tra bản0.8.6.
+- Chỉ cài/chạm/chạy máy ảo ngầm5582; không điều khiển emulator-5580.
+- Chưa xác nhận CAN/ELM327 thật hoặc độ mượt TX8. Bộ xoay vẫn là ảnh CGI.
+- Nguồn tham khảo chính thức và phân biệt bài trải nghiệm Xiaomi nằm trong
+  docs/UI-0.8.6.md; không dùng ảnh/tài nguyên của hãng hoặc thêm lệnh xe.
+KHÔI PHỤC UI BẰNG ẢNH ·0.9.1-ui / versionCode20
+- Khôi phục VehicleScene/VehicleInspector dựa trên ảnh của0.8.6; giữ UI
+  lối tắt, bảng thông số2×2 và đơn vị áp suất. Rút gọn hướng dẫn chọn góc.
+- Loại VehicleMesh/VehicleRenderer, GLB, trình tạo model, test mesh và
+  khai báo GLES riêng. Source build không còn đóng gói assets3D.
+- Dọn file0.9.0, mesh/sculpt và Blender portable chỉ thuộc thử nghiệm này.
+  Không xóa ảnh xe gốc hoặc tài nguyên36 góc đang dùng trong UI.
+- PASS118 kiểm tra tương tác Android, PASS25 chuyển đổi áp suất.
+- Tự xoay ghi nhận36/36 asset qua OnDraw; test giảm chuyển động,
+  camera ảnh/zoom/pinch, lốp, cửa/capo/cốp và vòng đời đều đạt.
+- ORBIT_DEMO_PASS; kiểm tra ảnh sáng/tối và bố cục lốp trực tiếp.
+- AAPT xác nhận20/0.9.1-ui; APK không có GLB/glTF/Blend, giữ36 resource ảnh.
+- Chữ ký v2/v3 hợp lệ; companion đã đồng bộ đúng APK, READY uid10148.
+- Log crash Android trống sau khi chốt. Chỉ thao tác emulator-5582;
+  không cài/mở/điều khiển máy ảo người dùng emulator-5580.
+- Không thay đổi CAN/ELM/WYN hoặc bơm số đo giả trong đợt khôi phục UI.
+- SHA256 APK:637C3EC32C279ADFC6A56A8448A0FE614D869AA65C6C88F643ACAD7001D6F6DD
+ĐÓNG GÓI CÀI TRỰC TIẾP ·0.9.1-ui / code20
+- Thống nhất đầu ra build và Start-Navigation-ADB.ps1 thành MG-Home.apk;
+  không đổi mã gói, khóa ký hoặc hành vi UI đã kiểm tra.
+- APK đơn đầy đủ, không phải split APK/test-only. Ký v2/v3 và zipalign đạt.
+- Cài bằng Package Manager không dùng -t trên user Android tạm mới tạo;
+  mở Home và kiểm tra giao diện thật với dữ liệu launcher trống đạt.
+- Tài khoản thử được xóa, foreground trở về user0; không xóa dữ liệu user0
+  và không điều khiển emulator-5580.
+- Không thiết lập companion trong user tạm: launcher vẫn mở; vùng nhúng
+  báo ứng dụng chưa sẵn sàng. Hướng dẫn ghi rõ phần nhúng cần ADB riêng.
+- Dọn92 mục cache/stage/APK cũ, tổng kích thước tệp trùng và cache khoảng
+  3.135MiB; giữ SDK đang dùng, cả hai AVD, ảnh/mã nguồn và khóa ký.
+- Thư mục outputs chỉ còn một APK hiện tại: MG-Home.apk, kèm hướng dẫn
+  và SHA256SUMS. Các ảnh và tư liệu xuất trước đó được giữ.
+- SHA256 APK hiện tại:FFC43980B5A63EEA6123238885DEF4ABCA14EA483F4AAC2A024093F9F0EC1A81

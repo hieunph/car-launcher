@@ -1,4 +1,10 @@
-MG HOME 0.7.3 — GIẢI TRÍ VÀ THÔNG TIN XE
+Cài trực tiếp: xem HUONG-DAN-CAI.txt. File cài hiện tại: MG-Home.apk.
+
+MG HOME 0.9.1 — GIẢI TRÍ VÀ THÔNG TIN XE
+
+YouTube Music là lựa chọn mặc định cho nhạc trên Home, có biểu tượng và tên riêng.
+Chưa cài YouTube Music thì launcher gợi ý cài từ Google Play, không tự mở
+Google Play Music hay một trình phát khác. Có thể đổi trong Cài đặt > Ứng dụng.
 
 Chạm YouTube hoặc Nhạc: chọn Trong launcher hoặc Mở ứng dụng riêng.
 Lựa chọn xuất hiện mỗi lần mở, kể cả chạm tên/ảnh bìa của hai trình phát trên Home.
@@ -10,28 +16,51 @@ Nút bản đồ đưa khung trở lại Google Maps/Waze đang chọn.
 Điều khiển nhạc lấy trạng thái thật của MediaSession; khả năng phát nền do ứng dụng
 và tài khoản quản lý. Không thay đổi giới hạn Premium của YouTube.
 
-Tốc độ km/h và áp suất bốn lốp kPa nằm cạnh hình xe trên Home.
-Chạm hình xe mở toàn bộ thông số, nguồn và thời điểm nhận.
+Home hiện bốn thông số ưu tiên: vòng tua (v/ph), nước làm mát (°C), điện áp ECU (V) và nhiên liệu (%). Khi có dữ liệu, dòng đơn vị ghi thêm nguồn CAN/OBD đang dùng.
+Chạm hình xe mở màn hình Tổng quan / Áp suất lốp / Cửa & nắp.
+Tổng quan: kéo ngang trên xe hoặc chạm ‹ › để xoay qua 36 góc nhìn 360°.
+Chạm một ô thông số trên Home mở Tổng quan. Để xem áp suất lốp, chọn tab Áp suất lốp; chạm TT/TP/ST/SP
+trên hình xe hoặc ô tương ứng để xem số đo, nguồn và thời điểm nhận.
+Cửa & nắp: chọn từng cửa, capo hoặc cốp; dùng Mở minh họa / Đóng minh họa
+để xem ảnh chuyển trạng thái. Theo trạng thái xe dùng dữ liệu CAN còn hiệu lực.
+Các nút minh họa chỉ đổi ảnh, không gửi lệnh mở/đóng cửa xe.
+Tổng quan > Tất cả thông số xe mở danh sách đo đầy đủ.
 Chưa có dữ liệu hợp lệ sẽ hiện —, không phải giá trị 0 hay dữ liệu minh họa.
 Cài đặt > Nguồn thông tin xe chọn CAN/OBD, adapter đã ghép đôi, tự kết nối lại.
-Chi tiết nguồn thực sự hỗ trợ và giới hạn: CAN-va-OBD.txt.
+ELM327 đã hỗ trợ bốn PID trên nếu ECU công bố. Bộ CAN TX8 hiện chưa có mapping xác nhận cho bốn thông số này; không coi chế độ Auto là đã có dữ liệu CAN. Thiếu dữ liệu vẫn hiện —. Chi tiết: CAN-va-OBD.txt.
 Cài đặt > Giao diện chọn Sáng/Tối và màu nhấn; cấu hình không đặt trên Home.
-Hình xe là render tĩnh, chưa phải mô hình 3D xoay tương tác.
+Bộ xoay dùng ảnh CGI theo góc, không phải mesh 3D/CAD có thể xoay tự do.
 
-GIAO DIỆN CẢNH BÁO TỐC ĐỘ · 0.7.3-ui
-Ô cảnh báo riêng nằm dưới khung bản đồ/media. Biển giới hạn và khoảng cách
-hiển thị — khi chưa kết nối; không phải cảnh báo đang hoạt động.
-Chạm ô mở trang chi tiết. Cài đặt > Ô cảnh báo tốc độ để ẩn/hiện trên Home.
-Theo thứ tự phát triển hiện tại: làm UI trước, tích hợp WYN sau.
-WYN 2.4.0 đã cài riêng từ Google Play trên máy ảo; chưa kết nối dữ liệu vào launcher.
-Không cần mở WYN để xem thử giao diện mới.
+TINH CHỈNH GIAO DIỆN / CHUYỂN ĐỘNG
+Dock đánh dấu ứng dụng đang được chọn cho khung Home bằng nền và màu nhấn.
+Thẻ thông tin xe, media, cảnh báo và dock có viền thống nhất ở cả Sáng/Tối.
+Home xuất hiện nhẹ theo từng nhóm; bảng cài đặt mở/đóng bằng fade và trượt ngắn.
+Nút chạm có ripple và thu nhẹ; biểu tượng Phát/Tạm dừng chuyển theo trạng thái
+thật của trình phát. Không có animation lặp liên tục trên màn hình chính.
+Cài đặt > Chuyển động giao diện > Giảm chuyển động bỏ hiệu ứng thu/phóng,
+xuất hiện Home và chuyển cảnh bảng; vẫn giữ phản hồi ripple khi chạm.
+Launcher cũng tôn trọng việc tắt animator trong cài đặt Android.
+Biển giới hạn WYN chưa có dữ liệu dùng màu trung tính và dấu —.
 
-DÙNG WYN SONG SONG HIỆN TẠI
-WYN > Điều chỉnh > Bong bóng cảnh báo > Tự động popup, cho phép hiển thị
-trên ứng dụng khác khi Android yêu cầu. Quay lại màn hình chính WYN rồi nhấn Home.
-Bong bóng của WYN đã hiển thị trên MG Home khi dùng Maps/Music trong máy ảo.
-Đây là cửa sổ WYN riêng, chưa đưa số liệu vào ô cảnh báo launcher. Quảng cáo vẫn
-do WYN quản lý. Chưa kiểm tra cảnh báo khi chạy xe thật; xem docs/WYN-integration.md.
+KẾT NỐI WYN VÀO Ô CẢNH BÁO HOME
+1. Cài WYN chính thức từ Google Play. Bản đã đối chiếu: 2.4.0/code110.
+2. Trong WYN > Điều chỉnh > Bong bóng cảnh báo: cấp quyền hiển thị trên
+   ứng dụng khác, bật Tự động popup, chọn giao diện Nhỏ. Cấp quyền vị trí
+   theo hướng dẫn WYN. Hoàn thành màn hình khởi động/quảng cáo của WYN.
+3. Trên MG Home, chạm ô cảnh báo > Kết nối dữ liệu vào ô Home > Mở cài đặt.
+   Bật “MG Home — kết nối WYN” trong Trợ năng Android.
+4. Mở WYN, chờ dashboard sẵn sàng rồi nhấn Home để bong bóng xuất hiện.
+   Ô cảnh báo Home hiện riêng TỐC ĐỘ HIỆN TẠI và GIỚI HẠN TỐC ĐỘ, lấy từ bong bóng WYN. Tốc độ lấy từ WYN trong ô cảnh báo Home và các trang thông tin xe. Cụm tốc độ phía trên hình xe đã bỏ.
+   Dữ liệu mất hoặc không đọc rõ sẽ trở về —; không tự đặt giới hạn mặc định.
+
+Giữ bong bóng WYN đang hiển thị để đọc dữ liệu. Có thể kéo bong bóng ra mép
+màn hình bằng điều khiển của WYN. Quảng cáo và quyền sử dụng do WYN quản lý.
+Biển kế tiếp/khoảng cách chỉ hiển thị khi đọc được nhãn rõ; chưa kiểm chứng
+nguồn này trên hành trình thật. Home phản ánh hiển thị WYN, không nhận được
+thời điểm GPS đo hay trạng thái fix GPS đầy đủ từ API.
+Chạm ô để xem trạng thái hoặc Tắt đọc dữ liệu WYN. Cài đặt > Ô cảnh báo
+cho phép ẩn/hiện. Thiếu dữ liệu dùng dấu — và biển trung tính.
+Chi tiết khả năng hỗ trợ/kiểm thử: docs/WYN-integration.md.
 
 CÀI THỬ ANDROID 10
 powershell -ExecutionPolicy Bypass -File .\Start-Navigation-ADB.ps1 -Serial <serial-ADB>
@@ -43,3 +72,36 @@ Open-Demo.ps1 dành cho máy ảo trong workspace phát triển.
 
 Chưa xác nhận nhúng ứng dụng, CAN, OBD, GPS, DSP hoặc ACC trên TX8 thật.
 Xem Kiem-tra.txt để phân biệt kết quả máy ảo, bản tin mẫu và phần cứng chưa thử.
+
+TRẠNG THÁI DỮ LIỆU · 0.8.3
+Dòng dưới mỗi ô thông số phân biệt: Chờ ELM/CAN, Chưa hỗ trợ, Không PID,
+Hết hạn, Tắt hoặc nguồn CAN/OBD đang cấp dữ liệu. Chưa có số đo hợp lệ vẫn là —.
+Chạm ô thông số > Nguồn xe để chọn Auto/CAN/OBD, ghép đôi hoặc kết nối lại.
+Bảng nguồn hiện trạng thái CAN và OBD trực tiếp. Chỉ CAN không có nghĩa
+đã hỗ trợ bốn thông số động cơ trên Home; cần xác nhận mapping từ APK xe.
+Xuất APK: xem TX8-Firmware-README.txt và Export-TX8-Firmware.ps1.
+
+BỘ XEM 360° · 0.8.4
+Kéo ngang để xoay; chọn Đầu xe/Trái/Đuôi xe/Phải để về nhanh một hướng.
+Chụm hai ngón thu/phóng 1–1,8 lần; chạm hai lần đặt lại. Nút tỷ lệ đổi nhanh 1/1,5 lần.
+Mở rộng dành chiều ngang cho xe; Thu gọn trả lại bảng thông số.
+Xoay 360° chạy đúng một vòng. Chạm, chọn góc, đổi tab hoặc rời cửa sổ để dừng.
+Chế độ Giảm chuyển động tắt tự xoay/quán tính, vẫn dùng được thao tác tay.
+Bộ xem dùng36 ảnh CGI theo góc, chưa phải mesh GLB/CAD tự do.
+
+BẢN0.8.5 · BỘ XOAY36 GÓC
+Bổ sung24 ảnh, bước góc danh nghĩa10°. Tự xoay chờ từng ảnh được vẽ rồi mới chuyển tiếp, dùng đủ36 bước; chạm/đổi tab/rời cửa sổ vẫn dừng. Cache ảnh tối đa20MiB. Bộ ảnh CGI chưa phải mesh3D; còn sai khác nhỏ về hình học giữa các góc.
+
+BẢN0.8.6 · XEM NHANH TRẠNG THÁI XE
+Trong Tổng quan, chạm Capo/Cửa/Cốp để xem trạng thái đang nhận từ xe;
+chạm Lốp để mở áp suất từng bánh. Không có bản tin hợp lệ thì ghi chưa có
+dữ liệu. Các lối tắt không gửi lệnh điều khiển phần cứng.
+Trang lốp hiển thị số đo quanh bốn bánh; chọn kPa/bar/psi để đổi đơn vị.
+Lựa chọn được giữ cho cả bảng Tất cả thông số xe. Telemetry vẫn lưu kPa.
+Bốn thông số động cơ xếp 2×2. Mở rộng ẩn thanh lối tắt để dành chỗ xem xe.
+Các nút mở/đóng minh họa vẫn tách khỏi trạng thái xe thực.
+BẢN0.9.1 · ƯU TIÊN HOÀN THIỆN UI
+Khôi phục bộ ảnh36 góc cùng các thao tác kéo, phóng to và mở rộng của0.8.6.
+Giữ lối tắt Capo/Cửa/Cốp/Lốp, đơn vị áp suất và bảng thông số2×2.
+Đã bỏ phần thử mô hình3D; phần này sẽ triển khai sau cùng.
+Cài cập nhật APK mới cùng khóa để giữ đăng nhập và cài đặt hiện có.

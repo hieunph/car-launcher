@@ -60,19 +60,20 @@ public final class MediaPanel extends LinearLayout {
     public MediaPanel(Activity activity, ThemePalette theme, String preferredPackage, Consumer<String> openMusic) {
         super(activity); this.activity = activity; this.accent = theme.accent; this.theme = theme; this.preferredPackage = preferredPackage;
         sessions = (MediaSessionManager) activity.getSystemService(Context.MEDIA_SESSION_SERVICE); listener = new ComponentName(activity, MediaAccessService.class);
-        setOrientation(VERTICAL); setPadding(dp(20), dp(20), dp(20), dp(16));
-        GradientDrawable background = new GradientDrawable(); background.setColor(theme.surface); background.setCornerRadius(dp(24)); setBackground(background);
+        setOrientation(VERTICAL); setPadding(dp(18), dp(18), dp(18), dp(14));
+        GradientDrawable background = new GradientDrawable(); background.setColor(theme.surface); background.setCornerRadius(dp(24)); background.setStroke(dp(1),theme.border); setBackground(background);
         Runnable openCurrent = () -> openMusic.accept(activePackage());
-        LinearLayout track = row(); artwork = new ImageView(activity); artwork.setScaleType(ImageView.ScaleType.CENTER_CROP); GradientDrawable artBg = new GradientDrawable(); artBg.setColor(theme.inset); artBg.setCornerRadius(dp(14)); artwork.setBackground(artBg); artwork.setClipToOutline(true); artwork.setOnClickListener(v -> openCurrent.run()); artwork.setContentDescription("Mở ứng dụng đang phát"); track.addView(artwork, new LayoutParams(dp(48), dp(48)));
+        LinearLayout track = row(); artwork = new ImageView(activity); artwork.setScaleType(ImageView.ScaleType.CENTER_CROP); GradientDrawable artBg = new GradientDrawable(); artBg.setColor(theme.inset); artBg.setCornerRadius(dp(14)); artwork.setBackground(artBg); artwork.setClipToOutline(true); artwork.setOnClickListener(v -> openCurrent.run()); artwork.setContentDescription("Mở ứng dụng nhạc"); track.addView(artwork, new LayoutParams(dp(56), dp(56)));
         LinearLayout names = new LinearLayout(activity); names.setOrientation(VERTICAL); LayoutParams nameParams = new LayoutParams(0, -2, 1); nameParams.leftMargin = dp(14); track.addView(names, nameParams); names.setOnClickListener(v -> openCurrent.run());
-        title = text("", 17, theme.text); title.setTypeface(Typeface.create("sans-serif-medium", 0)); title.setMaxLines(1); title.setEllipsize(TextUtils.TruncateAt.END); names.addView(title);
+        UiMotion.feedback(artwork,theme,14,.95f);UiMotion.feedback(names,theme,12,.985f);
+        title = text("", 18, theme.text); title.setTypeface(Typeface.create("sans-serif-medium", 0)); title.setMaxLines(1); title.setEllipsize(TextUtils.TruncateAt.END); names.addView(title);
         artist = text("", 12, theme.secondary); artist.setMaxLines(1); artist.setEllipsize(TextUtils.TruncateAt.END); LayoutParams artistParams = new LayoutParams(-1, -2); artistParams.topMargin = dp(6); names.addView(artist, artistParams); addView(track);
         addView(new android.view.View(activity), new LayoutParams(1, 0, 1));
         LinearLayout timeline=row();elapsed=text("—",10,theme.secondary);duration=text("—",10,theme.secondary);timeline.addView(elapsed,new LayoutParams(dp(40),dp(40)));progress=new SeekBar(activity);progress.setMax(1000);progress.setProgressTintList(android.content.res.ColorStateList.valueOf(theme.accent));progress.setThumbTintList(android.content.res.ColorStateList.valueOf(theme.accent));progress.setContentDescription("Tiến độ phát");timeline.addView(progress,new LayoutParams(0,dp(40),1));duration.setGravity(Gravity.RIGHT|Gravity.CENTER_VERTICAL);elapsed.setGravity(Gravity.CENTER_VERTICAL);timeline.addView(duration,new LayoutParams(dp(40),dp(40)));addView(timeline);
         progress.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){public void onStartTrackingTouch(SeekBar b){seeking=true;}public void onProgressChanged(SeekBar b,int n,boolean user){if(user)elapsed.setText(time(durationMs*n/1000));}public void onStopTrackingTouch(SeekBar b){if(b.isEnabled()){long position=durationMs*b.getProgress()/1000;if(controller!=null)controller.getTransportControls().seekTo(position);else bridgeTransport(3,position);}seeking=false;}});
         LinearLayout controls = row(); source = text("", 11, theme.secondary); source.setSingleLine(true); source.setEllipsize(TextUtils.TruncateAt.END); source.setOnClickListener(v -> openCurrent.run()); controls.addView(source, new LayoutParams(0, -2, 1));
         previous = new TransportButton(activity, 0, theme); play = new TransportButton(activity, 1, theme); next = new TransportButton(activity, 2, theme);
-        controls.addView(previous, new LayoutParams(dp(42), dp(42))); LayoutParams playParams = new LayoutParams(dp(44), dp(44)); playParams.setMargins(dp(8), 0, dp(8), 0); controls.addView(play, playParams); controls.addView(next, new LayoutParams(dp(42), dp(42))); addView(controls);
+        controls.addView(previous, new LayoutParams(dp(48), dp(48))); LayoutParams playParams = new LayoutParams(dp(48), dp(48)); playParams.setMargins(dp(8), 0, dp(8), 0); controls.addView(play, playParams); controls.addView(next, new LayoutParams(dp(48), dp(48))); addView(controls);
         previous.setOnClickListener(v -> transport(0)); play.setOnClickListener(v -> transport(1)); next.setOnClickListener(v -> transport(2));
     }
     private int dp(float v) { return Math.round(v * getResources().getDisplayMetrics().density); }
@@ -85,7 +86,7 @@ public final class MediaPanel extends LinearLayout {
         if (hasAccess()) { try { sessions.addOnActiveSessionsChangedListener(sessionListener, listener, new Handler(Looper.getMainLooper())); registered = true; } catch (SecurityException ignored) {} }
         refresh();
     }
-    public void stop() { started=false;generation++;fetching=false;if(bridgeWorker!=null){bridgeWorker.shutdownNow();bridgeWorker=null;}timer.removeCallbacks(tick); if (registered) { sessions.removeOnActiveSessionsChangedListener(sessionListener); registered = false; } if (controller != null) { controller.unregisterCallback(callback); controller = null; } }
+    public void stop() { started=false;play.finishMotion();generation++;fetching=false;if(bridgeWorker!=null){bridgeWorker.shutdownNow();bridgeWorker=null;}timer.removeCallbacks(tick); if (registered) { sessions.removeOnActiveSessionsChangedListener(sessionListener); registered = false; } if (controller != null) { controller.unregisterCallback(callback); controller = null; } }
     private boolean musicApp(String p) { return p.equals("com.google.android.youtube") || p.equals(preferredPackage) || p.contains("music") || p.contains("spotify") || p.contains("vlc") || p.contains("poweramp") || p.contains("audioplayer"); }
     private int rank(MediaController c) { PlaybackState state = c.getPlaybackState(); return (state != null && state.getState() == PlaybackState.STATE_PLAYING ? 100 : 0) + (c.getPackageName().equals(preferredPackage) ? 40 : c.getPackageName().equals("com.google.android.apps.youtube.music") ? 30 : 0); }
     private void refresh() {
@@ -94,13 +95,13 @@ public final class MediaPanel extends LinearLayout {
         if (controller != null) controller.unregisterCallback(callback); controller = chosen;
         if (controller != null) controller.registerCallback(callback, new Handler(Looper.getMainLooper())); render();
     }
-    private String appLabel(String pkg) { try { return activity.getPackageManager().getApplicationLabel(activity.getPackageManager().getApplicationInfo(pkg, 0)).toString(); } catch (Exception e) { return pkg; } }
+    private String appLabel(String pkg) { try { return activity.getPackageManager().getApplicationLabel(activity.getPackageManager().getApplicationInfo(pkg, 0)).toString(); } catch (Exception e) { return "com.google.android.apps.youtube.music".equals(pkg) ? "YouTube Music" : pkg; } }
     private void render() {
-        if (title == null) return; boolean allowed = hasAccess() || BridgeConnection.service!=null; boolean canControl=controller!=null||bridgePackage!=null; MediaMetadata metadata = currentMetadata(); PlaybackState state = currentState();
+        if (title == null) return; boolean canControl=controller!=null||bridgePackage!=null; MediaMetadata metadata = currentMetadata(); PlaybackState state = currentState();
         String song = metadata == null ? null : metadata.getString(MediaMetadata.METADATA_KEY_DISPLAY_TITLE); if (TextUtils.isEmpty(song) && metadata != null) song = metadata.getString(MediaMetadata.METADATA_KEY_TITLE);
         String by = metadata == null ? null : metadata.getString(MediaMetadata.METADATA_KEY_ARTIST); if (TextUtils.isEmpty(by) && metadata != null) by = metadata.getString(MediaMetadata.METADATA_KEY_ALBUM_ARTIST);
-        title.setText(TextUtils.isEmpty(song) ? (allowed ? "Chưa phát nhạc" : "Âm nhạc") : song);
-        artist.setText(!allowed ? "Chưa kết nối trình phát" : controller==null&&bridgeReadFailed ? "Chưa đọc được trạng thái trình phát" : TextUtils.isEmpty(by) ? (!canControl ? "Chưa có bài hát đang phát" : appLabel(activePackage())) : by);
+        title.setText(TextUtils.isEmpty(song) ? "Chọn nhạc của bạn" : song);
+        artist.setText(!canControl ? "Chạm để mở "+appLabel(activePackage()) : controller==null&&bridgeReadFailed ? "Đang chờ trình phát" : TextUtils.isEmpty(by) ? appLabel(activePackage()) : by);
         Bitmap art = metadata == null ? null : metadata.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART); if (art == null && metadata != null) art = metadata.getBitmap(MediaMetadata.METADATA_KEY_ART); artwork.setImageBitmap(art);
         if (art == null) artwork.setImageDrawable(new android.graphics.drawable.Drawable() {
             private final android.graphics.Paint brush = new android.graphics.Paint(3);
@@ -113,7 +114,7 @@ public final class MediaPanel extends LinearLayout {
         enabled(previous, canControl && (actions & PlaybackState.ACTION_SKIP_TO_PREVIOUS) != 0); enabled(next, canControl && (actions & PlaybackState.ACTION_SKIP_TO_NEXT) != 0); enabled(play, canControl && (actions & (PlaybackState.ACTION_PLAY_PAUSE | (playing ? PlaybackState.ACTION_PAUSE : PlaybackState.ACTION_PLAY))) != 0);
         source.setText(appLabel(activePackage()));
         durationMs=metadata==null?0:Math.max(0,metadata.getLong(MediaMetadata.METADATA_KEY_DURATION));
-        enabled(progress,canControl&&durationMs>0&&(actions&PlaybackState.ACTION_SEEK_TO)!=0);duration.setText(durationMs>0?time(durationMs):"—");updateProgress();
+        enabled(progress,canControl&&durationMs>0&&(actions&PlaybackState.ACTION_SEEK_TO)!=0);((android.view.View)progress.getParent()).setVisibility(durationMs>0?VISIBLE:INVISIBLE);duration.setText(durationMs>0?time(durationMs):"—");updateProgress();
     }
     private String time(long ms){long seconds=Math.max(0,ms/1000);return seconds>=3600?String.format(java.util.Locale.ROOT,"%d:%02d:%02d",seconds/3600,(seconds/60)%60,seconds%60):String.format(java.util.Locale.ROOT,"%d:%02d",seconds/60,seconds%60);}
     private void updateProgress(){if(seeking)return;PlaybackState state=currentState();if(state==null){elapsed.setText("—");progress.setProgress(0);return;}long position=state.getPosition();if(state.getState()==PlaybackState.STATE_PLAYING&&state.getLastPositionUpdateTime()>0)position+=(long)((SystemClock.elapsedRealtime()-state.getLastPositionUpdateTime())*state.getPlaybackSpeed());position=Math.max(0,position);if(durationMs>0)position=Math.min(durationMs,position);elapsed.setText(time(position));progress.setProgress(durationMs>0?(int)(position*1000/durationMs):0);}

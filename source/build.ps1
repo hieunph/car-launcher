@@ -32,7 +32,7 @@ $keyPath = Join-Path $buildRoot 'tx8-development.keystore'
 if (!(Test-Path -LiteralPath $keyPath)) {
     Invoke-Checked (Join-Path $JdkRoot 'bin\keytool.exe') @('-genkeypair','-keystore',$keyPath,'-alias','androiddebugkey','-storepass','android','-keypass','android','-keyalg','RSA','-keysize','2048','-validity','10000','-dname','CN=TX8 Home Development')
 }
-$apkPath = Join-Path $deliveryRoot 'MG-Home-v0.7.3.apk'
+$apkPath = Join-Path $deliveryRoot 'MG-Home.apk'
 Invoke-Checked (Join-Path $toolsRoot 'apksigner.bat') @('sign','--ks',$keyPath,'--ks-key-alias','androiddebugkey','--ks-pass','pass:android','--key-pass','pass:android','--out',$apkPath,(Join-Path $buildRoot 'aligned.apk'))
 Invoke-Checked (Join-Path $toolsRoot 'apksigner.bat') @('verify','--verbose',$apkPath)
 Write-Output "APK ready: $apkPath"

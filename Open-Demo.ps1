@@ -16,4 +16,4 @@ if($devices -notmatch 'emulator-5580\s+device') {
 & (Join-Path $PSScriptRoot 'Start-Navigation-ADB.ps1') -Serial emulator-5580 -AdbPath $adb
 & $adb -s emulator-5580 shell cmd package set-home-activity vn.tx8.waze.preview/vn.tx8.home.HomeActivity
 & $adb -s emulator-5580 shell am start -W --display 0 -n vn.tx8.waze.preview/vn.tx8.home.HomeActivity
-Write-Output 'MG Home 0.7.3 đang mở trên máy ảo. Chạm Nhạc hoặc YouTube để mở trong khung; chạm nút bản đồ để quay lại dẫn đường.'
+Write-Output 'MG Home đang mở trên máy ảo. Chạm Nhạc hoặc YouTube để mở trong khung; chạm nút bản đồ để quay lại dẫn đường.'
