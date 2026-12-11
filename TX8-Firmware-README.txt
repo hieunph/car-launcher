@@ -1,3 +1,10 @@
+KHÔNG CÓ MÁY TÍNH KẾT NỐI XE (cập nhật 11/12/2026)
+Dùng APK Extractor ngay trên TX8 để xuất Protocol data/CAN decoder, MainServer,
+Car UI/Settings; xuất thêm launcher gốc và ứng dụng quản lý nguồn/tự chạy nếu có.
+Ghi tên package thực tế và xuất cả base/split APK nếu công cụ hỗ trợ.
+Chuyển tệp qua USB/chia sẻ; có thể kèm báo cáo Texpad Check.
+Phần hướng dẫn ADB bên dưới chỉ dành cho trường hợp có máy tính kết nối.
+
 TX8 — XUẤT APK ĐỂ BỔ SUNG DỮ LIỆU XE CHO MG HOME
 
 1. Trên màn hình xe: bật ADB và cấp quyền cho máy tính bằng cách được

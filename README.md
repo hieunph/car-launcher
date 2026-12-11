@@ -18,6 +18,8 @@ CAN/OBD đã có kiểm tra giao thức và dữ liệu mẫu. **Chưa xác nh�
 
 Ưu tiên hiện tại: hoàn thiện UI. Bộ xem xe sử dụng ảnh; mô hình3D sẽ triển khai sau cùng. [Ghi chú0.9.1](docs/UI-0.9.1.md).
 
+Quyết định 11/12/2026: dùng **MapLibre Native** cho bản đồ tích hợp, không ADB/WebView, không cần giọng nói. Chưa triển khai trong APK hiện tại; engine tính tuyến và nguồn dữ liệu sẽ chọn riêng. Người dùng sẽ xuất APK hệ thống TX8 để kiểm tra CAN, firmware và cơ chế tự khởi động. [Ghi chú và bước tiếp theo](docs/MapLibre-plan.txt).
+
 ## Build trên Windows
 
 Cần JDK 17, Android SDK Platform 34 và Build Tools 34.0.0. Không cần Gradle.

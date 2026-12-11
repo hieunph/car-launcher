@@ -1,0 +1,29 @@
+QUYẾT ĐỊNH MG HOME — 11/12/2026
+
+Đã chọn MapLibre Native cho bản đồ tích hợp trong MG Home.
+Yêu cầu: không ADB, không WebView, không cần giọng nói; sử dụng độc lập trên TX8.
+Đây là quyết định triển khai tiếp theo, chưa phải tính năng đã có trong APK 0.9.1.
+
+MapLibre là lớp hiển thị bản đồ. Engine tính tuyến, nguồn tìm kiếm/POI,
+dữ liệu bản đồ và phạm vi offline sẽ chọn riêng; chưa chốt Valhalla/GraphHopper
+hoặc nhà cung cấp dữ liệu. Cần dẫn đường trực quan, tiến độ và tự tính lại tuyến.
+Tiếp tục giữ WYN làm nguồn cảnh báo hiện tại trong khi chưa có thay đổi được xác nhận.
+
+Người dùng sẽ xuất thêm ứng dụng hệ thống từ TX8 để kiểm tra:
+- Protocol data / CAN decoder (thường com.syu.canbus).
+- MainServer (thường com.syu.ms).
+- Car UI / Settings (thường com.syu.car, com.syu.settings).
+- Launcher gốc và ứng dụng quản lý nguồn/tự khởi động nếu có, ghi tên package thực tế.
+- Nếu tiện, kèm báo cáo Texpad Check để đối chiếu API thực và chữ ký nền tảng.
+
+Xuất bằng APK Extractor ngay trên màn hình xe, chuyển tệp qua USB hoặc chia sẻ.
+Nếu ứng dụng có split APK, xuất đủ base và split khi công cụ hỗ trợ.
+Tên package chỉ là gợi ý, không dùng để kết luận firmware khi chưa nhận tệp.
+
+Mục tiêu phân tích: xác nhận firmware/nền tảng, quyền và giao thức CAN,
+cơ chế ACC ngủ/thức, tự khởi động và hạn chế chạy nền.
+APK hệ thống không phải điều kiện để MapLibre hiển thị bản đồ native;
+chúng phục vụ tương thích hệ thống và dữ liệu xe.
+
+Chưa nhận APK hệ thống TX8. Không đưa APK hãng lên GitHub công khai.
+Tiếp tục ưu tiên UI và ảnh xe hiện tại; mô hình 3D triển khai sau cùng.
