@@ -1,6 +1,6 @@
 Cài trực tiếp: xem HUONG-DAN-CAI.txt. File cài hiện tại: MG-Home.apk.
 
-MG HOME 0.9.1 — GIẢI TRÍ VÀ THÔNG TIN XE
+MG HOME 0.14.0 — BẢN ĐỒ, GIẢI TRÍ VÀ THÔNG TIN XE
 
 YouTube Music là lựa chọn mặc định cho nhạc trên Home, có biểu tượng và tên riêng.
 Chưa cài YouTube Music thì launcher gợi ý cài từ Google Play, không tự mở
@@ -12,11 +12,11 @@ Trong launcher dùng khung Android native, không dùng WebView.
 Mở riêng đưa ứng dụng ra màn hình chính Android; nhấn Home để quay lại MG Home
 khi đã chọn MG Home làm ứng dụng màn hình chính mặc định.
 Nếu cùng ứng dụng đang chiếm khung Home rồi được mở riêng, khung chuyển về Maps.
-Nút bản đồ đưa khung trở lại Google Maps/Waze đang chọn.
+Nút Bản đồ đưa khung trở lại MapLibre trong APK. Google Maps/Waze trong danh sách ứng dụng mở riêng.
 Điều khiển nhạc lấy trạng thái thật của MediaSession; khả năng phát nền do ứng dụng
 và tài khoản quản lý. Không thay đổi giới hạn Premium của YouTube.
 
-Home hiện bốn thông số ưu tiên: vòng tua (v/ph), nước làm mát (°C), điện áp ECU (V) và nhiên liệu (%). Khi có dữ liệu, dòng đơn vị ghi thêm nguồn CAN/OBD đang dùng.
+Home hiện bốn thông số ưu tiên: vòng tua (v/ph), nước làm mát (°C), điện áp ECU (V) và nhiên liệu (%). Bốn thông số này cần ELM327 và PID ECU tương ứng; nhãn nguồn hiện cả khi chưa có số đo.
 Chạm hình xe mở màn hình Tổng quan / Áp suất lốp / Cửa & nắp.
 Tổng quan: kéo ngang trên xe hoặc chạm ‹ › để xoay qua 36 góc nhìn 360°.
 Chạm một ô thông số trên Home mở Tổng quan. Để xem áp suất lốp, chọn tab Áp suất lốp; chạm TT/TP/ST/SP
@@ -62,13 +62,20 @@ Chạm ô để xem trạng thái hoặc Tắt đọc dữ liệu WYN. Cài đ�
 cho phép ẩn/hiện. Thiếu dữ liệu dùng dấu — và biển trung tính.
 Chi tiết khả năng hỗ trợ/kiểm thử: docs/WYN-integration.md.
 
-CÀI THỬ ANDROID 10
+BẢN ĐỒ TRÊN ANDROID 10
+MapLibre đã tích hợp trong APK: không cần ADB, WebView hay tài khoản Google.
+Cấp quyền vị trí bằng nút ◎; kéo để ngừng bám theo xe, ◎ để bám lại, N về Bắc.
+Nhấn giữ ghim điểm; chạm tọa độ để sao chép/bỏ ghim. Khoảng cách là đường thẳng.
+Đã có tìm Photon, lưu điểm, tuyến ô tô OSRM, chỉ dẫn rẽ tiếng Việt và tính lại theo GPS. Dẫn đường chỉ khi Home hiển thị; chưa có giao thông trực tiếp/offline.
+Chi tiết thao tác và giới hạn: HUONG-DAN-CAI.txt và docs/UI-0.14.0.txt.
+
+MEDIA COMPANION TÙY CHỌN
 powershell -ExecutionPolicy Bypass -File .\Start-Navigation-ADB.ps1 -Serial <serial-ADB>
 Script cài APK và companion cùng phiên bản, không tự đổi Home mặc định trên xe.
-Sau khi Android khởi động lại, cần chạy lại ADB companion để nhúng ứng dụng/media.
+Sau khi Android khởi động lại, cần chạy lại ADB companion nếu dùng phần media này. Bản đồ không phụ thuộc companion.
 Dịch vụ CAN/OBD riêng không cần companion; khả năng truy cập tùy firmware.
 Open-Demo.ps1 dành cho máy ảo trong workspace phát triển.
-Ứng dụng Maps/Waze/YouTube/Music phải cài riêng từ nguồn chính thức phù hợp CPU.
+YouTube/Music và các ứng dụng mở riêng cần cài từ nguồn chính thức; MapLibre có sẵn trong APK.
 
 Chưa xác nhận nhúng ứng dụng, CAN, OBD, GPS, DSP hoặc ACC trên TX8 thật.
 Xem Kiem-tra.txt để phân biệt kết quả máy ảo, bản tin mẫu và phần cứng chưa thử.
@@ -105,3 +112,52 @@ Khôi phục bộ ảnh36 góc cùng các thao tác kéo, phóng to và mở r�
 Giữ lối tắt Capo/Cửa/Cốp/Lốp, đơn vị áp suất và bảng thông số2×2.
 Đã bỏ phần thử mô hình3D; phần này sẽ triển khai sau cùng.
 Cài cập nhật APK mới cùng khóa để giữ đăng nhập và cài đặt hiện có.
+NGUỒN TX8 BẢN0.9.2
+CAN: cửa/cốp, áp suất và nhiệt độ bốn lốp theo hai profile MG HS RZC đã đối chiếu.
+ELM327: vòng tua010C, nước làm mát0105, điện áp ECU0142, nhiên liệu012F khi ECU hỗ trợ.
+WYN: tốc độ hiện tại và giới hạn ở ô cảnh báo. Capo và mã cảnh báo TPMS chưa xác nhận.
+Chi tiết: CAN-va-OBD.txt. Giữ cấu hình CAN đang dùng; thiếu dữ liệu luôn hiện —.
+
+BẢN0.12.0 · BẢN ĐỒ VÀ HÀNH TRÌNH
+Mở rộng/thu gọn bản đồ, dẫn đường nền có thông báo Dừng/quay lại Home, Nhà/Công ty,
+điểm lưu có đổi tên/sắp xếp/sao lưu JSON, tuyến thay thế do server trả về, tối đa5
+điểm dừng tính riêng từng chặng và xác nhận Tiếp tục. N chọn hướng bản đồ; ▣ toàn tuyến;
+Cài đặt > Giao diện bản đồ có tự sáng/tối theo giờ. Hành trình chưa tự khôi phục sau
+đóng tiến trình/reboot/ACC; chưa có giao thông trực tiếp hoặc offline routing.
+
+TÌM CÂY XĂNG / BÃI ĐỖ · 0.13.0
+- Chọn điểm đến hoặc tính tuyến, chạm Tiện ích trên thẻ hành trình.
+  Có thể vào từ ô Tìm > Tiện ích hoặc ⋯ > Cây xăng & bãi đỗ.
+- Chọn Tất cả / Cây xăng / Bãi đỗ, chọn Dọc chặng hoặc Gần đích cuối, bấm Tìm.
+  Dọc chặng chỉ xét tối đa30km phía trước trong chặng đang tính, cách tuyến
+  không quá800m; gần đích cuối xét bán kính2km, kể cả đang có điểm dừng.
+- Kết quả được xếp theo phía trước hoặc gần đích; có tối đa20 điểm, hiển thị
+  phạm vi và thời điểm dữ liệu/cache. Xem bản đồ hiện marker đánh số; chạm
+  marker/kết quả xem chi tiết. Xem vị trí chỉ đổi góc nhìn, giữ tuyến hiện tại.
+- Thêm điểm dừng giữ đích cuối và các điểm còn lại. Khi đang dẫn đường,
+  chỉ đổi hành trình sau khi tính xong tuyến đến tiện ích. Lỗi mạng giữ tuyến
+  cũ và nút Thử lại đúng điểm đã chọn. Đi đến đây hỏi xác nhận thay đích.
+- Không suy phí/quyền vào khi thiếu dữ liệu. Chuỗi giờ mở cửa là ghi nhận
+  trong OSM; chưa xác nhận đang mở. Chưa có giá nhiên liệu hoặc chỗ đỗ trống.
+  Tâm khu vực có thể chưa phải cổng vào; khoảng cách chưa phải đường vòng lái xe.
+- POI từ OSM qua VK Maps Overpass mặc định; chỉ truy vấn khi bấm Tìm,
+  cache tối đa24 giờ và dùng được khi mất mạng nếu đã có vùng đó. Có thể đổi
+  URL Overpass HTTPS trong Nguồn bản đồ > Đổi máy chủ. Máy chủ có thể gián đoạn.
+
+
+SO SÁNH ĐƯỜNG GHÉ · 0.14.0
+- Trong Tiện ích, sau khi Tìm có kết quả, bấm So sánh3 điểm. Có km và phút
+  lái tăng thêm; bấm Tính thêm3 điểm cho các điểm tiếp theo. Mở chi tiết một
+  điểm có nút Tính đường ghé/Tính lại để xem riêng hoặc thử lại khi lỗi.
+- Bấm Ít thời gian thêm để xếp các điểm đã tính theo phút lái tăng thêm,
+  rồi km nếu bằng nhau. Số đầu dòng vẫn là số marker trên bản đồ.
+- Cần GPS chính xác hoặc điểm xuất phát xem trước. Hai phương án dùng cùng
+  điểm xuất phát, thứ tự các điểm dừng còn lại và đích cuối; phương án ghé
+  chèn tiện ích trước các điểm còn lại. Chi tiết hiện tổng không ghé, tổng
+  qua tiện ích và chênh lệch. Đây là tuyến tính lại, có thể khác tuyến đã chọn.
+- So sánh không đổi hành trình. Muốn ghé mới bấm Thêm điểm dừng như0.13.
+  Giá trị lỗi/chưa tính không hiện0; có thể thử lại. Kết quả bỏ khi đổi hành
+  trình, GPS không còn phù hợp, xe di chuyển quá300m hoặc quá2 phút; không
+  tự tính lại. Bấm So sánh lại khi cần; có cache tuyến so sánh riêng2 phút.
+- Phút phát sinh chỉ là thời gian lái ước tính, chưa tính thời gian dừng,
+  đổ xăng, chờ, tìm chỗ hoặc đỗ xe và chưa có giao thông trực tiếp.

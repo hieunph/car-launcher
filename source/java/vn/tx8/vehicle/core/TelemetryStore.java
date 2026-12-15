@@ -29,7 +29,7 @@ public final class TelemetryStore {
     public synchronized void invalidate(Source source,Metric metric,long token){if(owns(source,token))invalidate(source,metric);}
     public synchronized void setOnline(Source source,boolean value){online.put(source,value);if(!value)values.get(source).clear();}
     public synchronized boolean put(Source source,Metric metric,double value){return putAt(source,metric,value,clock.getAsLong());}
-    public synchronized boolean putAt(Source source,Metric metric,double value,long time){if(!metric.accepts(value)||time<0||time>clock.getAsLong())return false;values.get(source).put(metric,new Reading(value,time,source));return true;}
+    public synchronized boolean putAt(Source source,Metric metric,double value,long time,long token){return owns(source,token)&&putAt(source,metric,value,time);} public synchronized boolean putAt(Source source,Metric metric,double value,long time){if(!metric.accepts(value)||time<0||time>clock.getAsLong())return false;values.get(source).put(metric,new Reading(value,time,source));return true;}
     public synchronized void invalidate(Source source,Metric metric){values.get(source).remove(metric);}
     private boolean fresh(Reading r,Metric m,long now){return r!=null&&online.get(r.source)&&now>=r.time&&now-r.time<=m.ttl;}
     private Reading select(Metric metric,String mode,long now){if("off".equals(mode))return null;Reading can=values.get(Source.CAN).get(metric),obd=values.get(Source.OBD).get(metric);if(!"obd".equals(mode)&&fresh(can,metric,now))return can;if(!"can".equals(mode)&&fresh(obd,metric,now))return obd;return null;}

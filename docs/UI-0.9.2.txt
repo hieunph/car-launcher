@@ -1,0 +1,27 @@
+MG HOME 0.9.2-tx8 — CHUẨN HÓA NGUỒN DỮ LIỆU TX8
+
+Giao thức đã đối chiếu APK MainServer26.0817, CAN UI2126111214 và Launcher34.
+CAN đọc cửa/cốp, áp suất và nhiệt độ lốp cho profile852241/1048849 (MG HS RZC).
+ELM327 đọc bốn chỉ số động cơ Home:010C/0105/0142/012F khi ECU hỗ trợ.
+WYN tiếp tục cung cấp tốc độ hiện tại và giới hạn trong ô cảnh báo.
+
+- Hiện rõ CAN hay ELM327 cả khi chưa có số đo; giữ dấu — cho dữ liệu thiếu.
+- Thêm nhiệt độ lốp ở lốp đang chọn và danh sách thông số xe.
+- Capo ghi CAN chưa xác nhận. Không nhận mã cảnh báo168..171 khi chưa giải nghĩa.
+- Bỏ ô tốc độ trùng WYN, điện áp adapter, tải, khí nạp và bướm ga khỏi danh sách
+  thông số hiện tại; ngừng hỏi các PID này trong dịch vụ ELM327.
+- Parser OBD chuẩn và phép thử vẫn giữ làm tham chiếu, không phát thêm yêu cầu.
+- Không thay điện áp ECU bằng ATRV. ECU không công bố PID thì ghi không hỗ trợ.
+- Callback CAN chỉ chấp nhận scalar, đúng descriptor/UID, mã đã đăng ký.
+- Chuyển profile, đơn vị hoặc mất kết nối xóa dữ liệu cũ; token ngăn phiên cũ
+  ghi/xóa phiên mới. Profile ngoài hai ID xác nhận không được giải mã như MG HS RZC.
+- Áp suất chuẩn hóa kPa; nhiệt độ raw-60°C;255 là thiếu dữ liệu theo firmware.
+- Nhận lại snapshot sau đổi profile; tuổi bản tin đơn vị không làm mới tuổi áp suất.
+
+Tập trung chuẩn hóa đọc và nhãn nguồn, không đổi firmware, quyền hệ thống hoặc
+cấu hình hộp CAN. Lifecycle hiện tại vẫn screen-on/off và BOOT_COMPLETED, chưa
+thay bằng MainServer ACC50 hoặc chỉnh keeper của firmware. MapLibre chưa được
+tích hợp trong bản này; tiếp tục theo quyết định đã ghi. 3D xe vẫn để sau cùng.
+
+Chưa thử kết nối CAN/ELM327 trên xe thật. Định nghĩa từ APK không bảo đảm hộp CAN
+thực đang phát đủ trường; cần đối chiếu profile và bản tin thực khi cài trên TX8.

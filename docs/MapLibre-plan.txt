@@ -2,10 +2,10 @@ QUYẾT ĐỊNH MG HOME — 11/12/2026
 
 Đã chọn MapLibre Native cho bản đồ tích hợp trong MG Home.
 Yêu cầu: không ADB, không WebView, không cần giọng nói; sử dụng độc lập trên TX8.
-Đây là quyết định triển khai tiếp theo, chưa phải tính năng đã có trong APK 0.9.1.
+Đã triển khai giai đoạn 1 trong APK 0.10.0: bản đồ trực tuyến, GPS Android, theo xe, sáng/tối và ghim tọa độ. Không cần ADB/WebView. Xem UI-0.10.0.txt; 0.11.0 đã bổ sung tìm Photon và tuyến ô tô OSRM, điểm lưu/gần đây, dẫn đường trực quan/reroute khi Home hiển thị. Xem UI-0.11.0.txt. 0.12.0 bổ sung dẫn đường nền, mở rộng bản đồ, Nhà/Công ty, sao lưu địa điểm, tuyến thay thế khi có, điểm dừng từng chặng và camera/sáng tối theo giờ. Chưa có giao thông trực tiếp hoặc tải vùng offline.
 
 MapLibre là lớp hiển thị bản đồ. Engine tính tuyến, nguồn tìm kiếm/POI,
-dữ liệu bản đồ và phạm vi offline sẽ chọn riêng; chưa chốt Valhalla/GraphHopper
+dữ liệu bản đồ và phạm vi offline chọn riêng; đã tích hợp API OSRM, chưa chốt Valhalla/GraphHopper
 hoặc nhà cung cấp dữ liệu. Cần dẫn đường trực quan, tiến độ và tự tính lại tuyến.
 Tiếp tục giữ WYN làm nguồn cảnh báo hiện tại trong khi chưa có thay đổi được xác nhận.
 
@@ -25,5 +25,118 @@ cơ chế ACC ngủ/thức, tự khởi động và hạn chế chạy nền.
 APK hệ thống không phải điều kiện để MapLibre hiển thị bản đồ native;
 chúng phục vụ tương thích hệ thống và dữ liệu xe.
 
-Chưa nhận APK hệ thống TX8. Không đưa APK hãng lên GitHub công khai.
+Đã nhận APK hệ thống TX8 và Launcher34 ngày 11/12/2026. Launcher10 không dùng để đối chiếu. Kết quả: docs/TX8-APK-analysis-2026-12-11.txt. Không đưa APK hãng lên GitHub công khai.
 Tiếp tục ưu tiên UI và ảnh xe hiện tại; mô hình 3D triển khai sau cùng.
+
+THAM KHẢO GOOGLE MAPS / WAZE · 11/12/2026
+Trạng thái ngày12/12/2026: nhóm ưu tiên1–6 đã có trong0.12.0 ở phạm vi dưới đây; các phần phụ thuộc dữ liệu/backend vẫn là kế hoạch.
+Nghiên cứu phục vụ launcher TX8: native MapLibre, không ADB/WebView, không giọng nói.
+
+ĐÃ CÓ TRONG0.11.0
+Tìm Photon, lưu/gần đây, ghim tọa độ, một tuyến ô tô OSRM, ETA ước tính,
+chỉ dẫn rẽ tiếng Việt, GPS theo xe, phát hiện lệch tuyến/tính lại có giới hạn,
+đổi sáng/tối và trạng thái GPS/mạng. Chưa có dẫn đường nền hoặc offline đầy đủ.
+
+THỨ TỰ ƯU TIÊN TRIỂN KHAI
+1. Chế độ lái rộng hơn: nút mở rộng/thu gọn, banner rẽ gọn, khoảng cách đến
+   thao tác kế tiếp rõ, thẻ ETA/quãng đường thu gọn, nút tổng quan tuyến và về xe.
+   Giữ vùng chạm lớn, đường tuyến dưới chấm xe, không làm lại phần xe3D.
+2. Dẫn đường nền khi mở nhạc/điện thoại: location foreground service có thông
+   báo Dừng; tách vòng đời GPS/tuyến khỏi MapView. Kiểm tra firmware TX8 ngủ/thức,
+   không mặc định service sẽ sống qua mọi cơ chế quản lý nguồn của hãng.
+3. Nhà / Công ty / điểm yêu thích: đặt tên, đổi tên, sắp xếp, mở nhanh;
+   dữ liệu local, có xuất/nhập thủ công. Từ điểm lưu sẵn có, không đòi tài khoản.
+4. Tuyến thay thế: so sánh ETA/quãng đường, chạm chọn; chỉ hiện các tuyến
+   khác thực sự do backend trả về, không tạo đường giả cho đủ lựa chọn.
+5. Điểm dừng: thêm/bỏ/đổi thứ tự, ETA từng chặng, xác nhận đến điểm dừng rồi
+   tiếp tục chặng kế tiếp. Cần tách trạng thái chặng thay vì gộp mọi arrive.
+6. Camera dẫn đường: zoom theo khoảng cách đến rẽ, chọn Bắc lên/hướng xe lên,
+   chuyển tổng quan/bám xe, tự sáng/tối có thể ghi đè thủ công. Không ép bám lại
+   khi người dùng đang chủ động kéo xem bản đồ.
+
+PHẦN TIẾP THEO CẦN KIỂM TRA DỮ LIỆU / BACKEND
+- Tìm cây xăng, bãi đỗ, trạm nghỉ dọc tuyến hoặc gần đích; xếp theo độ vòng
+  đường thực tế khi có dữ liệu. Cần nguồn POI phù hợp, không coi tìm tên bằng
+  Photon là đã có đầy đủ dữ liệu tiện ích/giờ mở cửa/chỗ đỗ trống.
+- Tránh thu phí/cao tốc/phà: chỉ bật khi profile/backend hỗ trợ và trả đúng
+  kết quả. Có giải thích nếu không có tuyến thỏa điều kiện; không tạo checkbox
+  nhưng vẫn gửi cùng truy vấn cũ.
+- Chỉ làn: dùng lanes của bản tin tuyến khi có. Thiếu dữ liệu thì ẩn, không
+  suy làn từ một mũi tên rẽ hoặc số làn phỏng đoán.
+- Hẹn giờ đi: có thể làm lịch local; tính giờ xuất phát dựa giao thông như
+  Waze cần dữ liệu giao thông dự báo, ETA OSRM tĩnh không thay thế dữ liệu đó.
+- Offline: phân biệt tải nền bản đồ, theo tuyến đã lưu và tính lại tuyến không
+  mạng. Muốn tính tuyến offline phải có graph/engine phù hợp trên thiết bị,
+  quản lý vùng/dung lượng/cập nhật và chính sách nguồn tile.
+- Chia sẻ: chia sẻ điểm đích/tuyến dự kiến có thể làm trước; vị trí trực tiếp
+  và chia sẻ tiến độ nhiều thiết bị cần backend, hạn dùng và quyền truy cập.
+- Kẹt xe/sự cố/đường đóng/camera: cần nguồn có quyền sử dụng, thời điểm cập nhật,
+  tọa độ/hướng áp dụng. Không lấy màu đường nền làm màu giao thông trực tiếp.
+
+WYN VÀ THÔNG TIN XE
+- Giữ tốc độ hiện tại và giới hạn từ WYN trong ô cảnh báo đã có; không tạo
+  lại cụm tốc độ trên hình xe mà người dùng đã yêu cầu bỏ.
+- Chỉ bổ sung mức nhấn cảnh báo/nguồn/thời điểm khi dữ liệu thực hỗ trợ.
+  Không suy tọa độ camera hoặc khoảng cách tới biển từ text bong bóng.
+- Thông số CAN/ELM327 vẫn theo nguồn đã xác nhận; chưa suy tuyến tiết kiệm
+  nhiên liệu chỉ từ một giá trị nhiên liệu hoặc vòng tua hiện tại.
+
+GHI CHÚ KỸ THUẬT
+OSRM có alternatives nhưng không bảo đảm luôn trả tuyến khác. Tránh đường
+phụ thuộc profile. lanes là dữ liệu tùy chọn ở giao lộ. annotation.speed
+là distance/duration, không phải biển giới hạn tốc độ.
+Google Routes có quy định riêng khi vẽ kết quả trên bản đồ. Waze Deep Links
+là mở Waze tới vị trí/tuyến, không phải API lấy giao thông về MapLibre.
+Giữ dữ liệu/provider độc lập; tham khảo cách dùng, không sao chép nội dung
+Google/Waze vào lớp bản đồ OSM hoặc hứa có dữ liệu cộng đồng khi chưa tích hợp.
+
+NGUỒN CHÍNH THỨC ĐÃ ĐỐI CHIẾU
+Google: chỉ dẫn/tuyến thay thế/tìm dọc đường:
+https://support.google.com/maps/answer/3273406?hl=vi
+Google Maps trên xe: điểm dừng, nhóm tiện ích, tránh đường:
+https://support.google.com/maps/answer/9770907?hl=en
+Google offline:
+https://support.google.com/maps/answer/6291838?co=GENIE.PlatformAndroid&hl=en
+Waze điểm lưu/Nhà/Công ty:
+https://support.google.com/waze/answer/6262577?hl=en
+Waze tùy chọn tránh đường:
+https://support.google.com/waze/answer/6262566?hl=en
+Waze cảnh báo đặc điểm đường:
+https://support.google.com/waze/answer/14964557?hl=en
+Waze lịch đi/giờ xuất phát:
+https://support.google.com/waze/answer/6378906?co=GENIE.Platform%3DAndroid&hl=en
+OSRM alternatives / exclude / lanes / annotation:
+https://project-osrm.org/docs/v5.24.0/api/
+Google Routes policies:
+https://developers.google.com/maps/documentation/routes/policies
+Waze Deep Links:
+https://developers.google.com/waze/deeplinks
+
+ĐÃ TRIỂN KHAI TRONG0.12.0 · 12/12/2026
+Nhóm1–6: mở rộng bản đồ, tổng quan/về xe; location foreground service không giữ
+MapView; Nhà/Công ty/điểm lưu và sao lưu JSON; lựa chọn tuyến do OSRM trả về;
+điểm dừng có sắp xếp/xóa, xác nhận3 fix và Tiếp tục; zoom gần rẽ, Bắc/hướng xe,
+sáng/tối theo Home hoặc đồng hồ06–18 và ghi đè thủ công. ETA mới tính chặng hiện
+tại, chưa tổng các chặng. Chưa khôi phục hành trình sau process kill/reboot/ACC;
+không mặc định service vượt được quản lý nguồn firmware. Thử GPS/ACC trên xe thật
+vẫn cần thực hiện. Xem docs/UI-0.12.0.txt và HUONG-DAN-CAI.txt.
+
+ĐÃ TRIỂN KHAI POI0.13.0 · 13/12/2026
+Cây xăng/bãi đỗ: truy vấn OSM tag fuel/parking qua Overpass, mặc định VK Maps.
+Dọc tối đa30km chặng hiện tại phía trước hoặc bán kính2km quanh đích cuối;
+lọc khoảng cách/quyền vào, tối đa20 kết quả có marker và timestamp/cache24h.
+Thêm làm chặng tiếp theo trong preview hoặc đang dẫn đường; chỉ đổi tuyến khi
+tính thành công, lỗi giữ tuyến/hàng đợi và cho retry đúng điểm dừng. Không tự
+query khi GPS/camera đổi. Chưa xếp theo đường vòng/ETA ghé qua thực tế, chưa
+có tình trạng mở cửa/chỗ đỗ trống/giá nhiên liệu trực tiếp. Tâm way/relation
+chưa xác nhận là cổng vào ô tô. Chi tiết: docs/UI-0.13.0.txt.
+
+ĐÃ TRIỂN KHAI SO SÁNH ĐƯỜNG GHÉ0.14.0 · 14/12/2026
+Hai tuyến ô tô OSRM tính lại từ cùng GPS/xuất phát xem trước, giữ thứ tự các
+điểm dừng còn lại; một tuyến chèn POI ngay sau xuất phát. Có km/phút lái chênh
+lệch,3 điểm/lượt và tính thêm/từng điểm, xếp theo thời gian tăng thêm. Lỗi
+không thành0; không dùng tốc độ giả hoặc table fallback_speed. Cache riêng2min;
+bỏ so sánh khi route/stops/nguồn đổi, GPS không phù hợp, di chuyển>300m hoặc
+quá2min. Chưa có giao thông trực tiếp hoặc thời gian dừng/đổ xăng/đỗ xe.
+Có thể khác tuyến đang chọn; kiểm tra cùng điểm ghép đường cho hai phương án.
+Xem docs/UI-0.14.0.txt và hướng dẫn cài đặt.

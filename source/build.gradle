@@ -1,0 +1,58 @@
+plugins {
+    id 'com.android.application' version '8.9.2'
+}
+
+android {
+    namespace 'vn.tx8.waze.preview'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'vn.tx8.waze.preview'
+        minSdk 26
+        targetSdk 29
+        versionCode 26
+        versionName '0.14.0-tx8'
+        ndk { abiFilters 'arm64-v8a', 'armeabi-v7a', 'x86_64' }
+    }
+    sourceSets {
+        main {
+            manifest.srcFile 'AndroidManifest.xml'
+            java.srcDirs = ['java']
+            res.srcDirs = ['res']
+            assets.srcDirs = ['assets']
+        }
+    }
+    signingConfigs {
+        development {
+            storeFile file('.build/tx8-development.keystore')
+            storePassword 'android'
+            keyAlias 'androiddebugkey'
+            keyPassword 'android'
+            enableV3Signing true
+        }
+    }
+    buildTypes {
+        release {
+            signingConfig signingConfigs.development
+            minifyEnabled false
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+    androidResources { cruncherEnabled = false }
+    // This APK is sideloaded on Android 10 head units, not published to Google Play.
+    lint { disable 'ExpiredTargetSdkVersion' }
+    // Existing vehicle fixtures compile against this project-only jar.
+    tasks.register('exportTestClasses', Jar) {
+        dependsOn 'compileReleaseJavaWithJavac'
+        from layout.buildDirectory.dir('intermediates/javac/release/compileReleaseJavaWithJavac/classes')
+        archiveFileName = 'classes.jar'
+        destinationDirectory = file('.build')
+    }
+}
+
+dependencies {
+    // OpenGL ES is deliberate: Android 10 head units may lack Vulkan support.
+    implementation 'org.maplibre.gl:android-sdk-opengl:13.8.0'
+}

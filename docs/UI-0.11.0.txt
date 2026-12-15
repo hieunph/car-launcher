@@ -1,0 +1,56 @@
+MG HOME 0.11.0 — TÌM ĐỊA ĐIỂM, TUYẾN VÀ DẪN ĐƯỜNG TRỰC QUAN
+11/12/2026 · Android 10 / TX8 · MapLibre Native
+
+TÍNH NĂNG
+- Ô tìm địa điểm/địa chỉ, bàn phím tìm kiếm, nhập trực tiếp vĩ độ,kinh độ.
+  Chỉ gửi truy vấn khi bấm Tìm; không gọi dịch vụ mỗi ký tự hoặc polling POI.
+- Photon trả địa điểm từ dữ liệu OSM; ưu tiên quanh vùng bản đồ đang xem.
+  Điểm đã lưu và điểm đến gần đây lưu trong app, không cần tài khoản.
+- Nhấn giữ điểm trên bản đồ: chọn làm đích hoặc làm điểm xuất phát xem trước.
+  Khi có GPS chính xác, tính từ vị trí xe. Điểm xuất phát chọn tay được phân
+  biệt rõ; không dùng tâm bản đồ hay tọa độ mặc định để giả làm GPS xe.
+- OSRM / FOSSGIS tính tuyến ô tô: vẽ tuyến xanh, quãng đường, thời gian đến
+  ước tính và danh sách chỉ dẫn rẽ tiếng Việt. Không có giọng nói.
+- Bắt đầu dùng GPS thật: banner thao tác kế tiếp/khoảng cách, phần đường còn
+  lại và ETA. Kéo bản đồ ngừng camera bám xe, không ngừng tính tiến độ; ◎ bám lại.
+- Tuyến nằm trên đường nền và dưới các lớp vị trí GPS / marker; giữ tuyến khi
+  đổi sáng/tối. Dừng dẫn đường, xem từng bước hoặc bỏ ghim/dừng tuyến qua ⋯.
+- GPS quá15giây hoặc sai số trên50m: tạm chờ, không chạy tiến độ theo đồng hồ.
+  Bỏ mẫu tọa độ lỗi, cũ/tương lai; GPS mạng thô không đè fix GPS tốt vừa nhận.
+- Xác nhận đến đích bằng3mẫu GPS khác thời điểm, chính xác và ở gần cuối tuyến.
+  Callback lặp cùng một fix không thể tự cộng đủ số mẫu đến đích.
+- Lệch tuyến đủ nhiều mẫu trong ít nhất10giây thì tính lại; tự động tối đa
+  một lần/phút. Mất mạng/tính lại lỗi giữ tuyến cũ và hiện Thử lại, không vẽ
+  đường thẳng thay cho tuyến. Yêu cầu cũ bị hủy khi đổi đích hoặc Home ra nền.
+- Có cấu hình Photon/OSRM HTTPS khác ngay trong app; không cần cập nhật APK.
+
+NGUỒN VÀ GIỚI HẠN
+Nền: OpenFreeMap / OpenMapTiles / © OpenStreetMap contributors.
+Tìm: https://photon.komoot.io/api/ (server cộng đồng, chỉ cho truy vấn rất ít).
+Tuyến ô tô: https://routing.openstreetmap.de/routed-car/route/v1/driving/
+FOSSGIS: tối đa1yêu cầu/giây, không scraping/heavy use, ghi công OSM/sửa bản đồ.
+Client dùng User-Agent nhận diện repo, nhịp tối thiểu1,5giây, cache tìm24giờ/
+tuyến5phút có giới hạn, timeout/kích thước trả về/hủy request và backoff429.
+Không dùng endpoint public Nominatim cho chức năng tìm kiếm của app.
+Các server cộng đồng không có SLA; trước khi phân phối rộng cần backend riêng
+hoặc dịch vụ phù hợp tải. Đổi nguồn tại Tìm > Nguồn bản đồ > Đổi máy chủ.
+Khi tìm/tính tuyến, từ khóa, vùng tìm và tọa độ đầu/cuối được gửi đến máy chủ.
+
+Dẫn đường hiện là bản thử nghiệm hoạt động khi bản đồ Home đang hiển thị.
+Chưa có location foreground service chạy khi dùng ứng dụng khác; thiếu GPS
+thì chờ. Chưa có giao thông trực tiếp, tránh phí/cao tốc, chỉ làn hay offline.
+Tuyến đã tải còn có thể theo GPS khi rớt mạng; tính tuyến mới và tải vùng mới
+cần Internet. Cache không thay thế gói dữ liệu offline đầy đủ.
+WYN tiếp tục cung cấp tốc độ/giới hạn ở ô cảnh báo, độc lập tiến độ bản đồ.
+Chưa kiểm chứng dẫn đường, GPS/GPU hoặc tự khởi động trên xe TX8 thật.
+
+KIỂM TRA
+Xem Kiem-tra.txt cho số kiểm tra cuối cùng. Fixture và ảnh QA dùng tọa độ thử
+trên emulator-5582, không cấy mẫu vào launcher sản phẩm. Máy live5580 dành
+cho người dùng trải nghiệm; không chạy automation/fixture trên máy đó.
+
+THAM KHẢO
+https://github.com/komoot/photon#demo-server
+https://github.com/komoot/photon/blob/master/docs/api-v1.md
+https://routing.openstreetmap.de/about.html
+https://project-osrm.org/docs/v5.24.0/api/

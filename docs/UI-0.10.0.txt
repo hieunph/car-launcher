@@ -1,0 +1,38 @@
+MG HOME 0.10.0 — MAPLIBRE NATIVE, GIAI ĐOẠN 1 · 11/12/2026
+
+ĐÃ TRIỂN KHAI
+- NativeMapPane dùng MapLibre Android OpenGL ES 13.8.0, nằm trong APK.
+  Không tạo VirtualDisplay/EmbeddedMapView cho bản đồ, không WebView/ADB.
+  HomeMapHost chỉ tạo companion pane nếu chọn nhúng YouTube/Music.
+- OpenFreeMap Liberty cho sáng và Dark cho tối; chỉnh palette tối để tăng
+  tương phản đường, tên đường, công viên và nước; giữ bộ lọc/nguồn/attribution.
+- Kéo/zoom/xoay, nút +/−/Bắc/định vị, bám theo GPS và tạm ngừng bám khi kéo.
+- GPS qua LocationManager Android, không GMS; xin quyền theo thao tác người
+  dùng. Dừng listener khi Home ra nền hoặc khi khung chuyển sang media.
+- Loại tọa độ lỗi/NaN, mẫu quá cũ, thời gian tương lai và độ chính xác quá
+  kém; hết hiệu lực thì bỏ fix/puck. Không lấy vị trí bản đồ mặc định làm GPS.
+- Lưu camera, khôi phục sau mở app, giữ camera khi đổi giao diện.
+  Pause/stop trước khi gỡ/reparent MapView, start/resume sau khi gắn lại Home.
+- Nhấn giữ ghim tọa độ, xem khoảng cách đường thẳng khi có GPS, sao chép/bỏ.
+- Lỗi tải có nút thử lại; không có Internet vẫn có thể xem phần cache còn giữ,
+  không quảng bá là hỗ trợ offline đầy đủ. GPU dưới GLES3 hiện thông báo.
+- Đổi build thủ công sang Gradle8.13/AGP8.9.2/SDK35/JDK17, wrapper có SHA256;
+  min26/target29 và khóa ký .build/tx8-development.keystore được giữ.
+
+PHẠM VI TIẾP THEO
+MapLibre là lớp render. Chưa có tìm địa điểm/POI, tính tuyến/ETA, dẫn đường,
+reroute, giao thông trực tiếp hoặc gói bản đồ offline. Chọn backend tìm kiếm
+và tính tuyến riêng, không dùng endpoint demo công cộng như dịch vụ production.
+WYN vẫn là nguồn tốc độ/giới hạn trong ô cảnh báo, độc lập GPS của bản đồ.
+
+KIỂM TRA
+Đọc Kiem-tra.txt để xem số kiểm tra cuối cùng và phân biệt máy ảo / xe thật.
+Máy ảo live của người dùng tách khỏi lab ngầm. Fixture tọa độ chỉ nằm trong
+instrumentation trên emulator-5582; không có tọa độ demo trong source app.
+Chưa xác nhận GPS/GPU, nguồn ACC hay CAN/ELM327 trên TX8 thật.
+
+THAM CHIẾU
+https://maplibre.org/maplibre-native/android/examples/getting-started/
+https://maplibre.org/maplibre-native/android/examples/data/rendering-engine/
+https://openfreemap.org/quick_start/
+https://developer.android.com/build/releases/agp-8-9-0-release-notes

@@ -19,3 +19,7 @@ Thumbs.db
 !releases/**/*.apk
 !releases/**/*.idsig
 !releases/**/*.zip
+
+# Gradle dependency cache and generated Android artifacts
+.gradle/
+source/build/

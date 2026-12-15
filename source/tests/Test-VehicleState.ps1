@@ -7,7 +7,7 @@ $classes=Join-Path $BuildDirectory ('classes-'+[guid]::NewGuid().ToString('N'))
 $dex=Join-Path $BuildDirectory ('dex-'+[guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $classes,$dex -Force | Out-Null
 $androidJar=Join-Path $SdkRoot 'platforms\android-34\android.jar'
-$sources=@('java\vn\tx8\vehicle\core\Metric.java','java\vn\tx8\vehicle\core\TelemetryStore.java','java\vn\tx8\vehicle\core\MetricReadout.java','java\vn\tx8\vehicle\core\MgHsCanProfile.java','java\vn\tx8\vehicle\VehicleData.java') | ForEach-Object {Join-Path $root $_}
+$sources=@('java\vn\tx8\vehicle\core\Metric.java','java\vn\tx8\vehicle\core\TelemetryStore.java','java\vn\tx8\vehicle\core\MetricReadout.java','java\vn\tx8\vehicle\core\ElmProtocol.java','java\vn\tx8\vehicle\core\MgHsCanProfile.java','java\vn\tx8\vehicle\VehicleData.java') | ForEach-Object {Join-Path $root $_}
 $sources+=Join-Path $PSScriptRoot 'android\VehicleVisualStateTest.java'
 Checked (Join-Path $JdkRoot 'bin\javac.exe') (@('-encoding','UTF-8','-source','8','-target','8','-Xlint:-options','-classpath',$androidJar,'-d',$classes)+$sources)
 $jar=Join-Path $BuildDirectory 'visual-tests.jar'

@@ -1,0 +1,62 @@
+MG HOME 0.12.0-tx8 / code24 · 12/12/2026
+
+ĐỢT TRIỂN KHAI MAPLIBRE THEO LỘ TRÌNH
+- Mở rộng/thu gọn bản đồ ngay trong Home, giữ nguyên renderer và tuyến.
+  Khi mở rộng vẫn có lối tắt Nhạc, Ứng dụng, Đổi ứng dụng và ô cảnh báo WYN.
+  Back thu gọn bản đồ; lựa chọn mở rộng được lưu trên máy.
+- GPS, tiến độ, xác nhận đến đích và tính lại tuyến chuyển sang location
+  foreground service độc lập với Activity/MapView. Mở nhạc/điện thoại vẫn
+  giữ hành trình; thông báo cho phép quay lại bản đồ hoặc Dừng dẫn đường.
+- Nhà/Công ty trong ô tìm: chưa có thì chọn địa chỉ; đã có thì mở tuyến nhanh.
+  ⋯ trên địa điểm có đặt Nhà/Công ty, đổi tên. Điểm lưu có đổi tên, sắp xếp,
+  bỏ lưu. Sao lưu JSON qua trình chọn tệp Android; nhập có kiểm tra nội dung
+  và xác nhận thay thế. Không cần tài khoản, không tự tải dữ liệu lên cloud.
+- Tuyến thay thế hiển thị đúng các lựa chọn OSRM trả về, so sánh thời gian
+  và quãng đường rồi chạm chọn. Nếu chỉ có một tuyến thì ghi rõ; không tạo
+  tuyến giả cho đủ lựa chọn. Thời gian ước tính chưa tính giao thông trực tiếp.
+- Thêm tối đa5 điểm dừng trong ⋯ trước khi Bắt đầu. Có sắp xếp/bỏ điểm dừng.
+  Mỗi chặng có tuyến/ETA riêng, chưa cộng thành ETA toàn hành trình. Cần3 fix
+  GPS chính xác khác nhau để xác nhận đến điểm dừng. Bấm Tiếp tục ở Home hoặc
+  thông báo mới tính chặng sau từ GPS hiện tại. Lỗi mạng giữ chặng và hàng
+  đợi, có Thử lại; không tự bỏ điểm dừng. Dừng dẫn đường trước khi sửa các điểm.
+- Nút ▣ xem toàn tuyến; ◎ về xe. N chuyển Bắc lên/hướng xe lên. Khi bám xe,
+  zoom thay đổi theo khoảng cách tới rẽ; kéo bản đồ vẫn ngừng bám cho đến ◎.
+- Cài đặt > Giao diện bản đồ: theo Home, theo giờ06:00–18:00, luôn sáng,
+  luôn tối. Đây là lịch theo đồng hồ máy, không phải tính bình minh theo GPS.
+- Ghim đích cập nhật khi chuyển chặng hoặc mở lại Home trong lúc dẫn đường.
+- Xác nhận foreground mỗi lần VehicleService nhận lệnh khởi động lại để
+  tránh timeout dịch vụ Android khi Activity được mở lại.
+
+GIỚI HẠN CẦN BIẾT
+- Dịch vụ giúp tiếp tục khi mở app khác, không bảo đảm sống qua việc Android
+  hoặc firmware hãng đóng tiến trình, reboot hay ACC ngắt điện. Chưa tự khôi
+  phục hành trình sau đóng tiến trình; chọn lại điểm đến gần đây để bắt đầu.
+- Không có giọng nói, dữ liệu giao thông trực tiếp, báo cáo cộng đồng, tránh
+  thu phí/cao tốc/phà, chỉ làn hoặc tải vùng/offline routing trong bản này.
+  Các phần cần backend/dữ liệu phù hợp tiếp tục theo docs/MapLibre-plan.txt.
+- Tìm địa điểm và tính tuyến mới/chặng sau cần Internet. Tuyến đang có vẫn
+  theo GPS khi mất mạng, đến khi cần tính lại hoặc chuyển sang chặng sau.
+- Photon/OSRM cộng đồng chỉ phù hợp sử dụng nhẹ, có thể giới hạn/gián đoạn.
+  Có cache, giới hạn yêu cầu và đổi máy chủ HTTPS trong Nguồn bản đồ.
+- WYN vẫn là nguồn tốc độ/giới hạn trong ô cảnh báo; không dùng OSRM speed
+  làm giới hạn pháp lý. Giữ thông số CAN/ELM327 đúng nguồn đã xác nhận.
+- Giữ bộ xe36 ảnh; chưa triển khai lại mô hình3D. Chưa kiểm chứng GPS/GPU,
+  CAN/ELM327 hay cơ chế quản lý nguồn thực tế trên màn TX8/xe thật.
+
+KIẾN TRÚC VÀ KIỂM CHỨNG
+NavigationService không export, không giữ Activity/MapView; Intent chỉ mang
+token, hình học tuyến không đi qua Binder. GPS quá15 giây hoặc sai số trên
+50m không làm tiến độ chạy tiếp. Stop hủy request, GPS và thông báo của tuyến.
+Khi UI tạm dừng, chỉ service giữ GPS; mở lại UI nhận snapshot hành trình mới.
+Các fixture GPS/cache tuyến phục vụ kiểm thử chỉ chạy trên emulator-5582;
+khôi phục preference và quyền vị trí sau kiểm thử, không đưa fixture vào APK chính.
+
+Build JDK17/Gradle8.13/AGP8.9.2/SDK35, min26/target29; MapLibre OpenGL13.8.0.
+APK ký v2/v3 cùng khóa để cài cập nhật giữ dữ liệu hiện có.
+Chứng thư SHA256: 1b19c09775409de81bbe18c30a37bb31588c46ff4c127e6cf831c66bbe911b62.
+
+Tham chiếu kỹ thuật:
+https://developer.android.com/develop/background-work/services/fgs/service-types
+https://project-osrm.org/docs/v5.24.0/api/
+https://routing.openstreetmap.de/about.html
+https://github.com/komoot/photon

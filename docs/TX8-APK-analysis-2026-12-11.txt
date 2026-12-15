@@ -1,0 +1,143 @@
+PHÂN TÍCH APK HỆ THỐNG TX8 — 11/12/2026
+
+KẾT LUẬN
+Đã nhận và kiểm kê 17 APK, tương ứng 14 hash khác nhau. Launcher đúng để đối
+chiếu là com.android.launcher34. Không sử dụng com.android.launcher10 làm cơ sở
+thiết kế hoặc kết luận hành vi TX8. Launcher34 đã tải hoàn chỉnh trong lần kiểm tra.
+Giữ quyết định dùng MapLibre Native; kết quả PiP FYT là thông tin tương thích,
+không thay đổi quyết định bản đồ và không khôi phục code remote đã bị loại bỏ.
+
+1. THIẾT BỊ THỰC
+Nguồn: work/APKS/TX8 firmware check.txt, thời điểm báo cáo 10/12/2026 18:04 +0700.
+- Model ums512_1h10_Natv, FYT platform 6315, manufacturer 116.
+- Android 10, API29; ABI arm64-v8a, armeabi-v7a, armeabi.
+- HOME thực: com.android.launcher34/com.android.launcher34.Launcher.
+- Chứng thư android, MainServer và Launcher34 cùng SHA-256:
+  C8A2E9BCCF597C2FB6DC66BEE293FC13F2FC47EC77BC6B2B0D52C11F51192AB8
+  Trùng chứng thư AOSP platform đã đối chiếu trước đó.
+- API ActivityView và AppPowerSaveConfig nạp được từ APK kiểm tra. Điều này
+  không chứng minh APK thường có quyền sử dụng hoặc thay đổi cấu hình hệ thống.
+- Thuộc tính PiP thực tại lúc kiểm tra: sys.lsec.pip_rect=163 146 1246 850,
+  sys.lsec.force_pip=true.
+
+2. APK ĐÃ NHẬN
+- 190001034_com.android.launcher34.apk: com.android.launcher34, code22051015.
+  Đúng launcher gốc; tên số trong filename không phải versionCode bên trong.
+- base(4).apk: com.syu.ms / MainServer, 26.0817, code2126081711.
+- base(1).apk và base(12).apk: com.syu.canbus / Vehicle settings,
+  code2126111214; hai file trùng SHA-256.
+- base(5).apk: com.syu.protocolupdate / Protocol data, code2134111816.
+- base(9).apk: com.syu.carui / Car UI, code2126112017.
+- base(7).apk và base(10).apk: com.syu.us / UI Server, code2125030410;
+  trùng SHA-256.
+- base.apk và base(6).apk: com.syu.rightcamera, code2125122009; trùng SHA-256.
+- base(2).apk: com.syu.market. base(14).apk: com.syu.carlink.
+- base(11).apk: com.android.launcher10 — LOẠI KHỎI ĐỐI CHIẾU theo yêu cầu.
+- Các APK Google Wellbeing, Contact Keys, Developer Verifier và Android Auto
+  chỉ kiểm kê manifest/package/hash; không dùng để suy ra CAN/ACC của TX8.
+Chưa có APK com.syu.settings trong tập tệp hiện tại, dù báo cáo thấy package này
+cài trên xe. Package com.syu.car không thấy trong báo cáo; APK Car UI thực nhận
+là com.syu.carui. Xem APK-inventory.csv để đối chiếu filename và hash đầy đủ.
+
+3. “PROTOCOL DATA” LÀ CATALOG, KHÔNG PHẢI TOÀN BỘ DECODER
+com.syu.protocolupdate chứa ba SQLite database: canbus.db, canbus_sp.db,
+canbus_hsp.db. ProtocolProvider cung cấp danh mục hãng/hộp CAN/dòng xe qua
+authority com.syu.protocolProvider. Đã trích và truy vấn các bản sao chỉ đọc.
+Ví dụ canbus.db chứa:
+- 852241: RZC(Raise) / MG / HS / 2019.
+- 1048849: RZC(Raise) / MG / HS / 2019.HIGH.360View.
+- 2228497: RZC(Raise) / MG / HS / 2023.
+- 1049024: 6606 / MG / HS / Keep original.
+canbus_sp.db còn có 393632: HIWORLD / MG / HS / 2020.
+Các bản catalog có nhãn HIGH/360 khác nhau. Không suy ra profile đang chọn
+trên xe từ danh sách này. Phải đọc module7/update1000 hoặc xem cấu hình CAN thật.
+MainServer chứa phần giải mã bản tin; com.syu.canbus chứa callback/UI theo xe.
+
+4. BINDER ĐỌC CAN HIỆN TẠI KHỚP APK XE
+- Component com.syu.ms/app.ToolkitService, action com.syu.ms.toolkit.
+- IRemoteToolkit: transaction1 = getRemoteModule; CAN là module7, Main là module0.
+- IRemoteModule: transaction3=register(callback, updateCode, update),
+  transaction4=unregister(callback, updateCode); các lời gọi đăng ký là one-way.
+- IModuleCallback transaction1 mang updateCode, int[], float[], String[].
+  MG Home hiện chỉ dùng int[] cho các mã trong allowlist, không đọc float/string.
+- Car UI đăng ký code1000 với update=1 để nhận profile, khớp CanWire/FytCanSource.
+- Manifest MainServer có ToolkitService kèm intent-filter, targetSDK28, không
+  thấy permission riêng trên service này. onBind trả binder Toolkit. Đây là
+  bằng chứng tương thích tĩnh, chưa thay phép thử bind/callback trên xe thật.
+
+5. MÃ CỬA / TPMS CÓ BẰNG CHỨNG CHO NHÁNH RZC
+Callback_0273_RZC_XP1_MingJueRuiTeng bao gồm profile852241 và1048849.
+- Cửa: 0=capo, 1=trước trái, 2=trước phải, 3=sau trái, 4=sau phải, 5=cốp.
+- Áp suất: 160/161/162/163 = FL/FR/RL/RR.
+- Nhiệt độ lốp: 164/165/166/167 = FL/FR/RL/RR.
+- Cảnh báo lốp: 168/169/170/171 = FL/FR/RL/RR; chưa gán ý nghĩa từng giá trị
+  cảnh báo nếu chưa đối chiếu đủ tài liệu/hiển thị và dữ liệu thật.
+- Đơn vị áp suất:172. UI cùng họ hiển thị unit0: raw*10 kPa;
+  unit1: raw/10 bar; unit2: raw psi. Quy đổi hiện tại của MG Home về kPa khớp.
+- UI Act20ZSCarTire dùng raw-60 cho nhiệt độ °C, 255 là thiếu dữ liệu.
+  Đây là UI chung cùng họ, cần xác nhận ứng dụng/xe đang dùng trước khi bật số đo.
+- MainServer nhánh decoder k0.b9 (protocol273) có bản tin0x52 phát các code
+  160..172, xác nhận trường áp suất/nhiệt độ/cảnh báo/đơn vị trong decoder.
+- Decoder bản tin0x24 được đọc thấy phát bốn cửa và cốp (code1..5). Chưa đủ
+  bằng chứng bảo đảm capo code0 được phát trên mọi hộp/biến thể của xe.
+
+Các mã này là định nghĩa firmware hỗ trợ, không chứng minh ECU/hộp CAN trên xe
+đang phát đủ trường. Chưa có dữ liệu live để xác nhận profile và giá trị.
+Chưa xác nhận thêm mapping RPM, nước làm mát, điện áp ECU, mức nhiên liệu cho
+MG HS của người dùng. Không dùng mã engine của xe khác hoặc mã generic để đoán.
+Giữ bốn thông số động cơ Home lấy ELM327 theo khả năng ECU hiện tại.
+
+6. NGỦ/THỨC VÀ TỰ KHỞI ĐỘNG CÓ CƠ CHẾ RIÊNG FYT
+- Launcher34 CarStates đọc module0/update50 vào mAccState. FinalMain đặt
+  U_ACC_ON=50; đây là nguồn ACC firmware, không phải suy đoán từ SCREEN_ON.
+- MainServer o1.q0.b(int) phát com.fyt.boot.ACCON/ACCOFF và các bản glsx.
+  o1.u.l gửi broadcast thông thường. Chưa chứng minh broadcast đánh thức app
+  đã bị force-stop hoặc được giao ổn định cho manifest receiver trên API29.
+- MainServer có customer_config.properties với keep_services và disable_packages.
+  keep_services chấp nhận JSON hoặc đường dẫn .json; cấu trúc có pkg, action,
+  class, keep_alive, startup. P3 khởi tạo cơ chế giữ/chạy dịch vụ theo cấu hình.
+- Có persist.lsec.cleanup_when_sleep; phương thức n0.c4.n3 đọc với mặc định true.
+  Chưa biết giá trị thực trên xe. MainServer có đường forceStopPackage và cơ chế
+  loại trừ; không kết luận MG Home sẽ sống qua ngủ chỉ từ BOOT_COMPLETED/STICKY.
+- Có sys.lsec.boot_app và đường điều hướng com.syu.home; o1.u.h chọn package
+  bằng persist.lsec.launcher, fallback ro.fyt.launcher. Cần đối chiếu giá trị thực
+  trước khi khẳng định chọn default HOME trong Android đã đủ cho mọi nút Home/ACC.
+- Chưa có bằng chứng APK thường được quyền sửa những thuộc tính/cấu hình này.
+  Không thay firmware, ký lại APK, ghi system property hoặc thay launcher trong đợt đọc này.
+
+7. NHÚNG ỨNG DỤNG CỦA LAUNCHER34
+- Manifest dùng sharedUserId android.uid.system; chứng thư trùng platform.
+- WindowUtil.openPip đưa extra force_pip=true vào intent, đặt sys.lsec.force_pip,
+  rồi startActivity. Launcher.java đặt sys.lsec.pip_rect theo kích thước màn hình.
+- WindowUtil.removePip gọi IActivityManager.setPinnedStackVisible(false).
+Đây là PiP FYT, không phải bằng chứng Launcher34 dùng ActivityView. Không kết luận
+APK user thường có thể sao chép nguyên cơ chế vì launcher gốc có đặc quyền.
+MapLibre native được chọn để tránh phụ thuộc nhúng ứng dụng ngoài và ADB.
+
+8. GIỚI HẠN / KIỂM CHỨNG
+Chỉ phân tích tĩnh cục bộ, không chạy hoặc cài APK xe, không dùng máy ảo của người
+dùng, không gửi lệnh điều khiển CAN và không tải APK/nguồn giải mã lên GitHub.
+Dùng aapt2/apksigner34.0.0 và jadx1.5.7. CANbus, Launcher34, ProtocolUpdate
+giải mã hoàn tất; MainServer có33 lỗi jadx, Car UI2 và UI Server2. Vì có mã
+obfuscation và lỗi decompiler, không coi nguồn giải mã là mã build/chạy chính xác.
+Các kết luận được giới hạn theo manifest, wire IPC và nhánh code cụ thể đã đọc.
+Không có kiểm thử phần cứng/live data trong đợt này. Không đổi mã nguồn runtime
+MG Home, không build APK launcher mới.
+
+TÀI LIỆU BẰNG CHỨNG CỤC BỘ (không cần công khai mã nguồn hãng)
+work/tx8-apk-audit/evidence-index.json ghi file và số dòng các điểm đối chiếu.
+work/tx8-apk-audit/complete-apk-hashes.json ghi hash đầu vào.
+work/tx8-apk-audit/{mainserver,canbus,carui,uiserver,protocolupdate,launcher34}/sources/
+là kết quả giải mã cục bộ; giữ ngoài Git.
+work/tx8-apk-audit/canbus*.db-mg-hs.txt là kết quả truy vấn catalog.
+
+BƯỚC TIẾP THEO
+1. Dùng Launcher34 làm chuẩn cho layout, Home, media và lifecycle TX8.
+2. Bổ sung chẩn đoán đọc-only module0/update50 và module7/update1000, ghi trạng thái
+   nguồn; xác nhận profile đang dùng, kết nối và dữ liệu có thực.
+3. Khi có dữ liệu thật, bật thêm TPMS nhiệt độ/cảnh báo theo đúng profile, không
+   tự đổi loại hộp CAN. Tiếp tục kiểm chứng bốn chỉ số động cơ qua OBD.
+4. Đối chiếu com.syu.settings và cấu hình nguồn/khởi động thực nếu cần làm bước
+   thiết lập trên xe. Không cần chờ APK Settings để bắt đầu MapLibre native.
+5. Triển khai MapLibre theo quyết định; engine tuyến/tìm kiếm và phạm vi offline
+   chưa chốt. 3D xe vẫn để sau cùng.

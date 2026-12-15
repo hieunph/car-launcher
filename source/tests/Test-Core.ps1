@@ -8,3 +8,6 @@ if($LASTEXITCODE -ne 0){throw 'Core test compilation failed'}
 if($LASTEXITCODE -ne 0){throw 'Core protocol tests failed'}
 & (Join-Path $JdkRoot 'bin\java.exe') -cp $BuildDirectory vn.tx8.vehicle.core.VehicleReadoutTest
 if($LASTEXITCODE -ne 0){throw 'Vehicle readout tests failed'}
+
+& (Join-Path $JdkRoot 'bin\java.exe') -cp $BuildDirectory vn.tx8.vehicle.core.Tx8ProtocolTest
+if($LASTEXITCODE -ne 0){throw 'TX8 profile tests failed'}

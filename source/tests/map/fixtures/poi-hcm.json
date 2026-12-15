@@ -1,0 +1,1414 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API 0.7.62.4 2390de5a",
+  "osm3s": {
+    "timestamp_osm_base": "2026-12-13T09:33:35Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+
+{
+  "type": "node",
+  "id": 729604412,
+  "lat": 10.7706834,
+  "lon": 106.6893379,
+  "tags": {
+    "addr:housenumber": "52",
+    "addr:street": "Bùi Thị Xuân",
+    "amenity": "fuel",
+    "name": "Trạm Xăng Dầu Số 9",
+    "operator": "SFC"
+  }
+},
+{
+  "type": "node",
+  "id": 729604511,
+  "lat": 10.7905722,
+  "lon": 106.6942144,
+  "tags": {
+    "amenity": "fuel",
+    "name": "Cửa Hàng Xăng Dầu Comeco",
+    "operator": "Cong Ty Tnhh Mtv Che Bien Kd San Pham Dau Mo"
+  }
+},
+{
+  "type": "node",
+  "id": 729604786,
+  "lat": 10.7753118,
+  "lon": 106.7048514,
+  "tags": {
+    "amenity": "fuel",
+    "operator": "Cong Ty CP TM Dai Ly Dau Tinh Ba Ria Vung Tau - CN"
+  }
+},
+{
+  "type": "node",
+  "id": 729604816,
+  "lat": 10.7689585,
+  "lon": 106.6966613,
+  "tags": {
+    "amenity": "fuel",
+    "name": "Cửa Hàng Xăng Dầu Satra",
+    "operator": "Tran Thien Trading Services Pte."
+  }
+},
+{
+  "type": "node",
+  "id": 729605019,
+  "lat": 10.7660058,
+  "lon": 106.7069453,
+  "tags": {
+    "amenity": "fuel",
+    "brand": "Petrolimex",
+    "brand:wikidata": "Q10831598",
+    "name": "Đại Lý Bán Lẻ Xăng Dầu - Cửa Hàng 7A",
+    "name:en": "Fuel Retailer Agent - Shop 7A",
+    "operator": "Petrolimex"
+  }
+},
+{
+  "type": "node",
+  "id": 860700661,
+  "lat": 10.7812499,
+  "lon": 106.6983279,
+  "tags": {
+    "amenity": "parking",
+    "layer": "-1",
+    "parking": "underground"
+  }
+},
+{
+  "type": "node",
+  "id": 1769456892,
+  "lat": 10.7734144,
+  "lon": 106.6937048,
+  "tags": {
+    "amenity": "parking"
+  }
+},
+{
+  "type": "node",
+  "id": 1770193810,
+  "lat": 10.7814261,
+  "lon": 106.6969159,
+  "tags": {
+    "amenity": "parking",
+    "parking": "surface"
+  }
+},
+{
+  "type": "node",
+  "id": 1770193902,
+  "lat": 10.7810892,
+  "lon": 106.6965647,
+  "tags": {
+    "amenity": "parking",
+    "parking": "surface"
+  }
+},
+{
+  "type": "node",
+  "id": 1770193965,
+  "lat": 10.7825263,
+  "lon": 106.6974271,
+  "tags": {
+    "amenity": "parking",
+    "layer": "-1",
+    "parking": "underground"
+  }
+},
+{
+  "type": "node",
+  "id": 1770305088,
+  "lat": 10.7754919,
+  "lon": 106.6984902,
+  "tags": {
+    "amenity": "parking"
+  }
+},
+{
+  "type": "node",
+  "id": 1770305235,
+  "lat": 10.7761981,
+  "lon": 106.6977285,
+  "tags": {
+    "amenity": "parking"
+  }
+},
+{
+  "type": "node",
+  "id": 1969358658,
+  "lat": 10.7807762,
+  "lon": 106.6958072,
+  "tags": {
+    "amenity": "fuel",
+    "brand": "Petrolimex",
+    "brand:wikidata": "Q10831598",
+    "compressed_air": "no",
+    "name": "Cửa Hàng Xăng Dầu Petrolimex"
+  }
+},
+{
+  "type": "node",
+  "id": 1969392557,
+  "lat": 10.7760071,
+  "lon": 106.7020980,
+  "tags": {
+    "amenity": "parking",
+    "layer": "-4",
+    "parking": "underground"
+  }
+},
+{
+  "type": "node",
+  "id": 1969598926,
+  "lat": 10.7771916,
+  "lon": 106.6962032,
+  "tags": {
+    "amenity": "parking"
+  }
+},
+{
+  "type": "node",
+  "id": 1969599005,
+  "lat": 10.7720545,
+  "lon": 106.6976250,
+  "tags": {
+    "amenity": "parking",
+    "parking": "surface"
+  }
+},
+{
+  "type": "node",
+  "id": 2039448529,
+  "lat": 10.7871712,
+  "lon": 106.7046796,
+  "tags": {
+    "amenity": "parking",
+    "parking": "street_side"
+  }
+},
+{
+  "type": "node",
+  "id": 2039448621,
+  "lat": 10.7870396,
+  "lon": 106.7044597,
+  "tags": {
+    "amenity": "parking"
+  }
+},
+{
+  "type": "node",
+  "id": 4445200893,
+  "lat": 10.7817942,
+  "lon": 106.6988031,
+  "tags": {
+    "amenity": "parking",
+    "name": "Bãi Đậu Xe Nguyễn Văn Chiêm"
+  }
+},
+{
+  "type": "node",
+  "id": 5772092911,
+  "lat": 10.7659198,
+  "lon": 106.7029147,
+  "tags": {
+    "amenity": "parking",
+    "layer": "-1",
+    "parking": "underground"
+  }
+},
+{
+  "type": "node",
+  "id": 7513022941,
+  "lat": 10.7727335,
+  "lon": 106.7029363,
+  "tags": {
+    "amenity": "parking"
+  }
+},
+{
+  "type": "node",
+  "id": 7557829898,
+  "lat": 10.7678940,
+  "lon": 106.7053252,
+  "tags": {
+    "amenity": "parking"
+  }
+},
+{
+  "type": "node",
+  "id": 13039147367,
+  "lat": 10.7696410,
+  "lon": 106.7054782,
+  "tags": {
+    "access": "yes",
+    "amenity": "parking",
+    "parking": "surface"
+  }
+},
+{
+  "type": "node",
+  "id": 13039147369,
+  "lat": 10.7705198,
+  "lon": 106.7056119,
+  "tags": {
+    "access": "yes",
+    "amenity": "parking",
+    "parking": "surface"
+  }
+},
+{
+  "type": "node",
+  "id": 13437482021,
+  "lat": 10.7779142,
+  "lon": 106.7060295,
+  "tags": {
+    "addr:housenumber": "3",
+    "addr:street": "Thái Văn Lung",
+    "amenity": "parking",
+    "name": "Nhà Xe Phúc Bình Dương",
+    "operator": "Nhà Xe Phúc Bình Dương"
+  }
+},
+{
+  "type": "node",
+  "id": 13995902076,
+  "lat": 10.7669147,
+  "lon": 106.7061335,
+  "tags": {
+    "access": "customers;employees",
+    "amenity": "parking",
+    "layer": "-1",
+    "parking": "underground"
+  }
+},
+{
+  "type": "way",
+  "id": 160340021,
+  "center": {
+    "lat": 10.7693199,
+    "lon": 106.6934950
+  },
+  "nodes": [
+    1723867922,
+    1723867918,
+    1723867920,
+    3372169595,
+    3372169601,
+    3372169596,
+    3372166092,
+    3372169599,
+    1723867926,
+    1723867922
+  ],
+  "tags": {
+    "amenity": "parking",
+    "description:en": "Public parking lot",
+    "wheelchair": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 165567727,
+  "center": {
+    "lat": 10.7830824,
+    "lon": 106.7001036
+  },
+  "nodes": [
+    1771088862,
+    1771088793,
+    1771088839,
+    1771088734,
+    1771088825,
+    1771088820,
+    1771088829,
+    1771088719,
+    1771088862
+  ],
+  "tags": {
+    "amenity": "parking"
+  }
+},
+{
+  "type": "way",
+  "id": 165626211,
+  "center": {
+    "lat": 10.7814740,
+    "lon": 106.6989854
+  },
+  "nodes": [
+    1771654759,
+    10718661325,
+    1771654778,
+    2410639603,
+    2410639607,
+    2410639600,
+    10718661328,
+    2410639596,
+    1771654766,
+    1771654759
+  ],
+  "tags": {
+    "amenity": "parking",
+    "barrier": "fence",
+    "name": "Lavenue Crown Hotel"
+  }
+},
+{
+  "type": "way",
+  "id": 165887836,
+  "center": {
+    "lat": 10.7779780,
+    "lon": 106.7064217
+  },
+  "nodes": [
+    1773988315,
+    10708686771,
+    1773988386,
+    1773988331,
+    1773988376,
+    1773988282,
+    9733815504,
+    1773988315
+  ],
+  "tags": {
+    "amenity": "parking",
+    "building": "yes",
+    "parking": "multi-storey"
+  }
+},
+{
+  "type": "way",
+  "id": 166142062,
+  "center": {
+    "lat": 10.7661009,
+    "lon": 106.7073285
+  },
+  "nodes": [
+    1776232903,
+    1776232879,
+    1776232896,
+    1776232895,
+    1776232903
+  ],
+  "tags": {
+    "amenity": "parking"
+  }
+},
+{
+  "type": "way",
+  "id": 166142077,
+  "center": {
+    "lat": 10.7666362,
+    "lon": 106.7066906
+  },
+  "nodes": [
+    1776232915,
+    1776232806,
+    1776232910,
+    1776232907,
+    1776232915
+  ],
+  "tags": {
+    "amenity": "parking"
+  }
+},
+{
+  "type": "way",
+  "id": 193427301,
+  "center": {
+    "lat": 10.7871217,
+    "lon": 106.7015354
+  },
+  "nodes": [
+    2039448701,
+    2039448666,
+    2039448685,
+    2039448640,
+    2039448633,
+    2039448620,
+    2039448701
+  ],
+  "tags": {
+    "amenity": "parking",
+    "parking": "surface"
+  }
+},
+{
+  "type": "way",
+  "id": 542597849,
+  "center": {
+    "lat": 10.7899456,
+    "lon": 106.7044207
+  },
+  "nodes": [
+    5234937889,
+    5234937890,
+    5234937891,
+    5234937892,
+    5234937889
+  ],
+  "tags": {
+    "amenity": "parking",
+    "parking": "surface"
+  }
+},
+{
+  "type": "way",
+  "id": 605186451,
+  "center": {
+    "lat": 10.7764555,
+    "lon": 106.7120112
+  },
+  "nodes": [
+    10780370901,
+    11463082814,
+    11463082815,
+    11463082821,
+    11339276488,
+    11339276489,
+    11339276490,
+    10780370898,
+    10780370901
+  ],
+  "tags": {
+    "amenity": "parking"
+  }
+},
+{
+  "type": "way",
+  "id": 718492440,
+  "center": {
+    "lat": 10.7841806,
+    "lon": 106.6970929
+  },
+  "nodes": [
+    6747201134,
+    6790795376,
+    6747201133,
+    14303060635,
+    14303060634,
+    6747201132,
+    6790795377,
+    1969579542,
+    6747201134
+  ],
+  "tags": {
+    "addr:street": "Hai Bà Trưng",
+    "amenity": "fuel",
+    "brand": "Petrolimex",
+    "brand:wikidata": "Q10831598",
+    "building": "roof",
+    "fuel:biodiesel": "yes",
+    "fuel:diesel": "yes",
+    "name": "Cửa hàng Xăng dầu Petrolimex Số 01",
+    "operator": "Petrolimex"
+  }
+},
+{
+  "type": "way",
+  "id": 723852019,
+  "center": {
+    "lat": 10.7735762,
+    "lon": 106.6850510
+  },
+  "nodes": [
+    6788972126,
+    6788972123,
+    6788972124,
+    6788972125,
+    6788972126
+  ],
+  "tags": {
+    "addr:street": "Đường Nguyễn Ðình Chiểu",
+    "amenity": "fuel",
+    "brand": "Petrolimex",
+    "brand:wikidata": "Q10831598",
+    "building": "roof",
+    "name": "Petrolimex"
+  }
+},
+{
+  "type": "way",
+  "id": 723880083,
+  "center": {
+    "lat": 10.7718315,
+    "lon": 106.6835656
+  },
+  "nodes": [
+    6789276647,
+    6789276646,
+    6789276645,
+    6789276643,
+    6789276642,
+    6789276641,
+    6789276644,
+    6789276640,
+    6789276647
+  ],
+  "tags": {
+    "addr:street": "Đường Nguyễn Ðình Chiểu",
+    "amenity": "fuel",
+    "brand": "PV Oil",
+    "brand:wikidata": "Q2089536",
+    "building": "roof",
+    "name": "PV Oil"
+  }
+},
+{
+  "type": "way",
+  "id": 723887367,
+  "center": {
+    "lat": 10.7769650,
+    "lon": 106.6836227
+  },
+  "nodes": [
+    6789328765,
+    6789328762,
+    6793901958,
+    6789328763,
+    6789328760,
+    6793901959,
+    6789328761,
+    6789328764,
+    6789328765
+  ],
+  "tags": {
+    "addr:street": "Đường Cách Mạng Tháng Tám",
+    "amenity": "fuel",
+    "brand": "SFC",
+    "building": "yes",
+    "name": "SFC",
+    "operator": "Tram Xang Dau So 13"
+  }
+},
+{
+  "type": "way",
+  "id": 723887369,
+  "center": {
+    "lat": 10.7759448,
+    "lon": 106.6825258
+  },
+  "nodes": [
+    6789328770,
+    6793886170,
+    6789328769,
+    6789328768,
+    6793886169,
+    6789328767,
+    6789328770
+  ],
+  "tags": {
+    "addr:street": "Đường Ðiện Biên Phủ",
+    "amenity": "fuel",
+    "building": "yes",
+    "operator": "Nguyen Van Quang Trading Pte."
+  }
+},
+{
+  "type": "way",
+  "id": 733255408,
+  "center": {
+    "lat": 10.7895976,
+    "lon": 106.6941814
+  },
+  "nodes": [
+    6866671531,
+    6866671532,
+    6866671533,
+    6866671534,
+    6866671531
+  ],
+  "tags": {
+    "amenity": "parking"
+  }
+},
+{
+  "type": "way",
+  "id": 801958384,
+  "center": {
+    "lat": 10.7818001,
+    "lon": 106.7036077
+  },
+  "nodes": [
+    7501164407,
+    7501164406,
+    7501164405,
+    7501164404,
+    7501164403,
+    7501164402,
+    7501164407
+  ],
+  "tags": {
+    "amenity": "parking",
+    "building": "roof"
+  }
+},
+{
+  "type": "way",
+  "id": 802105042,
+  "center": {
+    "lat": 10.7764070,
+    "lon": 106.6997597
+  },
+  "nodes": [
+    7502727900,
+    7502727899,
+    7502727898,
+    7502727897,
+    7502727900
+  ],
+  "tags": {
+    "amenity": "parking"
+  }
+},
+{
+  "type": "way",
+  "id": 802105045,
+  "center": {
+    "lat": 10.7753217,
+    "lon": 106.6996533
+  },
+  "nodes": [
+    7502727943,
+    7502727942,
+    7502727941,
+    7502727940,
+    7502727939,
+    7502727938,
+    7502727937,
+    7502727936,
+    7502727947,
+    7502727935,
+    7502727934,
+    7502727933,
+    7502727943
+  ],
+  "tags": {
+    "amenity": "parking"
+  }
+},
+{
+  "type": "way",
+  "id": 802105051,
+  "center": {
+    "lat": 10.7757097,
+    "lon": 106.6998551
+  },
+  "nodes": [
+    7502727985,
+    7502727984,
+    7502727983,
+    7502727982,
+    7502727985
+  ],
+  "tags": {
+    "amenity": "parking"
+  }
+},
+{
+  "type": "way",
+  "id": 802105052,
+  "center": {
+    "lat": 10.7759462,
+    "lon": 106.7000023
+  },
+  "nodes": [
+    7502727991,
+    7502727990,
+    7502727989,
+    7502727988,
+    7502727987,
+    7502727986,
+    7502727991
+  ],
+  "tags": {
+    "amenity": "parking"
+  }
+},
+{
+  "type": "way",
+  "id": 802328109,
+  "center": {
+    "lat": 10.7765955,
+    "lon": 106.7027721
+  },
+  "nodes": [
+    7498869249,
+    7504940976,
+    7504940977,
+    7504940978,
+    7504940979,
+    7504940980,
+    7504940981,
+    7504940982,
+    7504940983,
+    7504940984,
+    7504960385,
+    7504960386,
+    7504960387,
+    7504960388,
+    7498869250,
+    7498869249
+  ],
+  "tags": {
+    "amenity": "parking",
+    "parking": "surface"
+  }
+},
+{
+  "type": "way",
+  "id": 802328110,
+  "center": {
+    "lat": 10.7762524,
+    "lon": 106.7031428
+  },
+  "nodes": [
+    7498869269,
+    7504960389,
+    7504960390,
+    7504960391,
+    7504960396,
+    7504960392,
+    7504960393,
+    7504960394,
+    7504960395,
+    7498869267,
+    7498869268,
+    7498869269
+  ],
+  "tags": {
+    "amenity": "parking",
+    "parking": "surface"
+  }
+},
+{
+  "type": "way",
+  "id": 804926055,
+  "center": {
+    "lat": 10.7834556,
+    "lon": 106.7032945
+  },
+  "nodes": [
+    7529106721,
+    7529106715,
+    7529106720,
+    7529106719,
+    7529106718,
+    7529106717,
+    7529106716,
+    7529106721
+  ],
+  "tags": {
+    "amenity": "parking",
+    "name": "Bãi giữ xe 42 Chu Mạnh Trinh"
+  }
+},
+{
+  "type": "way",
+  "id": 806860789,
+  "center": {
+    "lat": 10.7670355,
+    "lon": 106.6978594
+  },
+  "nodes": [
+    7545288303,
+    7545288302,
+    7545288301,
+    7545288300,
+    7545288299,
+    7545288298,
+    7545288297,
+    7545288296,
+    3335314177,
+    7545288303
+  ],
+  "tags": {
+    "amenity": "parking"
+  }
+},
+{
+  "type": "way",
+  "id": 807680665,
+  "center": {
+    "lat": 10.7624581,
+    "lon": 106.6953171
+  },
+  "nodes": [
+    7552999117,
+    7552999116,
+    7552999115,
+    7552999114,
+    7552999113,
+    7552999117
+  ],
+  "tags": {
+    "amenity": "parking",
+    "building": "yes",
+    "building:levels": "10",
+    "capacity": "110",
+    "name": "Khu đậu xe Samco",
+    "name:en": "Samco Car Park",
+    "parking": "multi-storey"
+  }
+},
+{
+  "type": "way",
+  "id": 1087117555,
+  "center": {
+    "lat": 10.7687860,
+    "lon": 106.6863325
+  },
+  "nodes": [
+    9960717253,
+    9960717254,
+    9960717255,
+    9960717256,
+    9960717258,
+    9960717257,
+    9960717253
+  ],
+  "tags": {
+    "amenity": "parking"
+  }
+},
+{
+  "type": "way",
+  "id": 1150209719,
+  "center": {
+    "lat": 10.7758036,
+    "lon": 106.7070089
+  },
+  "nodes": [
+    1519696297,
+    10699875282,
+    2036596262,
+    2036596460,
+    10699875260,
+    9708656079,
+    10699875291,
+    1519696297
+  ],
+  "tags": {
+    "access": "yes",
+    "amenity": "parking",
+    "parking": "surface"
+  }
+},
+{
+  "type": "way",
+  "id": 1150240110,
+  "center": {
+    "lat": 10.7746120,
+    "lon": 106.7063431
+  },
+  "nodes": [
+    10700203383,
+    10700203385,
+    10700203384,
+    10700203386,
+    10700203383
+  ],
+  "tags": {
+    "amenity": "parking",
+    "parking": "street_side"
+  }
+},
+{
+  "type": "way",
+  "id": 1152725972,
+  "center": {
+    "lat": 10.7757817,
+    "lon": 106.6850632
+  },
+  "nodes": [
+    10721790770,
+    10721790771,
+    10721790772,
+    10721790773,
+    10721790770
+  ],
+  "tags": {
+    "amenity": "parking"
+  }
+},
+{
+  "type": "way",
+  "id": 1152739356,
+  "center": {
+    "lat": 10.7764994,
+    "lon": 106.6843716
+  },
+  "nodes": [
+    10721929424,
+    10721929425,
+    10721929426,
+    10721929427,
+    10721929424
+  ],
+  "tags": {
+    "amenity": "parking"
+  }
+},
+{
+  "type": "way",
+  "id": 1152899842,
+  "center": {
+    "lat": 10.7797137,
+    "lon": 106.6919599
+  },
+  "nodes": [
+    10723408125,
+    10723408126,
+    10723408121,
+    10723408127,
+    10723402499,
+    11494188054,
+    10723408125
+  ],
+  "tags": {
+    "amenity": "parking"
+  }
+},
+{
+  "type": "way",
+  "id": 1152997674,
+  "center": {
+    "lat": 10.7814603,
+    "lon": 106.6904038
+  },
+  "nodes": [
+    10723999277,
+    10723999278,
+    10723999279,
+    10723999280,
+    10723999277
+  ],
+  "tags": {
+    "amenity": "parking"
+  }
+},
+{
+  "type": "way",
+  "id": 1153320115,
+  "center": {
+    "lat": 10.7784123,
+    "lon": 106.6886595
+  },
+  "nodes": [
+    10726408041,
+    10726408042,
+    10726408043,
+    10726408044,
+    10726408045,
+    10726408046,
+    10726408041
+  ],
+  "tags": {
+    "amenity": "parking"
+  }
+},
+{
+  "type": "way",
+  "id": 1153459798,
+  "center": {
+    "lat": 10.7809459,
+    "lon": 106.6951796
+  },
+  "nodes": [
+    10727621297,
+    10727621298,
+    10727621299,
+    10727621300,
+    10727621297
+  ],
+  "tags": {
+    "amenity": "parking"
+  }
+},
+{
+  "type": "way",
+  "id": 1153472355,
+  "center": {
+    "lat": 10.7808133,
+    "lon": 106.6958029
+  },
+  "nodes": [
+    10727730617,
+    10727730618,
+    10727730619,
+    10727730620,
+    10727730621,
+    10727730622,
+    10727730617
+  ],
+  "tags": {
+    "addr:housenumber": "188",
+    "addr:province": "Thành phố Hồ Chí Minh",
+    "addr:street": "Pasteur",
+    "addr:subdistrict": "Phường Xuân Hòa",
+    "amenity": "fuel",
+    "brand": "Petrolimex",
+    "brand:wikidata": "Q10831598",
+    "building": "roof",
+    "compressed_air": "no",
+    "name": "Cửa hàng Xăng dầu Petrolimex Số 38"
+  }
+},
+{
+  "type": "way",
+  "id": 1153505736,
+  "center": {
+    "lat": 10.7801034,
+    "lon": 106.6956798
+  },
+  "nodes": [
+    10727985126,
+    10727985127,
+    10727985128,
+    10727985129,
+    10727985126
+  ],
+  "tags": {
+    "access": "private",
+    "amenity": "parking",
+    "parking": "surface"
+  }
+},
+{
+  "type": "way",
+  "id": 1153511099,
+  "center": {
+    "lat": 10.7780818,
+    "lon": 106.6933495
+  },
+  "nodes": [
+    10728036803,
+    10728036804,
+    10728048105,
+    10728048106,
+    10728036803
+  ],
+  "tags": {
+    "amenity": "parking"
+  }
+},
+{
+  "type": "way",
+  "id": 1154573551,
+  "center": {
+    "lat": 10.7805752,
+    "lon": 106.6961322
+  },
+  "nodes": [
+    10737477241,
+    10737477242,
+    10737477243,
+    10737477244,
+    10737477241
+  ],
+  "tags": {
+    "access": "private",
+    "amenity": "parking",
+    "parking": "surface"
+  }
+},
+{
+  "type": "way",
+  "id": 1181111288,
+  "center": {
+    "lat": 10.7903210,
+    "lon": 106.7049051
+  },
+  "nodes": [
+    10968986443,
+    10968986444,
+    10968986445,
+    10968986442,
+    10968986443
+  ],
+  "tags": {
+    "access": "customers",
+    "amenity": "parking",
+    "fee": "yes",
+    "parking": "surface"
+  }
+},
+{
+  "type": "way",
+  "id": 1181120544,
+  "center": {
+    "lat": 10.7904194,
+    "lon": 106.7030793
+  },
+  "nodes": [
+    10969074501,
+    10969110857,
+    10969074502,
+    10969074503,
+    10969074504,
+    10969074501
+  ],
+  "tags": {
+    "amenity": "parking"
+  }
+},
+{
+  "type": "way",
+  "id": 1221511604,
+  "center": {
+    "lat": 10.7799268,
+    "lon": 106.7003494
+  },
+  "nodes": [
+    11329043509,
+    11329043510,
+    11329043511,
+    11329043512,
+    11329043509
+  ],
+  "tags": {
+    "amenity": "parking"
+  }
+},
+{
+  "type": "way",
+  "id": 1247781792,
+  "center": {
+    "lat": 10.7727493,
+    "lon": 106.7013702
+  },
+  "nodes": [
+    7503000215,
+    7502910606,
+    7502910607,
+    11599299095,
+    11599299094,
+    11599299093,
+    7503000215
+  ],
+  "tags": {
+    "amenity": "parking",
+    "covered": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 1275090322,
+  "center": {
+    "lat": 10.7706126,
+    "lon": 106.6954568
+  },
+  "nodes": [
+    11839465413,
+    11839465412,
+    14118582594,
+    11839467600,
+    2854542880,
+    10813008873,
+    11839467599,
+    11839465413
+  ],
+  "tags": {
+    "amenity": "parking",
+    "operator": "VETC",
+    "orientation": "perpendicular",
+    "parking": "street_side",
+    "wheelchair": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 1290278798,
+  "center": {
+    "lat": 10.7693655,
+    "lon": 106.6939460
+  },
+  "nodes": [
+    11962992780,
+    6790576024,
+    11962992781,
+    11962992782,
+    11962992783,
+    11962992780
+  ],
+  "tags": {
+    "amenity": "parking",
+    "fee": "yes",
+    "layer": "-1",
+    "parking": "underground",
+    "payment:cash": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 1319601740,
+  "center": {
+    "lat": 10.7877930,
+    "lon": 106.7007680
+  },
+  "nodes": [
+    12211560396,
+    12211578611,
+    2039448564,
+    2039448655,
+    12211560397,
+    12211560398,
+    12211560399,
+    12211560396
+  ],
+  "tags": {
+    "amenity": "parking",
+    "parking": "surface"
+  }
+},
+{
+  "type": "way",
+  "id": 1344968595,
+  "center": {
+    "lat": 10.7862378,
+    "lon": 106.7029619
+  },
+  "nodes": [
+    12443110987,
+    12443110988,
+    12443110989,
+    12443110990,
+    12443110987
+  ],
+  "tags": {
+    "access": "private",
+    "amenity": "parking",
+    "parking": "surface"
+  }
+},
+{
+  "type": "way",
+  "id": 1458444093,
+  "center": {
+    "lat": 10.7867788,
+    "lon": 106.6911576
+  },
+  "nodes": [
+    13375544478,
+    13375544479,
+    13375544480,
+    13375544481,
+    13375544482,
+    13375544483,
+    13375544478
+  ],
+  "tags": {
+    "addr:street": "Võ Thị Sáu",
+    "amenity": "fuel",
+    "building": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 1458444094,
+  "center": {
+    "lat": 10.7859195,
+    "lon": 106.6902515
+  },
+  "nodes": [
+    729604627,
+    13375544484,
+    13375544485,
+    13375544486,
+    13375544487,
+    13375544488,
+    729604627
+  ],
+  "tags": {
+    "addr:housenumber": "123",
+    "addr:street": "Võ Thị Sáu",
+    "amenity": "fuel",
+    "brand": "Petrolimex",
+    "brand:wikidata": "Q10831598",
+    "building": "yes",
+    "name": "Cửa hàng Xăng dầu Petrolimex Số 06",
+    "self_service": "no"
+  }
+},
+{
+  "type": "way",
+  "id": 1477771419,
+  "center": {
+    "lat": 10.7741976,
+    "lon": 106.7016436
+  },
+  "nodes": [
+    10815888846,
+    13555656460,
+    13555656461,
+    13555656462,
+    13555656463,
+    13555656464,
+    13555656465,
+    13555656466,
+    13555656467,
+    10815888846
+  ],
+  "tags": {
+    "access": "yes",
+    "amenity": "parking"
+  }
+},
+{
+  "type": "way",
+  "id": 1483716978,
+  "center": {
+    "lat": 10.7714370,
+    "lon": 106.6951692
+  },
+  "nodes": [
+    13604773605,
+    13604773606,
+    13604773607,
+    13604773608,
+    13604773605
+  ],
+  "tags": {
+    "amenity": "fuel",
+    "brand": "Petrolimex",
+    "brand:wikidata": "Q10831598",
+    "building": "yes",
+    "name": "Cửa hàng Xăng dầu Petrolimex Số 03"
+  }
+},
+{
+  "type": "way",
+  "id": 1483716979,
+  "center": {
+    "lat": 10.7825701,
+    "lon": 106.6838738
+  },
+  "nodes": [
+    13604773609,
+    13604773610,
+    13604773611,
+    13604773612,
+    13604773609
+  ],
+  "tags": {
+    "amenity": "fuel",
+    "brand": "Petrolimex",
+    "brand:wikidata": "Q10831598",
+    "name": "Cửa hàng Xăng dầu Petrolimex Số 35"
+  }
+},
+{
+  "type": "count",
+  "id": 0,
+  "tags": {
+    "nodes": "26",
+    "ways": "51",
+    "relations": "0",
+    "total": "77"
+  }
+}
+
+  ]
+}

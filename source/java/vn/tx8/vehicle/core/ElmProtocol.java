@@ -7,7 +7,7 @@ import java.util.regex.*;
 public final class ElmProtocol {
     public static final Map<Integer,Metric> PIDS;
     static {Map<Integer,Metric> p=new LinkedHashMap<>();p.put(0x0D,Metric.SPEED);p.put(0x0C,Metric.RPM);p.put(0x05,Metric.COOLANT);p.put(0x42,Metric.VOLTAGE);p.put(0x2F,Metric.FUEL);p.put(0x04,Metric.LOAD);p.put(0x0F,Metric.INTAKE);p.put(0x11,Metric.THROTTLE);PIDS=Collections.unmodifiableMap(p);}
-    private ElmProtocol(){}
+    private ElmProtocol(){} public static boolean isHomePid(int pid){return pid==0x0C||pid==0x05||pid==0x42||pid==0x2F;} public static String pidLabel(Metric metric){for(Map.Entry<Integer,Metric> entry:PIDS.entrySet())if(entry.getValue()==metric)return String.format(Locale.ROOT,"PID 01%02X",entry.getKey());return metric==Metric.ADAPTER_VOLTAGE?"Điện áp adapter, không phải ECU":"Không có PID chuẩn";}
     public static String request(int pid){if(!PIDS.containsKey(pid)&&pid!=0&&pid!=0x20&&pid!=0x40)throw new IllegalArgumentException("Read PID not allowed");return String.format(Locale.ROOT,"01%02X",pid);}
     public static int[] payload(String reply,int pid,int length){
         if(reply==null)return null;

@@ -4,7 +4,7 @@ param(
     [string]$JdkRoot='C:\Program Files\Java\jdk-17',
     [string]$SourceRoot=(Join-Path $PSScriptRoot '..\..'),
     [string]$BuildDirectory=(Join-Path $PSScriptRoot '..\..\.test-build\orbit-interaction'),
-    [ValidateSet('check','demo')][string]$Mode='check'
+    [ValidateSet('check','demo','protocol')][string]$Mode='check'
 )
 $ErrorActionPreference='Stop'
 $env:JAVA_HOME=$JdkRoot
@@ -33,7 +33,7 @@ $apk=Join-Path $BuildDirectory 'orbit-tests.apk'
 Checked (Join-Path $tools 'apksigner.bat') @('sign','--ks',(Join-Path $SourceRoot '.build\tx8-development.keystore'),'--ks-key-alias','androiddebugkey','--ks-pass','pass:android','--key-pass','pass:android','--out',$apk,$aligned)
 $adb=Join-Path $SdkRoot 'platform-tools\adb.exe'
 Checked $adb @('-s',$Serial,'install','-t','--no-incremental','-r',$apk)
-$instrumentArgs=@('-s',$Serial,'shell','am','instrument','-w'); if($Mode -eq 'demo'){$instrumentArgs+=@('-e','mode','demo')}; $instrumentArgs+='vn.tx8.orbit.tests/vn.tx8.tests.OrbitInteractionTest'
+$instrumentArgs=@('-s',$Serial,'shell','am','instrument','-w'); if($Mode -ne 'check'){$instrumentArgs+=@('-e','mode',$Mode)}; $instrumentArgs+='vn.tx8.orbit.tests/vn.tx8.tests.OrbitInteractionTest'
 $output=& $adb @instrumentArgs 2>&1 | Out-String
 $output | Write-Output
-if($LASTEXITCODE -ne 0 -or $output -notmatch 'ORBIT_(DEMO_)?PASS'){throw 'Android orbit interaction checks failed'}
+if($LASTEXITCODE -ne 0 -or $output -notmatch 'ORBIT_(DEMO_|PROTOCOL_)?PASS'){throw 'Android orbit interaction checks failed'}

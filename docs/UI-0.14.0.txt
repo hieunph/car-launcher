@@ -1,0 +1,55 @@
+MG HOME0.14.0-tx8 / code26 · 14/12/2026
+
+SO SÁNH QUÃNG ĐƯỜNG VÀ THỜI GIAN GHÉ THÊM
+- Trong Tiện ích, tìm cây xăng/bãi đỗ như0.13, bấm So sánh3 điểm.
+  Tính thêm3 điểm để xem các điểm tiếp theo, hoặc mở chi tiết một điểm
+  và bấm Tính đường ghé. Không tự tính toàn bộ20 điểm hoặc tự tính khi GPS đổi.
+- Mỗi điểm có chênh lệch km và phút lái, ví dụ +1,2km · +4phút lái.
+  Nút Ít thời gian thêm xếp các điểm đã tính theo thời gian lái tăng thêm;
+  nếu bằng nhau thì theo km. Số trên dòng vẫn khớp số marker trên bản đồ.
+- Chi tiết có tổng hành trình không ghé, tổng hành trình qua tiện ích,
+  chênh lệch, nguồn điểm xuất phát và thời điểm so sánh.
+- So sánh hai tuyến OSRM tính lại từ cùng điểm xuất phát, cùng thứ tự các
+  điểm dừng còn lại đến đích cuối. Phương án ghé chèn tiện ích ngay sau điểm
+  xuất phát, đúng với thao tác Thêm điểm dừng của app. Khi đang chờ ở điểm
+  dừng đã xác nhận đến nơi, điểm đã hoàn thành không bị đưa lại vào phép tính.
+- Có thể khác tuyến xem trước/đang chọn trước đó; không lấy khoảng cách
+  đường thẳng hoặc tốc độ trung bình giả để suy ra thời gian ghé thêm.
+- Khi dẫn đường dùng GPS chính xác hiện tại. Khi xem trước dùng điểm xuất
+  phát tay, GPS nếu có, hoặc đầu tuyến đang xem trước, ghi rõ nguồn.
+  Chưa có điểm xuất phát thì yêu cầu GPS/chọn xuất phát trước khi so sánh.
+- Kết quả lỗi/không có đường/không đủ dữ liệu không trở thành0km/0phút và
+  không được xếp đầu như một lựa chọn miễn phí. Có thể thử lại từng điểm.
+  Nếu tuyến ghé ngắn/nhanh hơn theo kết quả máy chủ, giữ dấu âm thay vì ép về0.
+- Kết quả cũ được bỏ khi hành trình/điểm dừng/nguồn tuyến đổi, GPS không còn
+  phù hợp, xe di chuyển quá300m từ vị trí so sánh hoặc quá2 phút. Không tự gửi
+  yêu cầu mới; bấm So sánh lại. So sánh không sửa tuyến, đích hoặc hàng đợi.
+
+GIỚI HẠN THỜI GIAN VÀ DỮ LIỆU
+- Phút phát sinh chỉ là thời gian lái theo mô hình OSRM. Chưa gồm dừng,
+  đổ xăng, tìm chỗ, chờ hoặc đỗ xe; chưa có giao thông trực tiếp.
+- Phí/quyền vào/giờ mở cửa/chỗ trống và tọa độ tâm khu vực giữ nguyên giới
+  hạn0.13. Điểm ghép đường có thể chưa phải cổng vào thực tế.
+- Hai phương án phải cùng điểm ghép đường cho các điểm chung (sai khác nhỏ
+  tối đa30m); khác dữ liệu tuyến hoặc điểm ghép quá xa thì báo chưa so sánh
+  được. Kiểm tra đủ chặng, số điểm, tổng km/phút và số liệu hữu hạn hợp lệ.
+- Yêu cầu nhẹ overview=false, steps=false, alternatives=false; cho dừng/
+  quay đầu tại waypoint theo profile. Không dùng table fallback_speed.
+- Mỗi lượt tối đa3 điểm, gọi tuần tự và dùng chung giới hạn tối thiểu1,5 giây
+  của MapDataClient với tìm/tính tuyến khác. Giữ backoff khi máy chủ429.
+  Cache so sánh riêng tối đa2 phút/24 mục, không làm trống cache dẫn đường.
+- Khi bấm so sánh, tọa độ xuất phát/tiện ích/các điểm dừng được gửi đến
+  OSRM đã cấu hình. Không gửi tên riêng Nhà/Công ty hoặc thông tin tài khoản.
+  Máy chủ cộng đồng có thể gián đoạn; vẫn đổi được OSRM HTTPS trong Nguồn bản đồ.
+
+KHỞI ĐỘNG VÀ PHẠM VI CŨ
+- Dời yêu cầu khởi động VehicleService trong Home tới sau phần dựng Home/
+  renderer đồng bộ; hủy yêu cầu chưa chạy khi Home rời foreground. Tránh bắt
+  đầu thời hạn foreground service trước khi main thread còn bận khởi tạo UI.
+- Giữ giao thức CAN/ELM327, WYN và36 ảnh xe; không điều khiển cửa/MCU.
+  Không thêm giọng nói, giao thông trực tiếp, offline routing hoặc tự phục hồi
+  tuyến sau process kill/reboot/ACC. Phần cứng TX8 thật vẫn cần thử trên xe.
+
+THAM CHIẾU KỸ THUẬT
+https://project-osrm.org/docs/v5.24.0/api/
+https://developer.android.com/develop/background-work/services/fgs/troubleshooting

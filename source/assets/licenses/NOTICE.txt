@@ -1,0 +1,15 @@
+MG Home 0.10.0 uses MapLibre Native 13.8.0 (OpenGL ES, BSD 2-Clause).
+MapLibre contributors, MapTiler.com and Mapbox. See MapLibre-LICENSE.txt.
+MapLibre Gestures 0.0.4 uses BSD-2-Clause (Mapbox / MapLibre contributors).
+See Gestures-LICENSE.txt. GeoJSON/Turf 6.0.1 declares Apache-2.0 in its Maven POM.
+https://github.com/maplibre/maplibre-java
+https://github.com/maplibre/maplibre-gestures-android
+AndroidX (Android Open Source Project), Kotlin and kotlinx.coroutines (JetBrains),
+OkHttp (Square), Timber (Jake Wharton), Gson (Google) use Apache License 2.0.
+See Apache-2.0.txt. Dependency versions are pinned in Gradle/Maven metadata.
+Map data: OpenFreeMap / OpenMapTiles / OpenStreetMap contributors.
+Map attribution links are available from the information button on the map.
+https://openfreemap.org/quick_start/
+https://www.openstreetmap.org/copyright
+MG and other application names/trademarks belong to their respective owners.
+This project is not affiliated with those companies.

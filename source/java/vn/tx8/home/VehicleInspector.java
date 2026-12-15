@@ -23,8 +23,8 @@ import vn.tx8.vehicle.VehiclePanel;
 import vn.tx8.vehicle.core.Metric;
 import vn.tx8.vehicle.core.TelemetryStore;
 import vn.tx8.vehicle.core.MetricReadout;
-import vn.tx8.wyn.WynData;
-import vn.tx8.wyn.WynReading;
+
+
 
 /** Interactive illustrated inspector. Preview poses are separate from live CAN measurements. */
 public final class VehicleInspector extends Dialog {
@@ -123,7 +123,7 @@ public final class VehicleInspector extends Dialog {
         int[] states=new int[6];for(int i=0;i<6;i++)states[i]=VehicleData.doorState(i,mode);
         int known=0,open=0,tires=0;for(int i=1;i<=4;i++){if(states[i]>=0)known++;if(states[i]==1)open++;}
         for(Metric metric:TIRES)if(VehicleData.STORE.get(metric,mode)!=null)tires++;
-        String[] labels={doorStatus(states[0]),open>0?open+" đang mở":known==4?"Đã đóng":known>0?known+"/4 có dữ liệu":"Chưa có dữ liệu",doorStatus(states[5]),tires==0?"Chưa có dữ liệu":tires+"/4 có số đo"};
+        String[] labels={"CAN chưa xác nhận",open>0?open+" đang mở":known==4?"Đã đóng":known>0?known+"/4 có dữ liệu":"Chưa có dữ liệu",doorStatus(states[5]),tires==0?"Chưa có dữ liệu":tires+"/4 có số đo"};
         String[] descriptions={"Xem capo","Xem cửa","Xem cốp","Xem áp suất lốp"};
         boolean[] alerts={states[0]==1,open>0,states[5]==1,false};
         for(int i=0;i<4;i++){update(quickStatus[i],labels[i]);quickCards[i].setContentDescription(descriptions[i]+". "+labels[i]);int color=alerts[i]?0xffe9a441:theme.secondary;quickStatus[i].setTextColor(color);Boolean active=alerts[i];if(!active.equals(quickCards[i].getTag())){quickCards[i].setTag(active);quickCards[i].setBackground(surface(theme.inset,alerts[i]?color:theme.border,14));}}
@@ -140,7 +140,7 @@ public final class VehicleInspector extends Dialog {
         LinearLayout units=row();PressureUnit[] choices=PressureUnit.values();for(int i=0;i<choices.length;i++){final PressureUnit unit=choices[i];TextView control=button(unit.label,()->{activity.getSharedPreferences("tx8_home",0).edit().putString("tire_unit",unit.id).apply();render();});pressureUnits[i]=control;LinearLayout.LayoutParams size=new LinearLayout.LayoutParams(0,dp(40),1);if(i<2)size.rightMargin=dp(6);units.addView(control,size);}details.addView(units);gap(details,10);
         for(int r=0;r<2;r++){LinearLayout line=row();for(int c=0;c<2;c++){final int index=r*2+c;LinearLayout card=column();card.setGravity(Gravity.CENTER_VERTICAL);card.setPadding(dp(14),dp(12),dp(14),dp(12));card.addView(text(TIRE_NAMES[index],12,theme.secondary));gap(card,8);TextView value=text("—",24,theme.text);card.addView(value);gap(card,5);TextView source=text("",10,theme.secondary);card.addView(source);readings.put(TIRES[index],new TextView[]{value,source});card.setOnClickListener(v->{selectedTire=index;updateTireSelection();render();});UiMotion.feedback(card,theme,16,.98f);tireCards[index]=card;LinearLayout.LayoutParams size=new LinearLayout.LayoutParams(0,dp(100),1);if(c==0)size.rightMargin=dp(8);line.addView(card,size);}details.addView(line);gap(details,8);}
         gap(details,4);selectedPressure=text("— kPa",28,theme.text);selectedPressure.setTypeface(Typeface.create("sans-serif-medium",0));details.addView(selectedPressure);gap(details,6);selectedSource=text("",12,theme.secondary);selectedSource.setLineSpacing(dp(4),1);details.addView(selectedSource);gap(details,12);
-        note("Chạm vào vị trí lốp trên hình xe hoặc ô tương ứng. Áp suất lấy từ CAN/TPMS khi có dữ liệu hợp lệ.");
+        note("CAN/TPMS: áp suất và nhiệt độ từng lốp. ELM327 chuẩn không cung cấp các trường này. Chạm vào lốp để xem chi tiết.");
         updateTireSelection();
     }
     private void updateTireSelection(){for(int i=0;i<tireCards.length;i++)if(tireCards[i]!=null){boolean selected=i==selectedTire;tireCards[i].setSelected(selected);tireCards[i].setBackground(surface(selected?theme.inset:theme.surface,selected?theme.accent:theme.border,16));}}
@@ -172,7 +172,6 @@ public final class VehicleInspector extends Dialog {
     private void render(){
         String mode=mode();renderShortcuts(mode);
         for(Map.Entry<Metric,TextView[]> entry:readings.entrySet()){
-            if(entry.getKey()==Metric.SPEED){WynReading wyn=WynData.STORE.get();update(entry.getValue()[0],wyn==null||wyn.speedKmh==null?"—":wyn.speedKmh+" km/h");update(entry.getValue()[1],wyn==null||wyn.speedKmh==null?"Chưa có dữ liệu WYN":"Theo hiển thị WYN");continue;}
             MetricReadout readout=VehicleData.readout(entry.getKey(),mode);update(entry.getValue()[0],isTire(entry.getKey())?pressure(readout.snapshot.reading):readout.value());update(entry.getValue()[1],readout.detail());
         }
         orbitControls.setVisibility(tab==0?View.VISIBLE:View.GONE);expandControl.setVisibility(tab==0?View.VISIBLE:View.GONE);if(tab!=0)scene.orbit(orbitIndex,null);
@@ -181,20 +180,20 @@ public final class VehicleInspector extends Dialog {
             MetricReadout selected=VehicleData.readout(TIRES[selectedTire],mode);
             scene.showAsset("mg_hs_inspect_tires",TIRES[selectedTire].title+" đang được chọn",true,selectedTire);
             update(sceneTitle,TIRES[selectedTire].title);update(sceneNote,"TT / TP: trước trái / phải  ·  ST / SP: sau trái / phải");
-            update(selectedPressure,pressure(selected.snapshot.reading));update(selectedSource,selected.detail());
+            update(selectedPressure,pressure(selected.snapshot.reading));MetricReadout temperature=VehicleData.readout(vn.tx8.vehicle.core.MgHsCanProfile.TEMPERATURES[selectedTire],mode);update(selectedSource,selected.detail()+"\nNhiệt độ: "+temperature.value()+" · "+temperature.detail());
             String[] values=new String[4],details=new String[4];
             for(int i=0;i<4;i++){MetricReadout readout=VehicleData.readout(TIRES[i],mode);values[i]=pressure(readout.snapshot.reading);details[i]=readout.detail();tireCards[i].setContentDescription(TIRES[i].title+". "+values[i]+". "+details[i]);}
             scene.tireReadings(values,details);
             for(int i=0;i<pressureUnits.length;i++){boolean active=PressureUnit.values()[i]==pressureUnit();pressureUnits[i].setSelected(active);pressureUnits[i].setTextColor(active?theme.accent:theme.secondary);pressureUnits[i].setBackground(surface(active?theme.inset:theme.surface,active?theme.accent:theme.border,14));}
         }
         else{
-            for(int i=0;i<doorReadings.length;i++)update(doorReadings[i],doorStatus(VehicleData.doorState(i,mode)));
+            for(int i=0;i<doorReadings.length;i++)update(doorReadings[i],i==0?"CAN chưa xác nhận":"CAN · "+doorStatus(VehicleData.doorState(i,mode)));
             int actual=VehicleData.doorState(selectedDoor,mode);boolean open=preview?previewOpen:actual==1;
             String closed=(selectedDoor==1||selectedDoor==3)?"mg_hs_inspect_left_closed":(selectedDoor==2||selectedDoor==4)?"mg_hs_inspect_right_closed":"mg_hs_inspect_closed";
             scene.showAsset(open?"mg_hs_inspect_"+OPEN_ASSETS[selectedDoor]:closed,(preview?"Minh họa: ":"Đang xem: ")+DOOR_NAMES[selectedDoor]+(open?" mở":", hình đóng"),false,-1);
             update(sceneTitle,(preview?"Minh họa · ":"")+DOOR_NAMES[selectedDoor]+(open?" mở":preview?" đóng":""));
             update(sceneNote,preview?"Đang xem ảnh minh họa; trạng thái xe thật ghi ở bên phải.":actual<0?"Chưa có dữ liệu cửa từ CAN. Ảnh đóng chỉ là hình minh họa.":"CAN · "+DOOR_NAMES[selectedDoor]+": "+doorStatus(actual)+". Chỉ hiển thị bộ phận đang chọn.");
-            update(actualDoor,"Xe thực · "+DOOR_NAMES[selectedDoor]+": "+doorStatus(actual));
+            update(actualDoor,VehicleData.doorSource(selectedDoor)+" · "+DOOR_NAMES[selectedDoor]+": "+doorStatus(actual));
         }
     }
     @Override public void show(){super.show();Window window=getWindow();if(window!=null){window.setBackgroundDrawableResource(android.R.color.transparent);window.addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);window.setDimAmount(.6f);window.setLayout((int)(activity.getResources().getDisplayMetrics().widthPixels*.92f),(int)(activity.getResources().getDisplayMetrics().heightPixels*.88f));}handler.removeCallbacks(tick);handler.post(tick);}

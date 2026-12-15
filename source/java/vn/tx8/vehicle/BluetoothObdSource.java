@@ -38,14 +38,13 @@ public final class BluetoothObdSource {
                 if(!active()){close(current);return;}
                 ElmSession.Port port=new ElmSession.Port(){public InputStream input()throws IOException{return current.getInputStream();}public OutputStream output()throws IOException{return current.getOutputStream();}public void close(){BluetoothObdSource.close(current);}};
                 ElmSession elm=new ElmSession(port,1800);VehicleData.obdStatus="Đang nhận diện ECU qua OBD";
-                Set<Integer> supported=elm.initialize();if(!active())return;
+                Set<Integer> supported=elm.initialize();supported.removeIf(pid->!ElmProtocol.isHomePid(pid));if(!active())return;
                 Set<Metric> metrics=new HashSet<>();for(int pid:supported)metrics.add(ElmProtocol.PIDS.get(pid));VehicleData.obdState(token,true,Collections.unmodifiableSet(metrics));
                 failures=0;VehicleData.obdStatus=supported.isEmpty()?"OBD đã kết nối · ECU chưa công bố PID đang hỗ trợ":"OBD đã kết nối · đang đọc ECU";
-                List<Integer> slow=new ArrayList<>();for(int pid:supported)if(pid!=0x0C&&pid!=0x0D)slow.add(pid);Collections.sort(slow);int cycle=0,misses=0;
+                List<Integer> slow=new ArrayList<>();for(int pid:supported)if(pid!=0x0C)slow.add(pid);Collections.sort(slow);int cycle=0,misses=0;
                 while(active()&&!Thread.currentThread().isInterrupted()){
-                    long began=System.nanoTime();List<Integer> requests=new ArrayList<>();if(supported.contains(0x0D))requests.add(0x0D);if(supported.contains(0x0C))requests.add(0x0C);if(!slow.isEmpty())requests.add(slow.get(cycle%slow.size()));
+                    long began=System.nanoTime();List<Integer> requests=new ArrayList<>();if(supported.contains(0x0C))requests.add(0x0C);if(!slow.isEmpty())requests.add(slow.get(cycle%slow.size()));
                     for(int pid:requests){String reply=elm.command(ElmProtocol.request(pid));Double value=ElmProtocol.decode(reply,pid);Metric metric=ElmProtocol.PIDS.get(pid);if(value==null){VehicleData.STORE.invalidate(TelemetryStore.Source.OBD,metric,token);misses++;}else{VehicleData.STORE.put(TelemetryStore.Source.OBD,metric,value,token);misses=0;}if(misses>=6)throw new IOException("ECU no longer responding");}
-                    if(!supported.contains(0x42)&&cycle%4==0){Double voltage=ElmProtocol.adapterVoltage(elm.command("ATRV"));if(voltage!=null)VehicleData.STORE.put(TelemetryStore.Source.OBD,Metric.ADAPTER_VOLTAGE,voltage,token);else VehicleData.STORE.invalidate(TelemetryStore.Source.OBD,Metric.ADAPTER_VOLTAGE,token);}
                     cycle++;long delay=500-(System.nanoTime()-began)/1000000L;if(delay>0)sleep(delay);
                 }
             }catch(SecurityException e){VehicleData.obdStatus="Cần cho phép Bluetooth trong Cài đặt";return;}

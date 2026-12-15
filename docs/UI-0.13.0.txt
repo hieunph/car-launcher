@@ -1,0 +1,65 @@
+MG HOME0.13.0-tx8 / code25 · 13/12/2026
+
+TÌM CÂY XĂNG VÀ BÃI ĐỖ
+- Chọn điểm đến/tính tuyến, chạm Tiện ích trên thẻ hành trình. Có thêm lối
+  vào từ ô Tìm hoặc ⋯ > Cây xăng & bãi đỗ.
+- Chọn Tất cả / Cây xăng / Bãi đỗ, rồi Dọc chặng hoặc Gần đích cuối; bấm Tìm.
+  Mở bảng, đổi bộ lọc, kéo bản đồ hoặc nhận GPS không tự gửi truy vấn mới.
+- Dọc chặng: tìm phần tuyến chưa đi qua, tối đa30km phía trước trong chặng
+  hiện tại; lọc lại theo khoảng cách tới hình tuyến ≤800m. Các chặng chưa
+  tính tuyến không nằm trong truy vấn này. Gần đích cuối: bán kính2km quanh
+  đích cuối, kể cả khi hành trình đang có điểm dừng trung gian.
+- Có tối đa20 kết quả đã sắp xếp: thứ tự phía trước trên chặng, hoặc gần
+  đích nhất. Phạm vi, giới hạn kết quả và thời điểm truy vấn/cache đều hiện.
+- Xem bản đồ để nhìn marker đánh số. Cây xăng màu cam, bãi đỗ màu xanh.
+  Chạm kết quả/marker để xem chi tiết; Xem vị trí chỉ đổi góc nhìn, giữ tuyến
+  và điểm đến. Bản đồ vẫn có thể kéo, ◎ về xe và tiếp tục dẫn đường.
+- Thêm điểm dừng đặt tiện ích làm chặng tiếp theo, giữ đích và các điểm còn
+  lại. Khi đang dẫn đường, chỉ đổi tuyến/hàng đợi sau khi OSRM tính thành công.
+  Thất bại giữ nguyên hành trình, có Thử lại đúng tiện ích đã chọn; Hủy bỏ yêu
+  cầu thêm điểm đang tính. Đến điểm dừng vẫn chờ xác nhận Tiếp tục như0.12.
+- Đi đến đây hỏi xác nhận đổi đích, sau đó mở tuyến xem trước để Bắt đầu.
+  Thêm tối đa5 điểm dừng; điểm đã có hoặc quá gần đích chặng không được thêm lặp.
+
+DỮ LIỆU VÀ PHẠM VI
+- Dữ liệu © OpenStreetMap contributors, ODbL. Đọc node và tâm way/relation
+  có amenity=fuel/parking. Loại điểm có cấm ô tô, private/no/permit/military,
+  đã ghi ngừng hoạt động hoặc dữ liệu tọa độ lỗi; gộp bản ghi trùng.
+- Quyền vào chưa được gắn tag vẫn ghi chưa rõ, không coi là bãi công cộng.
+  Phí bãi đỗ và chuỗi giờ mở cửa chỉ hiển thị khi có. Chưa có giá nhiên liệu,
+  chỗ đỗ trống hay tình trạng mở cửa trực tiếp. Tâm khu vực có thể không phải cổng.
+- Khoảng cách tới tuyến/đích là đường thẳng; vị trí phía trước dựa hình tuyến.
+  Chưa tính độ vòng đường/ETA ghé qua, chưa xác nhận cùng bên đường hay cổng ô tô.
+- Nguồn mặc định: VK Maps Overpass,
+  https://maps.vk.com/osm/tools/overpass/api/interpreter
+  Đây là nguồn Overpass có dữ liệu toàn cầu và chính sách cho phép dùng trong
+  ứng dụng. Nguồn Private.coffee đã trả lỗi cơ sở dữ liệu khi kiểm tra, không
+  dùng làm mặc định. Không dùng overpass-api.de làm backend sản phẩm.
+- Chỉ gửi vùng hình tuyến/tọa độ đích và loại tiện ích khi bấm Tìm, không gửi
+  tên Nhà/Công ty hoặc thông tin tài khoản. Có thể đổi Overpass HTTPS trong
+  Nguồn bản đồ > Đổi máy chủ. Không tự chuyển máy chủ để né giới hạn yêu cầu.
+- Một truy vấn POI tại một thời điểm, cách nhau tối thiểu2 giây, timeout/
+  dung lượng có giới hạn, backoff khi máy chủ bận/429. Cache tối đa24 giờ,
+  tối đa8 vùng/loại. Cache hợp lệ dùng được khi mất mạng; vùng chưa tìm cần mạng.
+  Kết quả trống được phân biệt với lỗi mạng, HTML hoặc phản hồi chưa đầy đủ.
+- Máy chủ cộng đồng có thể gián đoạn, dữ liệu OSM có thể thiếu hoặc chậm cập
+  nhật. Khi phân phối rộng cần đánh giá nguồn/dung lượng và mức dịch vụ riêng.
+
+GIỮ PHẠM VI HIỆN TẠI
+MapLibre native, không ADB/WebView cho bản đồ. Không đổi nguồn WYN, CAN,
+ELM327 hoặc bộ xe36 ảnh. Chưa triển khai giao thông trực tiếp/offline routing,
+tránh đường, chỉ làn; chưa tự phục hồi tuyến sau process kill/reboot/ACC.
+GPS/GPU và cơ chế quản lý nguồn trên TX8 thật vẫn cần xác nhận trên xe.
+
+NGUỒN ĐỐI CHIẾU
+https://wiki.openstreetmap.org/wiki/Overpass_API#Public_Overpass_API_instances
+https://wiki.openstreetmap.org/wiki/Overpass_API/Overpass_QL#Relative_to_other_elements_(around)
+https://dev.overpass-api.de/overpass-doc/en/full_data/polygon.html
+https://wiki.openstreetmap.org/wiki/Tag:amenity=parking
+https://wiki.openstreetmap.org/wiki/Tag:amenity=fuel
+https://www.openstreetmap.org/copyright
+
+KIỂM TRA BẢN GIAO
+PASS492 kiểm tra: POI Java39, POI Android109, hành trình111, native map43, xe/360°118, áp suất25, route/core47.
+Đã cài cùng APK0.13.0/code25 lên máy live5580 sau test ngầm5582; Home và bản đồ hiển thị bình thường.
+SHA256:342243c0b9a8b79c5084d9448d90695f30d0f02c9c327a4031089ef550044339

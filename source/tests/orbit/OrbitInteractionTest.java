@@ -19,8 +19,8 @@ import vn.tx8.home.VehicleInspector;
 /** Exercises actual Android views on the explicitly selected test device. No vehicle fixtures. */
 public final class OrbitInteractionTest extends Instrumentation {
     private Activity activity;private VehicleInspector dialog;private android.app.AlertDialog popup;private View scene;private int checks;
-    private boolean demo;private SharedPreferences prefs;private boolean hadReduced,oldReduced,hadUnit;private String oldUnit;
-    @Override public void onCreate(Bundle arguments){super.onCreate(arguments);demo=arguments!=null&&"demo".equals(arguments.getString("mode"));start();}
+    private boolean demo,protocol;private vn.tx8.vehicle.VehiclePanel vehiclePanel;private SharedPreferences prefs;private boolean hadReduced,oldReduced,hadUnit;private String oldUnit;
+    @Override public void onCreate(Bundle arguments){super.onCreate(arguments);demo=arguments!=null&&"demo".equals(arguments.getString("mode"));protocol=arguments!=null&&"protocol".equals(arguments.getString("mode"));start();}
     @Override public void onStart(){
         Bundle result=new Bundle();
         try{
@@ -28,7 +28,21 @@ public final class OrbitInteractionTest extends Instrumentation {
             hadUnit=prefs.contains("tire_unit");oldUnit=prefs.getString("tire_unit","kpa");prefs.edit().putBoolean("reduce_motion",false).putString("tire_unit","kpa").commit();
             Intent intent=new Intent().setComponent(new ComponentName(getTargetContext().getPackageName(),"vn.tx8.home.HomeActivity")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             activity=startActivitySync(intent);waitForIdleSync();open();
-            if(demo){
+            if(protocol){
+                expect(containsText(dialog.getWindow().getDecorView(),"ELM327"),"engine cards name ELM327 even without a reading");
+                shortcut("Xem capo");expect(containsText(dialog.getWindow().getDecorView(),"CAN chưa xác nhận"),"capo capability is explicitly unconfirmed");
+                press("Áp suất lốp");awaitAsset("mg_hs_inspect_tires");
+                expect(containsText(dialog.getWindow().getDecorView(),"Nhiệt độ:"),"selected tire includes temperature");
+                expect(containsText(dialog.getWindow().getDecorView(),"CAN/TPMS"),"tire source explicitly CAN");saveScreenshot("tx8-tire-sources.png");
+                ui(()->{dialog.dismiss();vehiclePanel=new vn.tx8.vehicle.VehiclePanel(activity,new ThemePalette(false,0xfff03a4a),false);vehiclePanel.show();});awaitVehiclePanel();
+                View panel=vehiclePanel.getWindow().getDecorView();
+                for(String field:new String[]{"Nhiệt độ lốp trước trái","Nhiệt độ lốp trước phải","Nhiệt độ lốp sau trái","Nhiệt độ lốp sau phải"})expect(containsText(panel,field),"temperature field "+field);
+                for(String unused:new String[]{"Tải động cơ","Nhiệt độ khí nạp","Bướm ga","Điện áp tại cổng OBD"})expect(!containsText(panel,unused),"unused metric removed "+unused);
+                ui(()->{vehiclePanel.dismiss();vehiclePanel=new vn.tx8.vehicle.VehiclePanel(activity,new ThemePalette(false,0xfff03a4a),true);vehiclePanel.show();});awaitVehiclePanel();panel=vehiclePanel.getWindow().getDecorView();
+                expect(containsText(panel,"010C")&&containsText(panel,"0105")&&containsText(panel,"0142")&&containsText(panel,"012F"),"settings explain all four ELM327 PIDs");
+                expect(containsText(panel,"WYN ·"),"speed remains separately attributed to WYN");saveScreenshot("tx8-source-settings.png");
+                result.putString("stream","ORBIT_PROTOCOL_PASS "+checks+" source-label and navigation UI checks");
+            }else if(demo){
                 press("Đầu xe");for(int frame=0;frame<4;frame++)press("›");press("Mở rộng");awaitFrame(40);pause(600);
                 android.graphics.Bitmap screenshot=getUiAutomation().takeScreenshot();
                 if(screenshot==null)throw new AssertionError("Demo screenshot missing");
@@ -90,11 +104,13 @@ public final class OrbitInteractionTest extends Instrumentation {
             result.putString("stream","ORBIT_PASS "+checks+" Android interaction checks");}
         }catch(Throwable error){result.putString("stream","ORBIT_FAIL after "+checks+" checks\n"+android.util.Log.getStackTraceString(error));}
         finally{
-            try{if(popup!=null)ui(()->popup.dismiss());if(dialog!=null)ui(()->dialog.dismiss());}catch(Throwable ignored){}
+            try{if(vehiclePanel!=null)ui(()->vehiclePanel.dismiss());if(popup!=null)ui(()->popup.dismiss());if(dialog!=null)ui(()->dialog.dismiss());}catch(Throwable ignored){}
             if(prefs!=null){SharedPreferences.Editor edit=prefs.edit();if(hadReduced)edit.putBoolean("reduce_motion",oldReduced);else edit.remove("reduce_motion");if(hadUnit)edit.putString("tire_unit",oldUnit);else edit.remove("tire_unit");edit.commit();}
         }
         finish(Activity.RESULT_OK,result);
     }
+    private void awaitVehiclePanel(){for(int n=0;n<60&&!focused(vehiclePanel.getWindow().getDecorView());n++)pause(100);expect(focused(vehiclePanel.getWindow().getDecorView()),"vehicle panel visible and focused");pause(500);}
+    private boolean containsText(View root,String part){if(root instanceof TextView&&((TextView)root).getText().toString().contains(part))return true;if(root instanceof ViewGroup){ViewGroup group=(ViewGroup)root;for(int i=0;i<group.getChildCount();i++)if(containsText(group.getChildAt(i),part))return true;}return false;}
     private void open(){ui(()->{dialog=new VehicleInspector(activity,new ThemePalette(false,0xfff03a4a),-1);dialog.show();scene=findClass(dialog.getWindow().getDecorView(),"VehicleScene");});pause(800);expect(scene!=null&&scene.getWidth()>0,"scene has a measured surface");for(int n=0;n<30&&scale()==0;n++)pause(100);expect(scale()>0,"vehicle bitmap decoded");realTap();for(int n=0;n<30&&!focused(dialog.getWindow().getDecorView());n++)pause(100);expect(focused(dialog.getWindow().getDecorView()),"scene window receives physical input focus");}
     private boolean focused(View view){final boolean[] value={false};ui(()->value[0]=view.hasWindowFocus());return value[0];}
     private void realTap(){final int[] pos=new int[2];ui(()->scene.getLocationOnScreen(pos));long t=SystemClock.uptimeMillis();for(int action:new int[]{MotionEvent.ACTION_DOWN,MotionEvent.ACTION_UP}){MotionEvent e=MotionEvent.obtain(t,SystemClock.uptimeMillis(),action,pos[0]+scene.getWidth()*.5f,pos[1]+scene.getHeight()*.2f,0);e.setSource(android.view.InputDevice.SOURCE_TOUCHSCREEN);getUiAutomation().injectInputEvent(e,true);e.recycle();pause(80);}}

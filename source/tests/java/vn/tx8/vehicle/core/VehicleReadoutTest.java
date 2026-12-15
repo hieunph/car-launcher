@@ -23,7 +23,7 @@ public final class VehicleReadoutTest {
         store.put(TelemetryStore.Source.OBD,Metric.RPM,0,obd);MetricReadout stopped=read(store,Metric.RPM,"auto",false,pids);
         check(stopped.state==MetricReadout.State.READY&&stopped.number(false).equals("0"),"real zero RPM retained");
         check(stopped.snapshot.reading==store.get(Metric.RPM,"auto"),"snapshot and existing selection agree");
-        check(stopped.compact().contains("OBD"),"actual selected source exposed");
+        check(stopped.compact().contains("ELM327"),"actual selected source exposed");
         check(read(store,Metric.RPM,"off",false,pids).state==MetricReadout.State.DISABLED,"off takes precedence over valid values");
         check(read(store,Metric.RPM,"off",false,pids).value().equals("—"),"disabled values hidden");
         now[0]=4101;MetricReadout expired=read(store,Metric.RPM,"auto",false,pids);

@@ -268,3 +268,154 @@ KHÔI PHỤC UI BẰNG ẢNH ·0.9.1-ui / versionCode20
 - Thư mục outputs chỉ còn một APK hiện tại: MG-Home.apk, kèm hướng dẫn
   và SHA256SUMS. Các ảnh và tư liệu xuất trước đó được giữ.
 - SHA256 APK hiện tại:FFC43980B5A63EEA6123238885DEF4ABCA14EA483F4AAC2A024093F9F0EC1A81
+CHUẨN HÓA GIAO THỨC TX8 ·0.9.2-tx8 / code21 ·11/12/2026
+- CAN module7 chỉ nhận scalar và mã đã đăng ký từ MainServer hệ thống UID1000
+  cùng chữ ký nền tảng. Chỉ hai profile MG HS RZC852241/1048849.
+- Thêm nhiệt độ lốp164..167, giữ áp suất160..163/đơn vị172; không bật capo0
+  hoặc cảnh báo168..171 khi chưa đủ bằng chứng. Thiếu số đo hiện —.
+- ELM327 chỉ hỏi010C/0105/0142/012F trên Home khi ECU công bố. Loại ô thông số
+  thừa và giữ tốc độ WYN riêng. Hiện nguồn CAN/ELM327 cả lúc chưa có số đo.
+- Core121 (gồm TX8 mới60), Binder49, state33, UI ảnh xe118,
+  nhãn nguồn UI20 và đổi đơn vị25 kiểm tra đạt. Tổng366 kiểm tra,
+  không cộng lại các lần chạy lặp. Binder/state là fixture, không phải xe thật.
+- Kiểm tra cài và UI bản cuối trên emulator-5582; ảnh nguồn xe/lốp đã xem lại.
+  Không thao tác emulator-5580. Crash buffer không có crash mới.
+- APK ký v2/v3 cùng khóa, zipalign đạt;minSdk26/target29/versionCode21.
+- SHA256:72e8e3607f409d99ba37ad50a10d3807618006762f7de96e493a7d4bab877e2b
+- Chưa kiểm thử CAN, ELM327 hoặc chu kỳ ACC của TX8 thật. Không đổi firmware.
+- MapLibre và nguồn ACC module0/update50 chưa triển khai trong bản này.
+MAPLIBRE NATIVE 0.10.0 · 11/12/2026
+- Build Gradle8.13/AGP8.9.2/SDK35/JDK17 thành công; min26/target29/code22.
+  Chữ ký v2/v3 cùng khóa trước: SHA256 cert 1b19c09775409de81bbe18c30a37bb31588c46ff4c127e6cf831c66bbe911b62.
+- PASS43 kiểm tra instrumentation bản đồ trên emulator-5582/Android10/GLES3.1:
+  companion không chạy; không có WebView/media VirtualDisplay trong pane mặc
+  định; style và vector tile thật; camera/zoom/hướng Bắc, sáng/tối qua dựng lại
+  Home, render hoàn tất, ghim điểm, GPS và quyền, loại mẫu lỗi/cũ/tương lai,
+  bám theo xe/tạm ngừng khi kéo, pause/stop/resume, lưu góc nhìn, lỗi tài nguyên
+  dùng miền .invalid và tải lại thành công. Tọa độ fixture chỉ dùng trong test;
+  quyền vị trí và preferences được khôi phục sau test, không cấy dữ liệu xe.
+- PASS118 UI xe/360° sau tích hợp map; đủ36/36 frame được vẽ trong vòng xoay.
+  PASS25 kiểm tra chuyển đổi áp suất. Không thay đổi bộ ảnh xe/telemetry ở bước map.
+- Ảnh sáng/tối đã xem trực quan sau khi nhận tín hiệu native render hoàn tất.
+  Khung bản đồ rộng, nút điều khiển48dp, thẻ ghim nằm trên hàng ghi công.
+- Biến thể Vulkan mặc định không phù hợp lab; đã chọn android-sdk-opengl13.8.0.
+  Runtime lab cũ thiếu DLL ở đường tìm của qemu và giới hạn GLES2: đã khắc phục
+  tại runtime cục bộ và bật GLESDynamicVersion/GPU host. Chưa xác nhận GPU TX8.
+  App hiện thông báo nếu thiết bị báo dưới GLES3 để tránh gọi renderer không hợp.
+- Máy ảo live5580 chỉ cài/mở để người dùng trải nghiệm; test ở5582, không chạy
+  fixture hoặc automation UI trên máy live.
+- Chưa có tìm địa điểm/tính tuyến/dẫn đường/offline. GPS/GPU/ACC và CAN/ELM327
+  trên màn TX8 thật chưa thử. Bản đồ online cần mạng; cache không bảo đảm offline.
+
+HÀNH TRÌNH MAPLIBRE 0.11.0 · 11/12/2026
+- PASS59 Android journey checks: JSON/schema/endpoint, tìm Photon qua HTTPS
+  Android thật, tọa độ nhập offline khi basemap chưa sẵn sàng, lưu/gần đây,
+  xuất phát tay được phân biệt GPS, tuyến OSRM thật, danh sách rẽ/ETA, đổi
+  thực sự cả Sáng và Tối khi có tuyến, thứ tự tuyến dưới GPS và trên nền đường,
+  GPS tiến độ/tạm chờ, loại fix mạng thô, lệch tuyến, tự tính lại và lỗi .invalid,
+  giữ tuyến cũ/nút retry, hủy callback khi pause,3fix khác nhau xác nhận đến đích,
+  xóa hết tuyến/điểm đến và khôi phục cấu hình sau fixture.
+- PASS43 map interaction checks; PASS47 pure Java route/core checks (tọa độ,
+  projection, dateline, GPS jitter/backtracking, off-route/arrival, dữ liệu lỗi,
+  chỉ dẫn tiếng Việt). Không suy diễn tiến độ xe từ thời gian.
+- PASS118 UI xe/360°, gồm đủ36/36frame được vẽ; PASS25 chuyển đổi áp suất.
+  Tổng292 kiểm tra trong đợt này. Các test CAN/ELM327 từ đợt trước không được
+  cộng lại vào tổng này; không thay bộ đọc CAN/ELM327 trong thay đổi bản đồ.
+- Chỉ emulator-5582 chạy fixture/automation. Vị trí hành trình là fixture thử,
+  không phải GPS xe thật. HTTP tìm/tính tuyến dùng server thật; query/tuyến
+  được giới hạn và cache. Preference/quyền vị trí được khôi phục sau test.
+- APK0.11.0/code23 build JDK17/Gradle8.13/SDK35; min26/target29; ký v2/v3 cùng
+  chứng thư1b19c09775409de81bbe18c30a37bb31588c46ff4c127e6cf831c66bbe911b62.
+- Hướng dẫn thao tác/phạm vi: HUONG-DAN-CAI.txt, docs/UI-0.11.0.txt.
+  Dẫn đường khi Home hiển thị, không giọng nói; chưa có dẫn đường nền,
+  giao thông trực tiếp hoặc offline. Server cộng đồng chỉ dùng nhẹ;
+  cấu hình HTTPS riêng trước khi phân phối rộng. Chưa kiểm chứng trên TX8 thật.
+
+SỬA PHIÊN MAP TRÊN MÁY TRẢI NGHIỆM · 11/12/2026
+- Theo yêu cầu người dùng báo lỗi trực tiếp trên TX8_MEDIA_API29:5580, đọc
+  phiên bản/log: máy live còn0.10.0, lỗi socket EPERM dù INTERNET granted,
+  tiến trình có GID3003, WiFi VALIDATED và netpolicy foreground rules NONE.
+- Cài cập nhật0.11.0/code23 cùng chữ ký, force-stop/mở lại app chưa hết lỗi.
+  Khởi động lại Android bình thường trên đúng5580 rồi mở MG Home: bản đồ
+  thực tế đã tải/vẽ được, có ô tìm kiếm; log PID mới không có lỗi MGMap/AndroidRuntime.
+- Đây là thao tác sửa lỗi theo yêu cầu trên máy trải nghiệm, không chạy fixture
+  hay automation UI trên5580; không gỡ app, không xóa dữ liệu/tài khoản.
+- APK không thay đổi trong lần sửa môi trường này. Đã bổ sung hướng dẫn thử
+  khởi động lại Android một lần nếu bị chặn mạng sau cập nhật từ bản cũ.
+
+MAPLIBRE0.12.0 · 12/12/2026
+- PASS111 Android journey checks trên emulator-5582: Photon/OSRM HTTPS,
+  parser tuyến thay thế, lựa chọn tuyến, danh sách rẽ khi xem trước, Nhà/Công ty,
+  kiểm tra schema sao lưu, mở rộng giữ renderer/tuyến, tự sáng/tối có ghi đè,
+  vị trí chính xác/GPS cũ, background service khi mở Settings, quay lại từ
+  thông báo, Stop bằng PendingIntent, thêm/sắp xếp/xóa điểm dừng qua UI,
+  đến điểm dừng chờ Tiếp tục, lỗi mạng giữ chặng/hàng đợi, chuyển chặng thành công.
+  Các tuyến bổ sung/chặng chuyển tiếp dùng fixture/cache riêng trong test;
+  không coi đó là dữ liệu giao thông hoặc vị trí xe thật. Khôi phục cấu hình/quyền.
+- PASS43 native map checks; PASS118 UI xe gồm36/36 frame thực sự được vẽ;
+  PASS25 đổi đơn vị áp suất; PASS47 Java route/core không đổi. Tổng344 kiểm tra,
+  không cộng các lần chạy lại hay các bộ CAN/ELM327 cũ vào tổng.
+- APK giao cuối0.12.0/code24: SHA256
+  ba19b4ac8a6ae60795cb8d1b123b3cecab904be1edc9e3089bdc278b66b1247b
+  103870841bytes, ký v2/v3 cùng chứng thư trước. Gói không chứa fixture JSON,
+  khóa ký hay APK hệ thống TX8. min26/target29, MapLibre OpenGL13.8.0.
+- Theo yêu cầu hiện tại, cài cập nhật cùng APK đã test lên emulator-5580,
+  mở Home; dumpsys xác nhận0.12.0/code24, Home foreground. Ảnh đọc lại cho
+  thấy bản đồ đã vẽ, log MGMap/AndroidRuntime của PID12286 không có lỗi.
+  Không chạy fixture, GPS giả hoặc automation UI trên máy live; giữ dữ liệu.
+  Máy live chưa cấp quyền Vị trí: người dùng chạm◎ để cấp và thử dẫn đường.
+- Dẫn đường nền chưa bảo đảm vượt process kill/reboot/ACC của firmware;
+  hành trình chưa tự khôi phục sau process kill. ETA từng chặng; chưa giao thông
+  trực tiếp, offline routing, chỉ làn hoặc tránh đường. Chưa thử xe/TX8 thật.
+- Chi tiết thao tác/phạm vi: docs/UI-0.12.0.txt và HUONG-DAN-CAI.txt.
+
+POI MAPLIBRE0.13.0 · 13/12/2026
+- PASS39 kiểm tra hình học POI Java: giới hạn30km, phần chặng phía trước,
+  bán kính2km, khoảng cách tới tuyến, loại điểm phía sau/ngoài vùng, đổi kinh
+  tuyến180°, query nhỏ có giới hạn, không gửi tên riêng và dữ liệu bất biến.
+- PASS109 kiểm tra Android POI trên emulator-5582: mẫu OSM thật, HTTPS POST
+  thật tới VK Maps cho gần đích và polyline dọc tuyến, cache/timestamp, lọc loại,
+  điểm riêng tư/cấm ô tô/tọa độ sai/trùng, phản hồi lỗi khác kết quả trống,
+  UI bộ lọc, marker đánh số, xem vị trí giữ tuyến, đổi style giữ marker,
+  thêm trong preview, thêm đang dẫn đường, lỗi giữ tuyến/hàng đợi, Retry đúng
+  POI, đến điểm dừng, thêm khi đang chờ, hủy truy vấn và callback cũ.
+- PASS111 hành trình Android; PASS43 native map; PASS118 UI xe có36/36 frame
+  được vẽ; PASS25 đổi đơn vị áp suất; PASS47 Java route/core. Tổng492 kiểm tra
+  trong đợt này, không cộng các lần chạy lại hoặc các bộ CAN/ELM327 cũ.
+- Các fixture/cache tuyến và GPS giả chỉ ở máy ngầm5582; khôi phục preference
+  và quyền sau test. Ảnh kết quả có chữ “thử” là fixture, không phải POI thực.
+  Dữ liệu OSM mẫu được ghi nguồn/ODbL trong source/tests/map/fixtures/README.txt;
+  fixture không nằm trong APK chính. Không gộp kết quả thử thành dữ liệu sản phẩm.
+- Nguồn Private.coffee trả lỗi cơ sở dữ liệu trong preflight; chốt VK Maps
+  Overpass cho mặc định sau khi nhận JSON thật và test được trên Android.
+  Không dùng nguồn overpass-api.de làm backend sản phẩm, không tự đổi endpoint
+  để né rate limit. Chỉ tìm khi bấm; một truy vấn, cache24h, có backoff và cap.
+- APK0.13.0/code25, 103887225bytes; SHA256:
+  342243c0b9a8b79c5084d9448d90695f30d0f02c9c327a4031089ef550044339
+  Ký v2/v3 cùng chứng thư1b19c09775409de81bbe18c30a37bb31588c46ff4c127e6cf831c66bbe911b62.
+  Kiểm tra archive:0 fixture JSON/keystore/APK hãng. min26/target29, MapLibre OpenGL.
+- Sau khi toàn bộ test ngầm qua, cài đúng APK đó lên máy live5580, giữ dữ liệu,
+  mở Home. dumpsys xác nhận0.13.0/code25, Home foreground; ảnh đọc lại cho
+  thấy bản đồ vẽ; log MGMap/AndroidRuntime của PID19696 không có lỗi.
+  Không chạy fixture, tìm POI giả, GPS giả hoặc automation UI trên live.
+- Khoảng cách POI chưa phải đường vòng/ETA ghé qua, chưa có trạng thái mở cửa,
+  giá nhiên liệu/chỗ trống trực tiếp. Chưa thử GPS/GPU/ACC hoặc CAN/ELM327 trên xe thật.
+  Chi tiết thao tác/giới hạn: docs/UI-0.13.0.txt và HUONG-DAN-CAI.txt.
+
+SO SÁNH ĐƯỜNG GHÉ0.14.0 · ĐỐI CHIẾU LOG15/12/2026
+- PASS38 Java detour/core; PASS51 Android detour gồm HTTPS OSRM thật,
+  so sánh hai tuyến, sắp xếp,3 điểm/lượt, tính thêm, lỗi/retry, điểm dừng
+  có thứ tự, hết hạn2 phút, GPS di chuyển, hủy callback và startup chậm6,5s.
+- Hồi quy bản0.14: PASS109 POI Android, PASS111 journey Android,
+  PASS43 native map, PASS118 UI xe/36 góc, PASS25 đơn vị áp suất,
+  PASS47 Java route/core và PASS39 Java POI/core. Tổng581 kiểm tra,
+  không cộng các lần chạy lại hoặc các bộ CAN/ELM327 từ đợt cũ.
+- Tất cả fixture/automation chạy trên emulator-5582. Lỗi timeout VehicleService
+  đã được xử lý bằng khởi động sau phần dựng Home đồng bộ. Một lượt hồi quy
+  gặp endpoint fixture sót sau tiến trình bị đóng; dọn đúng host test và chạy
+  lại với OSRM thật thành công. Test hướng Bắc được cố định trạng thái đầu
+  và chờ điều kiện camera thay vì chỉ dựa vào thời gian animation.
+- Phiên trước bị ngắt trước bước giao0.14 lên máy live; chưa ghi nhận cập nhật
+  live0.14. SHA256SUMS.txt hiện thuộc APK đã giao0.13, không phải bản build0.14.
+- Mã0.14 và hướng dẫn được push theo yêu cầu15/12/2026; không kèm APK,
+  khóa ký, log máy ảo hoặc APK hệ thống TX8.

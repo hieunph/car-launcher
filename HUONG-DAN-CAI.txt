@@ -1,33 +1,123 @@
-MG HOME 0.9.1-ui — CÀI TRỰC TIẾP TỪ FILE APK
+MG HOME 0.14.0-tx8 — CÀI TRỰC TIẾP TỪ FILE APK
 
-File cần copy: MG-Home.apk
-Đây là một APK đầy đủ, đã ký. Không cần giải nén, không cần file .idsig,
-không cần chép ảnh, mã nguồn hoặc thư mục nào khác để cài ứng dụng.
-Bản đã kiểm tra trên Android 10; minSdk của APK là Android 8.0.
+Chỉ cần copy MG-Home.apk vào USB hoặc bộ nhớ màn hình xe, chạm tệp và chọn
+Cài đặt / Cập nhật. Không cần giải nén, file .idsig hoặc thư mục ảnh đi kèm.
+Nếu Android hỏi, cho phép trình quản lý tệp cài từ nguồn này rồi quay lại.
+Mở “MG Home Preview”. Muốn dùng làm Home mặc định: nhấn Home và chọn
+MG Home Preview > Luôn dùng, hoặc chọn trong cài đặt Home của Android.
 
-CÀI ĐẶT
-1. Copy MG-Home.apk vào USB, thẻ nhớ hoặc bộ nhớ màn hình xe.
-2. Mở ứng dụng quản lý tệp trên màn hình, chạm MG-Home.apk.
-3. Nếu Android hỏi, cho phép ứng dụng quản lý tệp cài từ nguồn này rồi quay lại.
-4. Chọn Cài đặt; nếu đã có bản MG Home cùng khóa ký, chọn Cập nhật.
-5. Chọn Mở hoặc mở biểu tượng “MG Home Preview” trong danh sách ứng dụng.
-6. Nếu muốn dùng làm màn hình chính: nhấn Home, chọn MG Home Preview và
-   chọn Luôn dùng, hoặc chọn trong cài đặt ứng dụng màn hình chính của Android.
+BẢN ĐỒ TRÊN HOME
+- MapLibre native đã nằm trong APK. Không cần ADB, máy tính, WebView,
+  tài khoản Google hoặc cài thêm Google Maps để hiển thị bản đồ.
+- Kết nối Internet để tải bản đồ OpenFreeMap / OpenStreetMap. Vùng đã xem
+  có thể còn trong cache, nhưng đây chưa phải chức năng tải bản đồ offline.
+- Chạm ◎ hoặc “Bật vị trí để định vị xe”, cấp quyền Vị trí cho MG Home
+  và bật Vị trí/GPS trong Android. Chưa có fix hợp lệ sẽ báo đang tìm GPS;
+  bản đồ Việt Nam mặc định không có nghĩa đó là vị trí hiện tại của xe.
+- Kéo/chụm hai ngón để di chuyển/zoom; dùng +/− để zoom; N chuyển Bắc lên/hướng xe lên.
+  Kéo bản đồ sẽ ngừng bám theo xe; chạm ◎ để theo vị trí xe trở lại.
+- Bản đồ dùng GPS Android trực tiếp; không cần Google Play Services.
+  Khi chưa Bắt đầu, chỉ nhận vị trí lúc bản đồ Home hiển thị. Sau Bắt đầu,
+  dịch vụ dẫn đường tiếp tục nhận GPS khi mở nhạc hoặc điện thoại.
+- Nhấn giữ để ghim điểm. Chạm thẻ tọa độ để sao chép hoặc bỏ ghim.
+  Khoảng cách đến ghim là đường thẳng, không phải quãng đường lái xe.
+- Chọn Sáng/Tối trong Cài đặt; bản đồ đổi theo và giữ góc nhìn.
+- Khi tải lỗi, chạm thông báo “Chạm thử lại”. Cài đặt > Bản đồ trên Home
+  có thông tin nguồn và nút tải lại. Giấy phép có trong Cài đặt > Giấy phép bản đồ.
+- Chạm ô Tìm trên bản đồ, nhập địa chỉ/địa điểm rồi bấm Tìm. Chọn kết quả,
+  bấm Đường đi để xem tuyến ô tô, quãng đường và giờ đến ước tính.
+- Chọn Bắt đầu để dẫn đường trực quan tiếng Việt theo GPS. Chưa có GPS chính
+  xác thì chờ. Không có giọng nói; chưa có giao thông trực tiếp hay tải offline.
+- Các bước mở danh sách hướng rẽ; Dừng ngừng dẫn đường. ⋯ có lưu điểm,
+  sao chép tọa độ, chọn điểm xuất phát hoặc bỏ ghim/dừng tuyến.
+- Không có GPS vẫn xem trước được: nhấn giữ điểm xuất phát > chạm thẻ điểm
+  hoặc ⋯ > Làm điểm xuất phát, sau đó tìm/ghim điểm đến và bấm Đường đi.
+  Trước khi dẫn đường thật, app tính lại từ GPS của xe.
+- Điểm lưu/gần đây hiện khi mở ô tìm. Có thể nhập thẳng vĩ độ,kinh độ mà
+  không gọi tìm kiếm mạng; tuyến mới vẫn cần Internet.
+- Lệch tuyến liên tục sẽ tính lại có giới hạn. Nếu lỗi mạng, tuyến cũ được
+  giữ và có nút Thử lại. GPS yếu/cũ sẽ tạm chờ, không giả lập xe đang chạy.
+- Mở rộng ↗ dành thêm diện tích cho bản đồ; Thu gọn ↙ hoặc Back trở lại Home.
+  Chế độ rộng vẫn có Nhạc, Ứng dụng và ô WYN. ▣ xem toàn tuyến, ◎ về xe.
+- Cài đặt > Giao diện bản đồ: theo Home, theo giờ06:00–18:00, luôn sáng/tối.
+  Khi bám xe đang dẫn đường, zoom gần hơn trước rẽ; kéo xem vẫn ngừng bám.
+- Dẫn đường nền có thông báo quay lại bản đồ hoặc Dừng. Khi Android/OEM
+  đóng tiến trình, reboot hoặc ngắt ACC, hành trình chưa tự khôi phục; chọn
+  lại điểm gần đây để bắt đầu. Chưa kiểm chứng nguồn/GPS thực tế trên TX8.
+- Nhà/Công ty nằm trong ô tìm. Chưa có thì bấm +Nhà/+Công ty rồi chọn địa chỉ;
+  đã có thì bấm để tính tuyến. ⋯ trên địa điểm có Đặt làm Nhà/Công ty, Đổi tên.
+  Điểm lưu có sắp xếp/đổi tên/bỏ lưu; Sao lưu xuất/nhập JSON qua chọn tệp.
+- Tuyến khác chỉ có khi máy chủ trả về nhiều tuyến. Chạm để so thời gian/km
+  rồi chọn. Các bước vẫn có trong danh sách ⋯ của địa điểm.
+- Trước Bắt đầu, ⋯ > Thêm điểm dừng; tối đa5 điểm dừng. Sắp xếp điểm dừng
+  để đổi thứ tự hoặc xóa. Tuyến/ETA chỉ tính chặng đang xem, chưa tổng cả chuyến.
+  Đến điểm dừng cần3 fix GPS khác nhau để xác nhận, rồi bấm Tiếp tục ở Home
+  hoặc thông báo. Chặng sau cần Internet; lỗi mạng giữ điểm và cho Thử lại.
+  Muốn sửa điểm dừng khi đang dẫn đường: Dừng trước, rồi sửa trong ⋯.
+- Photon và OSRM/FOSSGIS cộng đồng phù hợp sử dụng nhẹ, có thể giới hạn hoặc
+  gián đoạn. Tìm > Nguồn bản đồ có phạm vi sử dụng và đổi máy chủ HTTPS riêng.
+  Từ khóa/vùng tìm/tọa độ đầu cuối sẽ được gửi đến máy chủ để lấy kết quả.
+- Cần GPU OpenGL ES 3.0 trở lên. Đã test Android 10 trên máy ảo;
+  GPS/GPU của màn TX8 thật vẫn cần xác nhận trên xe.
 
-SAU KHI CÀI
-- Launcher, ảnh xe và giao diện có sẵn trong APK.
-- Google Maps/Waze, YouTube Music và WYN là ứng dụng riêng, cài từ nguồn
-  chính thức; APK này không chứa các ứng dụng đó.
-- Để lấy tốc độ/biển báo: cài WYN, bật bong bóng, vào ô cảnh báo MG Home
-  và cấp quyền “MG Home — kết nối WYN” trong Trợ năng Android.
-- Thông số xe cần cấu hình nguồn CAN/ELM327 trong Cài đặt. Chưa có dữ liệu
-  hợp lệ sẽ hiện dấu —.
-- Nhúng Maps/Waze/YouTube/Music và điều khiển YouTube Music trong Home
-  vẫn cần ADB companion như bản hiện tại. Cài riêng APK chưa tự kích hoạt
-  phần này. Cần máy tính và Start-Navigation-ADB.ps1 trong repo; companion
-  phải được khởi động lại sau khi Android khởi động lại.
+TÌM CÂY XĂNG / BÃI ĐỖ · 0.13.0
+- Chọn điểm đến hoặc tính tuyến, chạm Tiện ích trên thẻ hành trình.
+  Có thể vào từ ô Tìm > Tiện ích hoặc ⋯ > Cây xăng & bãi đỗ.
+- Chọn Tất cả / Cây xăng / Bãi đỗ, chọn Dọc chặng hoặc Gần đích cuối, bấm Tìm.
+  Dọc chặng chỉ xét tối đa30km phía trước trong chặng đang tính, cách tuyến
+  không quá800m; gần đích cuối xét bán kính2km, kể cả đang có điểm dừng.
+- Kết quả được xếp theo phía trước hoặc gần đích; có tối đa20 điểm, hiển thị
+  phạm vi và thời điểm dữ liệu/cache. Xem bản đồ hiện marker đánh số; chạm
+  marker/kết quả xem chi tiết. Xem vị trí chỉ đổi góc nhìn, giữ tuyến hiện tại.
+- Thêm điểm dừng giữ đích cuối và các điểm còn lại. Khi đang dẫn đường,
+  chỉ đổi hành trình sau khi tính xong tuyến đến tiện ích. Lỗi mạng giữ tuyến
+  cũ và nút Thử lại đúng điểm đã chọn. Đi đến đây hỏi xác nhận thay đích.
+- Không suy phí/quyền vào khi thiếu dữ liệu. Chuỗi giờ mở cửa là ghi nhận
+  trong OSM; chưa xác nhận đang mở. Chưa có giá nhiên liệu hoặc chỗ đỗ trống.
+  Tâm khu vực có thể chưa phải cổng vào; khoảng cách chưa phải đường vòng lái xe.
+- POI từ OSM qua VK Maps Overpass mặc định; chỉ truy vấn khi bấm Tìm,
+  cache tối đa24 giờ và dùng được khi mất mạng nếu đã có vùng đó. Có thể đổi
+  URL Overpass HTTPS trong Nguồn bản đồ > Đổi máy chủ. Máy chủ có thể gián đoạn.
+
+SO SÁNH ĐƯỜNG GHÉ · 0.14.0
+- Trong Tiện ích, sau khi Tìm có kết quả, bấm So sánh3 điểm. Có km và phút
+  lái tăng thêm; bấm Tính thêm3 điểm cho các điểm tiếp theo. Mở chi tiết một
+  điểm có nút Tính đường ghé/Tính lại để xem riêng hoặc thử lại khi lỗi.
+- Bấm Ít thời gian thêm để xếp các điểm đã tính theo phút lái tăng thêm,
+  rồi km nếu bằng nhau. Số đầu dòng vẫn là số marker trên bản đồ.
+- Cần GPS chính xác hoặc điểm xuất phát xem trước. Hai phương án dùng cùng
+  điểm xuất phát, thứ tự các điểm dừng còn lại và đích cuối; phương án ghé
+  chèn tiện ích trước các điểm còn lại. Chi tiết hiện tổng không ghé, tổng
+  qua tiện ích và chênh lệch. Đây là tuyến tính lại, có thể khác tuyến đã chọn.
+- So sánh không đổi hành trình. Muốn ghé mới bấm Thêm điểm dừng như0.13.
+  Giá trị lỗi/chưa tính không hiện0; có thể thử lại. Kết quả bỏ khi đổi hành
+  trình, GPS không còn phù hợp, xe di chuyển quá300m hoặc quá2 phút; không
+  tự tính lại. Bấm So sánh lại khi cần; có cache tuyến so sánh riêng2 phút.
+- Phút phát sinh chỉ là thời gian lái ước tính, chưa tính thời gian dừng,
+  đổ xăng, chờ, tìm chỗ hoặc đỗ xe và chưa có giao thông trực tiếp.
+
+NHẠC, WYN VÀ THÔNG TIN XE
+- YouTube Music, YouTube và WYN là ứng dụng riêng, cài từ nguồn chính thức.
+  Có thể mở nhạc/video bằng lựa chọn “Mở ứng dụng riêng”.
+- Chỉ phần nhúng YouTube/Music và điều khiển hai trình phát này còn dùng
+  companion cũ. Cài riêng APK chưa tự kích hoạt phần media companion.
+  Điều này không ảnh hưởng bản đồ MapLibre trong Home.
+- Tốc độ/biển báo ở ô cảnh báo vẫn lấy từ bong bóng WYN. Cấp quyền
+  “MG Home — kết nối WYN” trong Trợ năng Android theo hướng dẫn trong app.
+- CAN MG HS RZC: cửa/cốp, áp suất và nhiệt độ bốn lốp khi profile tương thích.
+- ELM327 Bluetooth SPP: vòng tua, nước làm mát, điện áp ECU, nhiên liệu
+  nếu ECU hỗ trợ PID. Capo/mã cảnh báo lốp chưa xác nhận. Chưa có số đo: —.
+- Giao thức đã đối chiếu APK hệ thống TX8; chưa thử CAN/ELM327 trên xe thật.
 
 Mã gói: vn.tx8.waze.preview
-Phiên bản: 0.9.1-ui / versionCode20
-Chữ ký: APK Signature Scheme v2/v3, cùng khóa bản phát triển hiện tại.
-SHA256: xem SHA256SUMS.txt. File checksum chỉ dùng đối chiếu, không cần để cài.
+Phiên bản: 0.14.0-tx8 / versionCode26
+Android tối thiểu: 8.0 / API26; target API29 cho màn Android 10.
+Chữ ký v2/v3, cùng khóa phát triển trước đó để cài cập nhật.
+SHA256: xem SHA256SUMS.txt. Checksum không phải tệp cần thiết để cài.
+
+NẾU BẢN ĐỒ KHÔNG TẢI SAU CẬP NHẬT BẢN CŨ
+Trên một số phiên Android10, ứng dụng đã có quyền Internet nhưng kết nối
+vẫn bị Android từ chối sau cập nhật. Hãy khởi động lại Android trên màn hình
+một lần rồi mở MG Home. Tắt màn hình hoặc để xe vào chế độ ngủ có thể chưa
+khởi động lại Android. Trường hợp này đã gặp và khắc phục trên máy trải nghiệm;
+không cần gỡ ứng dụng hoặc xóa tài khoản/cấu hình.
