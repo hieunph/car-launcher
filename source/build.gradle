@@ -9,8 +9,8 @@ android {
         applicationId 'vn.tx8.waze.preview'
         minSdk 26
         targetSdk 29
-        versionCode 26
-        versionName '0.14.0-tx8'
+        versionCode 34
+        versionName '0.18.4-tx8'
         ndk { abiFilters 'arm64-v8a', 'armeabi-v7a', 'x86_64' }
     }
     sourceSets {
@@ -55,4 +55,5 @@ android {
 dependencies {
     // OpenGL ES is deliberate: Android 10 head units may lack Vulkan support.
     implementation 'org.maplibre.gl:android-sdk-opengl:13.8.0'
+    implementation 'com.squareup.okhttp3:okhttp:4.12.0'
 }

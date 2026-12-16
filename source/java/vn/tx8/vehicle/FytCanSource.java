@@ -5,12 +5,16 @@ import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
 import android.os.*;
 import java.util.concurrent.*;
+import java.util.function.Consumer;
 import vn.tx8.vehicle.core.*;
 
-/** Passive subscriptions to the platform-signed TX8 MainServer. Never configures the CAN box. */
+/** CAN subscriptions and user climate commands through the platform-signed TX8 MainServer. */
 public final class FytCanSource implements ServiceConnection {
     private final Context context;private final Handler main=new Handler(Looper.getMainLooper());
     private final ExecutorService worker=Executors.newSingleThreadExecutor();
+    // MainServer 26.0817 contains the verified MG HS RZC button decoder.
+    private static final long CLIMATE_MAIN_SERVER_VERSION=2126081711L;
+    private volatile boolean climateFirmware;
     private volatile boolean stopped;private boolean bound;private int uid,attempt;private volatile int generation;
     private volatile CanWire wire;private volatile long token;private MgHsCanReader reader;
     private final Runnable retry=()->connect();
@@ -22,6 +26,7 @@ public final class FytCanSource implements ServiceConnection {
         try{
             PackageManager packages=context.getPackageManager();ApplicationInfo app=packages.getApplicationInfo("com.syu.ms",0);
             if((app.flags&(ApplicationInfo.FLAG_SYSTEM|ApplicationInfo.FLAG_UPDATED_SYSTEM_APP))==0||app.uid!=1000||packages.checkSignatures("android","com.syu.ms")!=PackageManager.SIGNATURE_MATCH){VehicleData.canStatus="MainServer không khớp firmware TX8";return;}
+            climateFirmware=packages.getPackageInfo("com.syu.ms",0).versionCode==CLIMATE_MAIN_SERVER_VERSION;
             uid=app.uid;VehicleData.canStatus="Đang kết nối MainServer TX8";
             Intent intent=new Intent("com.syu.ms.toolkit").setComponent(new ComponentName("com.syu.ms","app.ToolkitService"));
             bound=context.bindService(intent,this,Context.BIND_AUTO_CREATE);
@@ -29,6 +34,29 @@ public final class FytCanSource implements ServiceConnection {
         }catch(PackageManager.NameNotFoundException error){VehicleData.canStatus="Chưa có MainServer FYT trên thiết bị";}
         catch(SecurityException error){VehicleData.canStatus="Firmware chưa cho phép đọc CAN";}
         catch(RuntimeException error){VehicleData.canStatus="Chưa kết nối được CAN";schedule();}
+    }
+    boolean climateWritable(){
+        return !stopped&&climateFirmware&&wire!=null&&VehicleData.ownsCan(token)&&MgHsCanProfile.matches(VehicleData.canProfile);
+    }
+    boolean requestClimate(ClimateAction action,Consumer<Boolean> callback){
+        if(action==null||!climateWritable()||!action.canAdjust(VehicleData.STORE.get(action.metric,"can")))return false;
+        final long session=token, requestedAt=SystemClock.elapsedRealtime();
+        final int version=generation, profile=VehicleData.canProfile;
+        try{
+            worker.execute(()->{
+                boolean sent=false;
+                synchronized(this){
+                    if(SystemClock.elapsedRealtime()-requestedAt<=500&&version==generation&&session==token&&climateWritable()
+                        &&profile==reader.profile()&&action.canAdjust(VehicleData.STORE.get(action.metric,"can"))){
+                        try{sent=wire.pressClimate(action,profile);}
+                        catch(RemoteException|RuntimeException ignored){}
+                    }
+                }
+                final boolean success=sent;
+                main.post(()->callback.accept(success));
+            });
+            return true;
+        }catch(RejectedExecutionException ignored){return false;}
     }
     private void schedule(){if(!stopped&&context.getSharedPreferences("tx8_home",0).getBoolean("vehicle_auto_reconnect",true)){main.removeCallbacks(retry);main.postDelayed(retry,Math.min(30000,2000L<<Math.min(4,attempt++)));}}
     private void execute(Runnable action){if(stopped)return;try{worker.execute(action);}catch(RejectedExecutionException ignored){}}

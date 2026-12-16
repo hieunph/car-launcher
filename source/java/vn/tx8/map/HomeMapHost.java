@@ -59,8 +59,6 @@ public final class HomeMapHost extends FrameLayout {
     public void focusMap() { if (MAP.equals(selected)) {if(nativeMap!=null)nativeMap.requestFocus();} else media.focusMap(); }
     public void back() { if (!MAP.equals(selected)) media.back(); }
     public void documentResult(int request,int result,android.content.Intent data){if(nativeMap!=null)nativeMap.documentResult(request,result,data);}
-    public void displayOptions(){if(nativeMap!=null)nativeMap.displayOptions();}
     public void showServices(){if(nativeMap!=null)nativeMap.showServices();}
     public String status() { return nativeMap==null?"Thiết bị cần OpenGL ES 3.0":nativeMap.status(); }
-    public void connect() { if (MAP.equals(selected)) {if(nativeMap!=null)nativeMap.retry();} else media.connect(); }
 }

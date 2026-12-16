@@ -1,15 +1,19 @@
-# Texpad Check
+# TX8 CAN Diagnostics 2.0
 
-APK chẩn đoán độc lập cho bước xác nhận firmware TX8, Android 8 trở lên. Không yêu cầu ADB hoặc máy tính khi dùng trên xe. Không yêu cầu quyền Android, không chạy root, không gửi lệnh CAN và không thay đổi launcher/cấu hình hệ thống.
+Cài APK ngay trên TX8 và mở **TX8 CAN Diagnostics**. Bản 2.0 cập nhật Texpad Check cũ nếu đã cài. MG Home dùng package riêng.
 
-Đọc API thực tế, các thuộc tính FYT theo danh sách cố định, dịch vụ SYU, các ứng dụng HOME và SHA-256 chứng thư ký của nền tảng. Chỉ đối chiếu chứng thư công khai AOSP `platform` và `testkey`; kết quả này không chứng minh quyền nhúng Maps hoặc khả năng cài bản hệ thống. Không nhận diện nền tảng chỉ từ chipset.
+1. Đỗ xe và giữ nguyên cấu hình hộp CAN đang hoạt động.
+2. Chọn nhóm cần thử và bấm **Bắt đầu ghi**. Đợi dòng **Đang ghi bản tin CAN**.
+3. Bấm **Đánh dấu thao tác** ngay trước mỗi thay đổi trên xe. Làm từng thao tác một, cách nhau vài giây. Ví dụ chỉnh nhiệt độ trái một nấc, chỉnh cấp quạt rồi mở/đóng một cửa. Giữ ứng dụng chẩn đoán trên màn hình trong lúc ghi.
+4. Bấm **Dừng ghi** rồi **Lưu ZIP**. Trên Android 10 trở lên, tệp ở **Tải xuống → TX8-Diagnostics**. Dùng **Lưu sang…** để chọn USB hoặc một thư mục khác. Có thể lưu báo cáo dù MainServer không kết nối được.
+5. Gửi lại ZIP kèm thứ tự thao tác. Mỗi lần ghi tự dừng sau ba phút. Xuất tệp trước khi đóng ứng dụng.
 
-Cài APK, mở **Texpad Check**, đợi kết quả rồi chọn **Lưu báo cáo** để lưu vào USB/thư mục chọn được, hoặc **Chia sẻ**/**Sao chép**. Nếu firmware không có trình lưu tệp, dùng hai nút còn lại. Báo cáo chứa nhận diện firmware, không chứa tài khoản, serial, Android ID hoặc vị trí. Không có quyền mạng.
+**firmware.txt** chứa độ phân giải, mật độ và mode màn hình, Android/API, cấu hình FYT, RAM, dung lượng, ABI, các package hệ thống liên quan, phiên bản, thành phần Android và chứng thư ký. **can-summary.json** ghi profile CAN, phạm vi quét, mã quan sát được và mốc thao tác. **can-events.jsonl** ghi từng callback với timestamp tương đối, module, mã update và payload. Cột phase tách callback từ kênh đăng ký giá trị hiện có khỏi các callback trong thời gian thử. Nhật ký chi tiết giới hạn khoảng bốn triệu ký tự. Sau giới hạn này, báo cáo vẫn cập nhật số lần nhận và giá trị cuối của từng mã. Mỗi mảng ghi tối đa 128 phần tử và kèm kích thước gốc nếu dài hơn.
 
-Build bằng `Build.ps1 -SdkRoot <SDK> -SigningKey <development-keystore> -OutputApk <APK>`. Dùng JDK 17, Android platform 34 và build-tools 34.0.0. Khóa phát triển hiện tại có alias `androiddebugkey`; APK kiểm tra có package riêng `vn.tx8.firmwarecheck`, không cập nhật hoặc thay thế MG Home.
+Với MainServer FYT 26.0817 đã đối chiếu, công cụ quan sát khoảng mã 0–1199 của module CAN 7. Bản MainServer khác dùng phạm vi thăm dò giới hạn. Với họ RZC 273, công cụ xin thêm giá trị có sẵn 0–223. Module Main 0 được quan sát riêng cho một số tín hiệu MCU như ACC, nhiệt độ ngoài trời, camera lùi và tín hiệu phanh tay. Báo cáo ghi phạm vi thực tế và lỗi kết nối nếu có.
 
-Nguồn nghiên cứu: https://github.com/vasyl91/FYT-Launcher-Mod , https://github.com/Vasilich/FYT_CustomService , chứng thư AOSP tại https://android.googlesource.com/platform/build/+/refs/heads/main/target/product/security/ . Mã công cụ được viết riêng; không sao chép mã launcher bên ngoài.
+Công cụ sử dụng quyền của một ứng dụng Android thông thường. Các giá trị bị firmware giữ kín, thiết lập riêng của hộp CAN và khung CAN vật lý nằm ngoài phạm vi xuất. Giá trị có sẵn khi kết nối có thể là bộ đệm mặc định. Cần so khớp các bản tin thay đổi với thao tác thực tế trước khi dùng trong MG Home. Không có bản tin trong một lần thử chưa đủ để kết luận xe thiếu tính năng.
 
-Cơ chế tìm được ngày 2026-12-10: FYT Launcher Mod có bản ký trùng nền tảng + shared UID hệ thống để dùng ActivityView trên Android 8–10; PiP native FYT dùng extra `force_pip` và thuộc tính `sys.lsec.pip_rect`/`sys.lsec.force_pip`, có thể làm Maps thu gọn giao diện. Cơ chế ngủ/thức cần đối chiếu ACC và hạn chế autolaunch/secondary launch của Unisoc, không thể suy ra từ BOOT_COMPLETED. Chưa xác nhận firmware TX8 thật thuộc nhóm nào. Công cụ chỉ đọc thêm hai thuộc tính PiP và dấu hiệu lớp AppPowerSaveConfig, không gọi setter hoặc thử mở PiP.
+Ứng dụng không có quyền mạng, không đọc tài khoản hay vị trí Android, không gửi lệnh điều khiển và không đổi cấu hình. Dữ liệu số cần phân tích được lưu trong ZIP do người dùng chủ động xuất. Chuỗi callback ngoài phiên bản MCU/CAN box bị lược bỏ.
 
-Kiểm tra trên emulator Android 10/API29 không phải FYT: đọc được chứng thư android đúng với đối chiếu package, không nhận nhầm là FYT dù có lớp ActivityView; lưu báo cáo UTF-8 qua DocumentsUI và mở hộp chia sẻ thành công. APK không có uses-permission. Kiểm tra này chưa thay thế thử trên xe thật.
+Build bằng Build.ps1 với JDK 17 và Android build-tools/platform 34. Package vn.tx8.firmwarecheck dùng khóa phát triển hiện tại để cập nhật Texpad Check.

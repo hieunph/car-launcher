@@ -50,15 +50,21 @@ public final class MapInteractionTest extends Instrumentation {
             expect(field(host,"media") == null,"no embedded application or virtual-display bridge created for map");
             expect(vn.tx8.embed.BridgeConnection.service == null,"map runs with ADB companion stopped");
             expect(!hasWebView(host),"native map tree contains no WebView");
+            expect(!((View)field(pane,"overview")).isShown(),"overview control stays hidden before calculating a route");
+            verifyCompactMedia();
             await(() -> bool(pane,"styleReady"),30000,"initial online style loaded");
             map = (MapLibreMap)field(pane,"map"); original = camera();
-            ui(() -> ((org.maplibre.android.maps.MapView)field(pane,"view")).addOnDidFinishRenderingMapListener(complete -> rendered=complete));
+            ui(() -> ((org.maplibre.android.maps.MapView)field(pane,"view")).addOnDidFinishRenderingFrameListener((complete,encoding,rendering) -> rendered=true));
             expect(!bool(pane,"mapFailed"),"style loaded without resource error");
             expect(map.getUiSettings().isAttributionEnabled(),"data attribution remains enabled");
+            TextView attribution = (TextView)field(pane,"attribution");
+            expect(attribution.isShown() && attribution.getText().toString().contains("© OpenStreetMap"),"OpenStreetMap attribution is visible");
+            ui(() -> map.moveCamera(CameraUpdateFactory.newLatLngZoom(new LatLng(10.9353,107.1652),14)));
+            await(() -> features("road_motorway", "road_motorway_link") > 0,30000,"motorway tiles render near Dầu Giây");
             expect(((TextView)field(pane,"status")).getText().toString().contains("Bật vị trí"),"missing location permission explained without fake position");
             rendered=false;ui(() -> map.moveCamera(CameraUpdateFactory.newCameraPosition(new CameraPosition.Builder().target(new LatLng(10.7769,106.7009)).zoom(16).build())));
             await(() -> features() > 30,30000,"real vector tiles render city detail");
-            await(() -> rendered,30000,"light map frame is fully rendered");pause(1200);
+            await(() -> rendered,30000,"light map draws a frame with vector tiles");pause(1200);
             save("Map-sang.png");
             double z = camera().zoom; click("Phóng to bản đồ"); pause(900);
             expect(camera().zoom > z + .8,"zoom control changes native camera"); click("Thu nhỏ bản đồ");pause(900);
@@ -69,7 +75,7 @@ public final class MapInteractionTest extends Instrumentation {
             await(() -> bool(pane,"styleReady") && ((String)field(pane,"styleUrl")).endsWith("/dark"),30000,"dark style loaded");
             expect(camera().target.distanceTo(before.target)<1&&Math.abs(camera().zoom-before.zoom)<.01,"theme keeps camera position and zoom");
             await(() -> features()>30,30000,"dark vector tiles render");
-            await(() -> rendered,30000,"dark map frame is fully rendered");pause(1200);save("Map-toi.png");
+            await(() -> rendered,30000,"dark map draws a frame with vector tiles");pause(1200);save("Map-toi.png");
             // Long press is dispatched as real touch events to the renderer.
             View mapView=(View)field(pane,"view");touch(mapView, .45f,.5f,850);pause(600);
             expect(field(pane,"pinnedPoint")!=null,"long press creates a coordinate pin");
@@ -129,9 +135,32 @@ public final class MapInteractionTest extends Instrumentation {
         }
         finish(exitCode,result);
     }
+    private void verifyCompactMedia(){
+        Object panel=field(activity,"mediaPanel");
+        View controls=(View)field(panel,"controls"),play=(View)field(panel,"play"),next=(View)field(panel,"next"),previous=(View)field(panel,"previous");
+        expect(!controls.isShown(),"no playback controls before a media session is available");
+        ui(()->{
+            try{
+                Class<?> type=panel.getClass();
+                Field pkg=type.getDeclaredField("bridgePackage"),state=type.getDeclaredField("bridgeState");
+                pkg.setAccessible(true);state.setAccessible(true);
+                java.lang.reflect.Method render=type.getDeclaredMethod("render");render.setAccessible(true);
+                Object savedPkg=pkg.get(panel),savedState=state.get(panel);
+                try{
+                    pkg.set(panel,"com.google.android.apps.youtube.music");
+                    state.set(panel,new android.media.session.PlaybackState.Builder()
+                            .setState(android.media.session.PlaybackState.STATE_PAUSED,0,0)
+                            .setActions(android.media.session.PlaybackState.ACTION_PLAY|android.media.session.PlaybackState.ACTION_SKIP_TO_NEXT).build());
+                    render.invoke(panel);
+                    expect(controls.isShown()&&play.isShown()&&next.isShown()&&!previous.isShown(),"only supported playback controls are shown");
+                }finally{pkg.set(panel,savedPkg);state.set(panel,savedState);render.invoke(panel);}
+            }catch(ReflectiveOperationException error){throw new AssertionError(error);}
+        });
+        expect(!controls.isShown(),"controls disappear again when media session is gone");
+    }
     private Location location(double lat,double lon,float accuracy,long age){Location l=new Location("test-fixture");l.setLatitude(lat);l.setLongitude(lon);l.setAccuracy(accuracy);l.setTime(System.currentTimeMillis()-age);l.setElapsedRealtimeNanos(SystemClock.elapsedRealtimeNanos()-age*1000000);return l;}
     private void homeTheme(boolean light){rendered=false;ui(()->{getTargetContext().getSharedPreferences("tx8_home",0).edit().putBoolean("light_theme",light).commit();try{java.lang.reflect.Method build=activity.getClass().getDeclaredMethod("buildHome");build.setAccessible(true);build.invoke(activity);}catch(Exception e){throw new RuntimeException(e);}});}
-    private int features(){final int[] n={0};ui(()->n[0]=map.queryRenderedFeatures(new RectF(0,0,pane.getWidth(),pane.getHeight())).size());return n[0];}
+    private int features(String... layers){final int[] n={0};ui(()->n[0]=map.queryRenderedFeatures(new RectF(0,0,pane.getWidth(),pane.getHeight()), layers).size());return n[0];}
     private CameraPosition camera(){final CameraPosition[] c={null};ui(()->c[0]=map.getCameraPosition());return c[0];}
     private Object field(Object target,String name){try{Field f=target.getClass().getDeclaredField(name);f.setAccessible(true);return f.get(target);}catch(Exception e){throw new RuntimeException(e);}}
     private boolean bool(Object target,String name){return (Boolean)field(target,name);}

@@ -100,13 +100,14 @@ public final class NavigationService extends Service implements LocationListener
         reading=progress.update(position(fix),fix.getAccuracy());long now=SystemClock.elapsedRealtime();
         if(reading.arrival){if(++arrivalSamples>=3){if(!remaining.isEmpty()){waiting=true;arrivalSamples=0;cancelRequest();routeError=false;error="";publish(true);}else finish(true);return;}}else arrivalSamples=0;
         if(reading.offRoute){if(offRouteSamples++==0)offRouteSince=now;
-            if(offRouteSamples>=3&&now-offRouteSince>=10000&&!routePending&&!routeError&&now-lastReroute>=60000)reroute();
+            if(offRouteSamples>=3&&now-offRouteSince>=10000&&!routePending&&!routeError&&now-lastReroute>=60000&&MapNetwork.online(this))reroute();
         }else {offRouteSamples=0;if(routeError&&retryStop==null){routeError=false;error="";}}
         publish(false);
     }
     private void reroute(){calculate(null);}
     private void calculate(NavPoint inserted){
         if(!running||!ready()||routePending)return;
+        if(!MapNetwork.online(this))return;
         cancelRequest();final int token=generation;final MapDataClient.Request task=new MapDataClient.Request();request=task;
         retryStop=inserted;routePending=true;routeError=false;lastReroute=SystemClock.elapsedRealtime();publish(true);
         final boolean advance=waiting;NavPoint from=position(fix),to=inserted!=null?inserted:(advance?remaining.get(0):destination);

@@ -58,9 +58,10 @@ public final class JourneyPanel extends FrameLayout implements PoiPanel.Trip {
     private final MapDataClient client;
     private final SharedPreferences saved;
     private final PoiPanel poiPanel;
+    private final TrafficLayer traffic;
     private final Handler handler=new Handler(Looper.getMainLooper());
     private final ExecutorService worker=Executors.newFixedThreadPool(2);
-    private final TextView search,title,summary,primary,secondary,more,maneuver;
+    private final TextView search,title,summary,primary,secondary,utilities,more,maneuver;
     private final TextView coordinates;
     private final LinearLayout card;
     private NavPoint selected,manualOrigin;
@@ -81,32 +82,35 @@ public final class JourneyPanel extends FrameLayout implements PoiPanel.Trip {
     public JourneyPanel(Activity activity,NativeMapPane host,TextView coordinates){
         super(activity);this.activity=activity;this.host=host;this.coordinates=coordinates;
         client=new MapDataClient(activity);saved=activity.getSharedPreferences("tx8_map_places",0);poiPanel=new PoiPanel(activity,host,this);
+        traffic=new TrafficLayer(activity,host,worker);
         search=label("⌕   Tìm địa điểm hoặc địa chỉ",14);search.setGravity(Gravity.CENTER_VERTICAL);search.setPadding(dp(16),0,dp(12),0);
         search.setContentDescription("Tìm địa điểm trên bản đồ");search.setOnClickListener(v->openSearch());
         LayoutParams searchSize=new LayoutParams(-1,dp(48),Gravity.TOP|Gravity.LEFT);searchSize.setMargins(dp(12),dp(12),dp(76),0);addView(search,searchSize);
-        maneuver=label("",17);maneuver.setGravity(Gravity.CENTER_VERTICAL);maneuver.setPadding(dp(14),dp(8),dp(14),dp(8));maneuver.setMaxLines(2);maneuver.setEllipsize(TextUtils.TruncateAt.END);maneuver.setVisibility(GONE);maneuver.setOnClickListener(v->showSteps());
-        LayoutParams maneuverSize=new LayoutParams(-1,dp(72),Gravity.TOP|Gravity.LEFT);maneuverSize.setMargins(dp(12),dp(12),dp(76),0);addView(maneuver,maneuverSize);
+        maneuver=label("",16);maneuver.setGravity(Gravity.CENTER_VERTICAL);maneuver.setPadding(dp(14),dp(8),dp(14),dp(8));maneuver.setMaxLines(3);maneuver.setEllipsize(TextUtils.TruncateAt.END);maneuver.setVisibility(GONE);maneuver.setOnClickListener(v->showSteps());
+        LayoutParams maneuverSize=new LayoutParams(-1,dp(80),Gravity.TOP|Gravity.LEFT);maneuverSize.setMargins(dp(12),dp(12),dp(76),0);addView(maneuver,maneuverSize);
         card=new LinearLayout(activity);card.setOrientation(LinearLayout.VERTICAL);card.setPadding(dp(12),dp(10),dp(12),dp(6));card.setVisibility(GONE);
         LayoutParams cardSize=new LayoutParams(-1,-2,Gravity.BOTTOM|Gravity.LEFT);cardSize.setMargins(dp(12),0,dp(76),dp(32));addView(card,cardSize);
-        title=label("",14);title.setSingleLine();title.setEllipsize(TextUtils.TruncateAt.END);title.setOnClickListener(v->showPlaceMenu());card.addView(title);
+        title=label("",14);title.setSingleLine();title.setEllipsize(TextUtils.TruncateAt.END);card.addView(title);
         coordinates.setTextSize(11);coordinates.setPadding(0,dp(4),0,dp(2));coordinates.setBackground(null);card.addView(coordinates);
         summary=label("",12);summary.setPadding(0,dp(5),0,dp(2));summary.setMaxLines(2);card.addView(summary);
         LinearLayout actions=new LinearLayout(activity);actions.setGravity(Gravity.CENTER_VERTICAL);card.addView(actions);
         primary=action(actions,"Đường đi",()->primaryAction(),1.25f);secondary=action(actions,"Lưu điểm",()->{if(route==null)toggleSave();else if(!navigating&&alternatives.size()>1)showAlternatives();else showSteps();},1);
-        action(actions,"Tiện ích",()->poiPanel.open(),.8f);
+        utilities=action(actions,"Tiện ích",()->poiPanel.open(),.8f);
         more=action(actions,"⋯",()->showPlaceMenu(),.4f);more.setContentDescription("Tùy chọn điểm đến và nguồn bản đồ");
         applyTheme(activity.getSharedPreferences("tx8_home",0).getBoolean("light_theme",true));
     }
     public boolean navigating(){return navigating;}
     public void resume(){poiPanel.resume();foreground=true;syncNavigation(NavigationService.current());refresh();}
-    public void pause(){poiPanel.pause();foreground=false;cancelSearch();cancelRoute();if(searchDialog!=null)searchDialog.dismiss();if(menuDialog!=null)menuDialog.dismiss();}
+    public void pause(){poiPanel.pause();traffic.dismiss();foreground=false;cancelSearch();cancelRoute();if(searchDialog!=null)searchDialog.dismiss();if(menuDialog!=null)menuDialog.dismiss();}
     public void destroy(){pause();poiPanel.destroy();destroyed=true;worker.shutdownNow();handler.removeCallbacksAndMessages(null);}
     public void onPin(NavPoint point){stopNavigation();cancelRoute();alternatives.clear();remainingStops.clear();waitingAtStop=false;completedLegs=0;totalLegs=1;navigating=false;arrived=false;route=null;progress=null;reading=null;routeError=false;errorText="";selected=point;drawRoute();refresh();}
     public void rename(String name,String address){if(selected!=null){selected=new NavPoint(selected.latitude,selected.longitude,name,address);refresh();}}
     public void clear(){stopNavigation();cancelRoute();selected=null;manualOrigin=null;route=null;alternatives.clear();remainingStops.clear();waitingAtStop=false;completedLegs=0;totalLegs=1;progress=null;reading=null;navigating=false;arrived=false;drawRoute();refresh();}
     private void cancelSearch(){searchGeneration++;if(searchRequest!=null)searchRequest.cancel();searchRequest=null;}
     private void cancelRoute(){routeGeneration++;if(routeRequest!=null)routeRequest.cancel();routeRequest=null;routePending=false;}
-    public void onStyleLoaded(){drawRoute();poiPanel.styleLoaded();}
+    public void onStyleLoaded(){drawRoute();poiPanel.styleLoaded();traffic.refresh();traffic.apply();host.refreshMapAttribution();}
+    boolean trafficVisible(){return traffic.visible();}
+    void refreshTraffic(){traffic.refresh();host.refreshMapAttribution();}
 
     public void openSearch(){
         if(destroyed)return;
@@ -171,6 +175,7 @@ public final class JourneyPanel extends FrameLayout implements PoiPanel.Trip {
     }
     @Override public void addPoiStop(vn.tx8.map.core.Poi poi){
         if(selected==null){toast("Chọn điểm đến trước khi thêm điểm dừng");return;}
+        if(!MapNetwork.online(activity)){toast("Kết nối Internet để tính đường đến điểm dừng");return;}
         if(remainingStops.size()>=5){toast("Tối đa 5 điểm dừng");return;}
         if(NavPoint.distance(selected,poi.point)<20){toast("Điểm này đã là đích của chặng");return;}
         for(NavPoint p:remainingStops)if(NavPoint.distance(p,poi.point)<20){toast("Điểm này đã có trong hành trình");return;}
@@ -184,8 +189,11 @@ public final class JourneyPanel extends FrameLayout implements PoiPanel.Trip {
     @Override public void goToPoi(vn.tx8.map.core.Poi poi){if(navigating)manualOrigin=null;host.pickPlace(poi.point);remember(poi.point,false);requestRoute(false);}
     private void primaryAction(){
         if(routePending){if(NavigationService.running())NavigationService.cancelCalculation();else cancelRoute();refresh();return;}
-        if(routeError){if(NavigationService.running())NavigationService.retry();else requestRoute(false);return;}
-        if(navigating&&waitingAtStop){NavigationService.retry();if(host.navigationFix()==null){host.locateForJourney();toast("Cần GPS chính xác để đi tiếp");}return;}
+        if(routeError){if(NavigationService.running()){if(MapNetwork.online(activity))NavigationService.retry();else toast("Kết nối Internet để tính lại tuyến");}else requestRoute(false);return;}
+        if(navigating&&waitingAtStop){
+            if(!MapNetwork.online(activity)){toast("Kết nối Internet để tính chặng tiếp theo");return;}
+            NavigationService.retry();if(host.navigationFix()==null){host.locateForJourney();toast("Cần GPS chính xác để đi tiếp");}return;
+        }
         if(navigating){stopNavigation();navigating=false;arrived=false;reading=null;host.follow(false);refresh();return;}
         if(route==null||arrived){requestRoute(false);return;}
         Location fix=host.navigationFix();
@@ -203,6 +211,7 @@ public final class JourneyPanel extends FrameLayout implements PoiPanel.Trip {
     }
     private void requestRoute(boolean reroute){
         if(selected==null||destroyed||!foreground)return;
+        if(!MapNetwork.online(activity)){toast("Kết nối Internet để tính tuyến mới");return;}
         Location fix=host.navigationFix();NavPoint from=reroute||manualOrigin==null?(fix==null?null:position(fix)):manualOrigin;
         if(from==null){menuDialog=new AlertDialog.Builder(activity).setTitle("Chọn điểm xuất phát")
             .setMessage("Bật GPS để tính tuyến từ xe. Để xem trước khi chưa có GPS, nhấn giữ một điểm trên bản đồ rồi chọn Làm điểm xuất phát; sau đó chọn điểm đến.")
@@ -227,13 +236,13 @@ public final class JourneyPanel extends FrameLayout implements PoiPanel.Trip {
         reading=state.reading;waitingAtStop=state.waiting;completedLegs=state.completed;totalLegs=state.totalLegs;remainingStops.clear();remainingStops.addAll(state.remaining);navigating=state.running;arrived=state.arrived;routePending=state.pending;routeError=state.error;errorText=state.message;
         if(changed){alternatives.clear();drawRoute();}if(arrived){serviceAttached=false;host.follow(false);}refresh();
     }
-    public void overview(){host.follow(false);fitRoute();}
+    public void overview(){if(route!=null){host.follow(false);fitRoute();}}
     public double nextTurnMeters(){return reading==null?Double.POSITIVE_INFINITY:reading.nextMeters;}
     public void onLocation(Location fix){refresh();}
     public void refresh(){
         if(destroyed)return;
-        poiPanel.contextChanged();boolean active=navigating;
-        search.setVisibility(active?GONE:VISIBLE);maneuver.setVisibility(active?VISIBLE:GONE);host.journeyStatusOffset(active?92:68);
+        poiPanel.contextChanged();boolean active=navigating;host.showRouteOverview(route!=null);
+        search.setVisibility(active?GONE:VISIBLE);maneuver.setVisibility(active?VISIBLE:GONE);host.journeyStatusOffset(active?100:68);
         search.setText(manualOrigin==null?"⌕   Tìm địa điểm hoặc địa chỉ":"⌕   Tìm điểm đến · từ "+manualOrigin.title());search.setSingleLine();search.setEllipsize(TextUtils.TruncateAt.END);
         card.setVisibility(selected==null?GONE:VISIBLE);if(selected==null)return;
         title.setText((totalLegs>1?"Chặng "+(completedLegs+1)+"/"+totalLegs+" · ":"")+selected.title());coordinates.setVisibility(route==null?VISIBLE:GONE);
@@ -249,24 +258,31 @@ public final class JourneyPanel extends FrameLayout implements PoiPanel.Trip {
             double seconds=navigating&&reading!=null?reading.remainingSeconds:route.seconds;
             String eta=new SimpleDateFormat("HH:mm",new Locale("vi","VN")).format(new Date(System.currentTimeMillis()+(long)(seconds*1000)));
             detail=distance(meters)+"  ·  "+duration(seconds)+"  ·  "+(navigating&&!gpsReady?"Chờ GPS":"đến "+eta);
-            if(!navigating)detail+="  ·  Ước tính chặng này, chưa có giao thông";
+            if(!navigating)detail+="  ·  Ước tính chặng này"+(client.avoidTolls()||client.avoidMotorways()?" · "+roadOptionsText():" · Chưa tính giao thông");
         }
-        summary.setText(detail);summary.setTextColor(routeError?0xffd76d67:secondaryColor());
+        summary.setText(detail);summary.setTextColor(summaryColor());
         primary.setText(routePending?"Hủy":routeError?"Thử lại":navigating?(waitingAtStop?"Tiếp tục":"Dừng"):(route==null||arrived?"Đường đi":"Bắt đầu"));
         primary.setContentDescription(routePending?"Hủy tính tuyến":routeError?"Thử tính lại tuyến":navigating?(waitingAtStop?"Tiếp tục chặng tiếp theo":"Dừng dẫn đường"):route==null?"Tính tuyến ô tô":"Bắt đầu dẫn đường");
         secondary.setText(route==null?(isSaved(selected)?"Đã lưu":"Lưu điểm"):(!navigating&&alternatives.size()>1?"Tuyến khác":"Các bước"));
         if(active){
             Location fix=host.navigationFix();
             String instruction=waitingAtStop?"✓  Đã đến điểm dừng · Bấm Tiếp tục":fix==null?"Đang chờ GPS chính xác…":routePending?"Đang tìm tuyến phù hợp…"
-                :reading!=null&&reading.offRoute?"Bạn đang ngoài tuyến · "+(routeError?"Thử tính lại":"Đang xác định lại")
-                :reading!=null&&reading.next!=null?reading.next.arrow()+"  "+distance(reading.nextMeters)+" · "+reading.next.instruction():"Tiếp tục theo tuyến đường";
+                :reading!=null&&reading.offRoute?"Bạn đang ngoài tuyến · "+(!MapNetwork.online(activity)?"Chờ kết nối để tính lại":routeError?"Thử tính lại":"Đang xác định lại")
+                :reading!=null&&reading.next!=null?instruction(reading):"Tiếp tục theo tuyến đường";
             maneuver.setText(instruction);
         }
+    }
+    private static String instruction(RouteProgress.Reading reading){
+        String text=reading.next.arrow()+"  "+distance(reading.nextMeters)+" · "+reading.next.instruction();
+        String lanes=reading.nextMeters<=450?reading.next.lanes():"";
+        if(!lanes.isEmpty())text+="\n"+lanes;
+        if(reading.then!=null&&reading.nextMeters<=250)text+="\nSau đó "+reading.then.arrow()+" "+reading.then.instruction();
+        return text;
     }
     private void fitRoute(){
         if(route==null||host.renderer()==null)return;
         List<LatLng> bounds=new ArrayList<>();for(NavPoint point:route.points)bounds.add(new LatLng(point.latitude,point.longitude));
-        try{host.renderer().easeCamera(CameraUpdateFactory.newLatLngBounds(new LatLngBounds.Builder().includes(bounds).build(),dp(24),dp(110),dp(92),dp(172)),700);}catch(RuntimeException ignored){}
+        try{host.renderer().easeCamera(CameraUpdateFactory.newLatLngBounds(new LatLngBounds.Builder().includes(bounds).build(),0d,0d,dp(24),dp(110),dp(92),dp(172)),700);}catch(RuntimeException ignored){}
     }
     private void drawRoute(){
         MapLibreMap map=host.renderer();if(map==null)return;Style style=map.getStyle();if(style==null||!style.isFullyLoaded())return;
@@ -288,17 +304,42 @@ public final class JourneyPanel extends FrameLayout implements PoiPanel.Trip {
     }
     public void showPlaceMenu(){
         if(selected==null){showServices();return;}
-        menuDialog=new AlertDialog.Builder(activity).setTitle(selected.title()).setItems(new String[]{"Tính lại tuyến ô tô",isSaved(selected)?"Bỏ lưu địa điểm":"Lưu địa điểm","Làm điểm xuất phát","Sao chép tọa độ","Bỏ ghim và dừng tuyến","Nguồn bản đồ","Chọn tuyến khác","Thêm điểm dừng","Sắp xếp điểm dừng","Đặt làm Nhà","Đặt làm Công ty","Đổi tên địa điểm","Giao diện bản đồ","Các bước dẫn đường","Cây xăng & bãi đỗ"},(d,index)->{
+        menuDialog=new AlertDialog.Builder(activity).setTitle(selected.title()).setItems(new String[]{"Tính lại tuyến ô tô",isSaved(selected)?"Bỏ lưu địa điểm":"Lưu địa điểm","Làm điểm xuất phát","Sao chép tọa độ","Bỏ ghim và dừng tuyến","Nguồn bản đồ","Chọn tuyến khác","Thêm điểm dừng","Sắp xếp điểm dừng","Đặt làm Nhà","Đặt làm Công ty","Đổi tên địa điểm","Giao diện bản đồ","Các bước dẫn đường","Cây xăng & bãi đỗ","Tùy chọn tuyến","Bản đồ ngoại tuyến","Giao thông trực tiếp"},(d,index)->{
             if(index==0){if(NavigationService.running())NavigationService.retry();else requestRoute(false);}else if(index==1)toggleSave();else if(index==2){NavPoint origin=selected;host.clearJourneyPin();manualOrigin=origin;refresh();toast("Đã chọn điểm xuất phát. Chọn tiếp điểm đến.");}
             else if(index==3)((ClipboardManager)activity.getSystemService(Context.CLIPBOARD_SERVICE)).setPrimaryClip(ClipData.newPlainText("Tọa độ",selected.coordinates()));
-            else if(index==4){manualOrigin=null;host.clearJourneyPin();}else if(index==5)showServices();else if(index==6)showAlternatives();else if(index==7){if(navigating)toast("Dừng dẫn đường trước khi sửa điểm dừng");else if(remainingStops.size()>=5)toast("Tối đa 5 điểm dừng");else {addingStop=true;openSearch();}}else if(index==8)editStops();else if(index==9||index==10)setShortcut(index==9?"home":"work");else if(index==11)renamePlace();else if(index==12)host.displayOptions();else if(index==13)showSteps();else poiPanel.open();
+            else if(index==4){manualOrigin=null;host.clearJourneyPin();}else if(index==5)showServices();else if(index==6)showAlternatives();else if(index==7){if(navigating)toast("Dừng dẫn đường trước khi sửa điểm dừng");else if(remainingStops.size()>=5)toast("Tối đa 5 điểm dừng");else {addingStop=true;openSearch();}}else if(index==8)editStops();else if(index==9||index==10)setShortcut(index==9?"home":"work");else if(index==11)renamePlace();else if(index==12)host.displayOptions();else if(index==13)showSteps();else if(index==14)poiPanel.open();else if(index==15)showRoadOptions();else if(index==16)host.showOfflineMaps(route);else traffic.show();
         }).setNegativeButton("Đóng",null).show();
     }
     private void showAlternatives(){
         if(navigating){toast("Dừng dẫn đường để chọn lại tuyến");return;}
         if(alternatives.size()<2){toast("Máy chủ chỉ trả về một tuyến phù hợp");return;}
-        String[] items=new String[alternatives.size()];for(int i=0;i<items.length;i++){RoutePlan p=alternatives.get(i);items[i]=(p==route?"✓ ":"")+"Tuyến "+(i+1)+" · "+duration(p.seconds)+" · "+distance(p.meters);}
-        menuDialog=new AlertDialog.Builder(activity).setTitle("Chọn tuyến · Chưa có giao thông").setItems(items,(d,i)->{route=alternatives.get(i);progress=new RouteProgress(route);reading=null;drawRoute();fitRoute();refresh();}).setNegativeButton("Đóng",null).show();
+        RoutePlan reference=alternatives.get(0);
+        String[] items=new String[alternatives.size()];
+        for(int i=0;i<items.length;i++){
+            RoutePlan p=alternatives.get(i);
+            String delta=i==0?"Tuyến tham chiếu":signed(p.meters-reference.meters,1000,"km")+" · "+signed(p.seconds-reference.seconds,60,"phút");
+            items[i]=(p==route?"✓ ":"")+"Tuyến "+(i+1)+" · "+duration(p.seconds)+" · "+distance(p.meters)+"\n"+delta;
+        }
+        menuDialog=new AlertDialog.Builder(activity).setTitle("So sánh tuyến · "+roadOptionsText()).setItems(items,(d,i)->{route=alternatives.get(i);progress=new RouteProgress(route);reading=null;drawRoute();fitRoute();refresh();})
+                .setNeutralButton("Tùy chọn tuyến",(d,w)->showRoadOptions()).setNegativeButton("Đóng",null).show();
+    }
+    private static String signed(double value,int units,String name){return String.format(new Locale("vi","VN"),"%+.1f %s",value/units,name);}
+    private String roadOptionsText(){
+        if(client.avoidTolls())return client.avoidMotorways()?"Tránh phí và cao tốc":"Tránh phí";
+        return client.avoidMotorways()?"Tránh cao tốc":"Thông thường";
+    }
+    private void showRoadOptions(){
+        if(navigating){toast("Dừng dẫn đường để đổi tùy chọn tuyến");return;}
+        boolean[] chosen={client.avoidTolls(),client.avoidMotorways()};
+        menuDialog=new AlertDialog.Builder(activity).setTitle("Tùy chọn tuyến ô tô")
+                .setMultiChoiceItems(new String[]{"Tránh đường thu phí","Tránh cao tốc"},chosen,(d,i,checked)->chosen[i]=checked)
+                .setPositiveButton("Áp dụng",(d,w)->{
+                    if(chosen[0]==client.avoidTolls()&&chosen[1]==client.avoidMotorways())return;
+                    if(route!=null&&!MapNetwork.online(activity)){toast("Kết nối Internet để tính tuyến với tùy chọn mới");return;}
+                    cancelRoute();client.setRoadOptions(chosen[0],chosen[1]);
+                    alternatives.clear();route=null;progress=null;reading=null;routeError=false;errorText="";arrived=false;
+                    drawRoute();refresh();if(selected!=null)requestRoute(false);
+                }).setNegativeButton("Hủy",null).show();
     }
     private void editStops(){
         if(navigating){toast("Dừng dẫn đường trước khi sửa điểm dừng");return;}
@@ -313,14 +354,20 @@ public final class JourneyPanel extends FrameLayout implements PoiPanel.Trip {
         }).setNegativeButton("Đóng",null).show();
     }
     public void showSteps(){
-        if(route==null)return;String[] items=new String[route.steps.size()];for(int i=0;i<items.length;i++){RoutePlan.Step step=route.steps.get(i);items[i]=distance(step.atMeters)+" · "+step.instruction();}
+        if(route==null)return;String[] items=new String[route.steps.size()];for(int i=0;i<items.length;i++){RoutePlan.Step step=route.steps.get(i);items[i]=distance(step.atMeters)+" · "+step.instruction()+(step.lanes().isEmpty()?"":"\n"+step.lanes());}
         menuDialog=new AlertDialog.Builder(activity).setTitle("Các bước · "+distance(route.meters)).setItems(items,(d,index)->{
             RoutePlan.Step step=route.steps.get(index);host.follow(false);if(host.renderer()!=null)host.renderer().easeCamera(CameraUpdateFactory.newLatLngZoom(new LatLng(step.point.latitude,step.point.longitude),17),600);
         }).setPositiveButton("Đóng",null).setNeutralButton("OSM / sửa bản đồ",(d,w)->activity.startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse("https://www.openstreetmap.org/fixthemap")))).show();
     }
     public void showServices(){
-        menuDialog=new AlertDialog.Builder(activity).setTitle("Nguồn tìm kiếm và tuyến")
-            .setMessage("Tìm địa điểm: Photon / dữ liệu OpenStreetMap. Tuyến ô tô: OSRM / FOSSGIS. Cây xăng/bãi đỗ: dữ liệu OSM qua Overpass (mặc định VK Maps). Máy chủ cộng đồng dành cho sử dụng nhẹ, không bảo đảm luôn sẵn sàng.\n\nChỉ tìm khi bấm Tìm; có cache và giới hạn yêu cầu. Tiện ích lưu tối đa 24 giờ; dọc tối đa 30km chặng phía trước hoặc bán kính 2km quanh đích cuối, tối đa20 kết quả. Khoảng cách tới tuyến/đích là hình học. So sánh đường ghé dùng tuyến OSRM tính lại từ cùng điểm xuất phát, giữ các điểm dừng còn lại; mỗi lần tối đa3 điểm, có thể tính thêm. Chênh lệch thời gian chỉ là lái xe, chưa có giao thông trực tiếp và chưa tính dừng/đổ xăng/đỗ xe; chưa có chỗ trống/mở cửa trực tiếp. Vùng tuyến hoặc tọa độ đích được gửi đến Overpass khi tìm tiện ích. Tính lại tự động tối đa một lần/phút khi đã xác nhận lệch tuyến. Từ khóa, vùng tìm và tọa độ đầu/cuối được gửi đến máy chủ để trả kết quả.\n\nThời gian đến là ước tính, chưa có giao thông trực tiếp. Dẫn đường tiếp tục khi mở nhạc hoặc điện thoại, với thông báo có nút Dừng. Sau khi Android/OEM đóng tiến trình, hãy chọn lại điểm đến gần đây; không tự khôi phục từ GPS cũ. Có thể đổi sang máy chủ Photon/OSRM/Overpass HTTPS riêng.")
+        menuDialog=new AlertDialog.Builder(activity).setTitle("Cài đặt bản đồ")
+                .setItems(new String[]{"Tùy chọn tuyến","Bản đồ ngoại tuyến","Giao thông trực tiếp","Giao diện bản đồ","Máy chủ tìm kiếm và tuyến","Nguồn dữ liệu"},(d,i)->{
+                    if(i==0)showRoadOptions();else if(i==1)host.showOfflineMaps(route);else if(i==2)traffic.show();else if(i==3)host.displayOptions();else if(i==4)editServices();else showProviderInfo();
+                }).setNegativeButton("Đóng",null).show();
+    }
+    private void showProviderInfo(){
+        menuDialog=new AlertDialog.Builder(activity).setTitle("Nguồn bản đồ")
+            .setMessage("Bản đồ nền: OpenFreeMap / OpenStreetMap (qua Internet).\n\nTìm địa điểm: Photon / dữ liệu OpenStreetMap. Tuyến ô tô: OSRM / FOSSGIS. Cây xăng/bãi đỗ: dữ liệu OSM qua Overpass (mặc định VK Maps). Máy chủ cộng đồng dành cho sử dụng nhẹ, không bảo đảm luôn sẵn sàng.\n\nChỉ tìm khi bấm Tìm; có cache và giới hạn yêu cầu. Tiện ích lưu tối đa 24 giờ; dọc tối đa 30km chặng phía trước hoặc bán kính 2km quanh đích cuối, tối đa20 kết quả. Khoảng cách tới tuyến/đích là hình học. So sánh đường ghé dùng tuyến OSRM tính lại từ cùng điểm xuất phát, giữ các điểm dừng còn lại; mỗi lần tối đa3 điểm, có thể tính thêm. Chênh lệch thời gian chỉ là lái xe, chưa có giao thông trực tiếp và chưa tính dừng/đổ xăng/đỗ xe; chưa có chỗ trống/mở cửa trực tiếp. Vùng tuyến hoặc tọa độ đích được gửi đến Overpass khi tìm tiện ích. Tính lại tự động tối đa một lần/phút khi đã xác nhận lệch tuyến. Từ khóa, vùng tìm và tọa độ đầu/cuối được gửi đến máy chủ để trả kết quả.\n\nThời gian đến là ước tính, chưa có giao thông trực tiếp. Dẫn đường tiếp tục khi mở nhạc hoặc điện thoại, với thông báo có nút Dừng. Sau khi Android/OEM đóng tiến trình, hãy chọn lại điểm đến gần đây; không tự khôi phục từ GPS cũ. Có thể đổi sang máy chủ Photon/OSRM/Overpass HTTPS riêng.")
             .setPositiveButton("Đóng",null).setNeutralButton("Đổi máy chủ",(d,w)->editServices()).setNegativeButton("OSM / sửa bản đồ",(d,w)->activity.startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse("https://www.openstreetmap.org/fixthemap")))).show();
     }
     private void editServices(){
@@ -389,12 +436,13 @@ public final class JourneyPanel extends FrameLayout implements PoiPanel.Trip {
     private void remember(NavPoint point,boolean bookmark){String key=bookmark?"saved":"recent";List<NavPoint> list=readPlaces(key);for(int i=list.size()-1;i>=0;i--)if(NavPoint.distance(point,list.get(i))<10)list.remove(i);list.add(0,point);writePlaces(key,list);}
     private void writePlaces(String key,List<NavPoint> list){JSONArray a=new JSONArray();for(int i=0;i<Math.min(list.size(),20);i++){NavPoint p=list.get(i);try{a.put(new JSONObject().put("lat",p.latitude).put("lon",p.longitude).put("name",p.name).put("address",p.address));}catch(Exception ignored){}}saved.edit().putString(key,a.toString()).apply();}
     private void toggleSave(){if(selected==null)return;if(isSaved(selected)){List<NavPoint> list=readPlaces("saved");for(int i=list.size()-1;i>=0;i--)if(NavPoint.distance(selected,list.get(i))<10)list.remove(i);writePlaces("saved",list);}else remember(selected,true);refresh();}
-    public void applyTheme(boolean value){poiPanel.applyTheme(value);light=value;search.setTextColor(foregroundColor());maneuver.setTextColor(foregroundColor());title.setTextColor(foregroundColor());summary.setTextColor(secondaryColor());
-        search.setBackground(background());maneuver.setBackground(background());card.setBackground(background());primary.setTextColor(0xff299ac8);secondary.setTextColor(foregroundColor());more.setTextColor(foregroundColor());}
+    public void applyTheme(boolean value){poiPanel.applyTheme(value);light=value;search.setTextColor(foregroundColor());maneuver.setTextColor(foregroundColor());title.setTextColor(foregroundColor());summary.setTextColor(summaryColor());
+        search.setBackground(background());maneuver.setBackground(background());card.setBackground(background());primary.setTextColor(light?0xff087399:0xff6bc4e6);secondary.setTextColor(foregroundColor());utilities.setTextColor(foregroundColor());more.setTextColor(foregroundColor());}
     private TextView action(LinearLayout row,String text,Runnable action,float weight){TextView v=label(text,13);v.setGravity(Gravity.CENTER);v.setFocusable(true);v.setOnClickListener(view->action.run());row.addView(v,new LinearLayout.LayoutParams(0,dp(48),weight));return v;}
     private TextView label(String value,int size){TextView t=new TextView(activity);t.setText(value);t.setTextSize(size);t.setTypeface(Typeface.create("sans-serif-medium",0));t.setIncludeFontPadding(false);t.setTextColor(foregroundColor());return t;}
     private GradientDrawable background(){GradientDrawable d=new GradientDrawable();d.setColor(light?0xfaffffff:0xfa21313e);d.setCornerRadius(dp(16));d.setStroke(dp(1),light?0x20000000:0x30ffffff);return d;}
     private int foregroundColor(){return light?0xff202e39:0xffe5eef5;}
+    private int summaryColor(){return routeError?(light?0xff9b332f:0xffef9a93):secondaryColor();}
     private int secondaryColor(){return light?0xff5a6d7c:0xffafc1cf;}
     private int dp(float value){return Math.round(value*getResources().getDisplayMetrics().density);}
     private void toast(String text){Toast.makeText(activity,text,Toast.LENGTH_LONG).show();}

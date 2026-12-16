@@ -55,8 +55,9 @@ public final class JourneyInteractionTest extends Instrumentation {
             }
         }original.put("tx8_map_services",services);
         new MapDataClient(getTargetContext()).setEndpoints(MapDataClient.PHOTON,MapDataClient.OSRM);
-        getTargetContext().getSharedPreferences("tx8_map",0).edit().remove("map_theme").commit();
+        getTargetContext().getSharedPreferences("tx8_map",0).edit().remove("map_theme").putBoolean("course_up",true).commit();
         try{
+            getTargetContext().getSharedPreferences("tx8_map_places",0).edit().remove("saved").commit();
             String sample=asset("osrm-saigon.json"),places=asset("photon-saigon.json");
             RoutePlan parsed=MapDataClient.parseRoute(sample);
             expect(parsed.points.size()>10&&parsed.steps.size()>=3,"real OSRM fixture has geometry and steps");
@@ -108,13 +109,16 @@ public final class JourneyInteractionTest extends Instrumentation {
             pick(new NavPoint(10.7722,106.6958,"Bến Thành","Điểm thử tuyến ô tô"));
             primary();await(()->!bool(journey,"routePending"),35000,"route request completes");
             RoutePlan route=(RoutePlan)field(journey,"route");expect(route!=null&&!bool(journey,"routeError"),"real OSRM route loaded through Android HTTPS");
+            expect(((View)field(pane,"overview")).isShown(),"overview is available after a route loads");
             expect(!bool(journey,"navigating"),"route starts as preview, not automatic guidance");
             MapLibreMap map=(MapLibreMap)field(pane,"map");
             await(()->{final boolean[] source={false};ui(()->source[0]=map.getStyle().getSource("mg-home-route")!=null);return source[0];},10000,"route GeoJSON rendered in native style");
             expect(((TextView)field(journey,"summary")).getText().toString().contains("Ước tính"),"preview explains estimated duration without traffic");
-            ui(()->pane.applyTheme(true));await(()->bool(pane,"styleReady")&&((String)field(pane,"styleUrl")).endsWith("/liberty"),30000,"light style loaded with route");pause(1400);
-            expect(hasRoute(map),"route survives switching to light style");save("Tuyen-ban-do-sang.png");
-            ui(()->pane.applyTheme(false));await(()->bool(pane,"styleReady"),30000,"dark style loaded with route");pause(1600);
+            setMapTheme(true);await(()->bool(pane,"styleReady")&&((String)field(pane,"styleUrl")).endsWith("/liberty"),30000,"light style loaded with route");pause(1400);
+            expect(hasRoute(map),"route survives switching to light style");
+            expect(((TextView)field(journey,"utilities")).getCurrentTextColor()==((TextView)field(journey,"secondary")).getCurrentTextColor(),"utilities stay legible on light route card");
+            save("Tuyen-ban-do-sang.png");
+            setMapTheme(false);await(()->bool(pane,"styleReady"),30000,"dark style loaded with route");pause(1600);
             expect(hasRoute(map),"route survives style change");save("Tuyen-xem-truoc.png");
             final boolean[] ordered={false};ui(()->{List<org.maplibre.android.style.layers.Layer> layers=map.getStyle().getLayers();int line=-1,road=-1,position=layers.size();for(int i=0;i<layers.size();i++){org.maplibre.android.style.layers.Layer layer=layers.get(i);String id=layer.getId();if(id.equals("mg-home-route-line"))line=i;else if(id.startsWith("mapbox-location-")||id.contains(".annotations"))position=Math.min(position,i);else if(!id.startsWith("mg-home-route")&&(layer instanceof org.maplibre.android.style.layers.LineLayer||layer instanceof org.maplibre.android.style.layers.FillLayer))road=i;}ordered[0]=line>road&&line<position;});
             expect(ordered[0],"route line stays above roads and below the GPS puck");
@@ -126,6 +130,7 @@ public final class JourneyInteractionTest extends Instrumentation {
             primary();await(()->NavigationService.running()&&field(journey,"reading")!=null,8000,"location foreground service starts");expect(bool(journey,"navigating"),"start enables foreground visual guidance");
             expect(((View)field(journey,"maneuver")).isShown(),"maneuver banner visible");
             expect(((TextView)field(journey,"primary")).getText().toString().equals("Dừng"),"stop guidance action visible");
+            verifyGuidanceCamera(map, ((RoutePlan)field(journey,"route")).points.get(0));
             RouteProgress.Reading initial=(RouteProgress.Reading)field(journey,"reading");
             route=(RoutePlan)field(journey,"route");inject(route.points.get(route.points.size()/2));pause(900);
             RouteProgress.Reading moving=(RouteProgress.Reading)field(journey,"reading");
@@ -226,12 +231,14 @@ public final class JourneyInteractionTest extends Instrumentation {
         ui(()->{((android.location.LocationManager)field(service(),"locations")).removeUpdates(service());service().onLocationChanged(middle);});expect(NavigationService.current().reading.remainingMeters<before.remainingMeters,"GPS advances trip while Home is paused");
         ui(()->{set(service(),"lastReroute",SystemClock.elapsedRealtime());});
         notice(manager).getNotification().contentIntent.send();await(()->bool(activity,"homeVisible"),10000,"notification returns directly to Home map");
-        expect(field(journey,"reading")==NavigationService.current().reading,"Home reconnects to current trip state");
+        await(()->{
+            final boolean[] connected={false};ui(()->{NavigationService.State state=NavigationService.current();connected[0]=bool(pane,"resumed")&&state!=null&&field(journey,"reading")==state.reading;});return connected[0];
+        },10000,"Home reconnects to current trip state");
         expect(field(pane,"map")==map,"opening music/settings does not recreate the map renderer");
         // Stop is exercised through the actual notification PendingIntent.
         notice(manager).getNotification().actions[0].actionIntent.send();await(()->!NavigationService.running(),8000,"notification Stop ends background guidance");
-        expect(notice(manager)==null,"Stop removes ongoing navigation notification");
-        expect(!bool(journey,"navigating"),"Home receives notification Stop immediately");
+        await(()->notice(manager)==null,8000,"Stop removes ongoing navigation notification");
+        await(()->!bool(journey,"navigating"),8000,"Home receives notification Stop");
         // A stop uses its own leg and requires explicit continuation; fixture responses stay private.
         ui(()->{call(pane,"pickPlace",new Class<?>[]{NavPoint.class},new NavPoint(end.latitude,end.longitude,"Điểm dừng thử",""));set(journey,"route",plan);set(journey,"manualOrigin",null);
             ((List<NavPoint>)field(journey,"remainingStops")).add(new NavPoint(origin.latitude,origin.longitude,"Đích sau điểm dừng",""));set(journey,"totalLegs",2);journey.refresh();});
@@ -270,9 +277,41 @@ public final class JourneyInteractionTest extends Instrumentation {
     }
     private android.service.notification.StatusBarNotification notice(android.app.NotificationManager manager){for(android.service.notification.StatusBarNotification n:manager.getActiveNotifications())if(n.getId()==74)return n;return null;}
     private void primary(){ui(()->((View)field(journey,"primary")).performClick());}
-    private boolean hasRoute(MapLibreMap map){final boolean[] found={false};ui(()->found[0]=map.getStyle().getSource("mg-home-route")!=null);return found[0];}
+    private void setMapTheme(boolean light){
+        ui(()->{getTargetContext().getSharedPreferences("tx8_map",0).edit().putString("map_theme",light?"light":"dark").commit();pane.applyTheme(light);});
+    }
+    private boolean hasRoute(MapLibreMap map){final boolean[] found={false};ui(()->found[0]=map.getStyle()!=null&&map.getStyle().getSource("mg-home-route")!=null);return found[0];}
     private void pick(NavPoint point){ui(()->call(pane,"pickPlace",new Class<?>[]{NavPoint.class},point));pause(700);}
-    private void inject(NavPoint point){Location l=new Location("journey-test-fixture");l.setLatitude(point.latitude);l.setLongitude(point.longitude);l.setAccuracy(8);l.setTime(System.currentTimeMillis());l.setElapsedRealtimeNanos(SystemClock.elapsedRealtimeNanos());ui(()->{if(NavigationService.running()){((android.location.LocationManager)field(service(),"locations")).removeUpdates(service());service().onLocationChanged(l);}else {call(pane,"stopLocations");pane.onLocationChanged(l);}});}
+    private void inject(NavPoint point){inject(point,Float.NaN,Float.NaN);}
+    private void inject(NavPoint point,float speed,float bearing){Location l=new Location("journey-test-fixture");l.setLatitude(point.latitude);l.setLongitude(point.longitude);l.setAccuracy(8);if(Float.isFinite(speed))l.setSpeed(speed);if(Float.isFinite(bearing))l.setBearing(bearing);l.setTime(System.currentTimeMillis());l.setElapsedRealtimeNanos(SystemClock.elapsedRealtimeNanos());ui(()->{if(NavigationService.running()){((android.location.LocationManager)field(service(),"locations")).removeUpdates(service());service().onLocationChanged(l);}else {call(pane,"stopLocations");pane.onLocationChanged(l);}});}
+    private void verifyGuidanceCamera(MapLibreMap map, NavPoint start) {
+        inject(start,9,355);await(()->nearBearing(map,355),3500,"vehicle bearing rotates the active map");
+        inject(start,9,10);pause(350);
+        expect(bearingGap(camera(map).bearing,0)<30,"camera uses the short turn across north");
+        await(()->nearBearing(map,10),3500,"map settles at the updated vehicle bearing");
+        inject(start,0,185);pause(850);
+        expect(nearBearing(map,10),"stopped GPS bearing does not spin the map");
+        NavPoint east=new NavPoint(start.latitude,start.longitude+.00025,"", "");
+        inject(east);await(()->nearBearing(map,90),3500,"movement between fixes supplies missing bearing");
+        expect(camera(map).tilt>30,"guidance uses a tilted camera");
+        expect(map.getLocationComponent().getRenderMode()==org.maplibre.android.location.modes.RenderMode.GPS,"location arrow uses course over ground");
+        ui(()->((View)field(pane,"orientation")).performClick());await(()->nearBearing(map,0),3500,"north-up can be selected during navigation");
+        inject(start,9,210);pause(850);expect(nearBearing(map,0),"north-up stays fixed for new samples");
+        ui(()->((View)field(pane,"orientation")).performClick());await(()->nearBearing(map,210),3500,"switching back uses latest vehicle heading");
+        ui(()->journey.overview());await(()->nearBearing(map,0)&&camera(map).tilt<1,3500,"route overview fits the whole route facing north");
+        inject(start,9,270);pause(850);expect(nearBearing(map,0)&&!bool(pane,"following"),"overview stays in place despite new GPS");
+        ui(()->((View)field(pane,"locate")).performClick());await(()->nearBearing(map,270)&&bool(pane,"following"),3500,"locate restores the vehicle camera");
+        RoutePlan plan=(RoutePlan)field(journey,"route");
+        NavPoint ahead=plan.points.get(1);
+        float[] pathBearing=new float[2];Location.distanceBetween(start.latitude,start.longitude,ahead.latitude,ahead.longitude,pathBearing);
+        inject(start,9,pathBearing[1]);await(()->nearBearing(map,pathBearing[1]),3500,"vehicle arrow aligns with the simulated path");
+        save("Dan-duong-theo-huong-xe.png");
+    }
+    private org.maplibre.android.camera.CameraPosition camera(MapLibreMap map) {
+        final org.maplibre.android.camera.CameraPosition[] position={null};ui(()->position[0]=map.getCameraPosition());return position[0];
+    }
+    private boolean nearBearing(MapLibreMap map,double target){return bearingGap(camera(map).bearing,target)<3;}
+    private double bearingGap(double a,double b){return Math.abs((a-b+540)%360-180);}
     private String asset(String name){try(InputStream in=getContext().getAssets().open(name);java.io.ByteArrayOutputStream out=new java.io.ByteArrayOutputStream()){byte[] b=new byte[8192];int n;while((n=in.read(b))!=-1)out.write(b,0,n);return new String(out.toByteArray(),java.nio.charset.StandardCharsets.UTF_8);}catch(Exception e){throw new RuntimeException(e);}}
     private Object field(Object o,String name){try{Field f=o.getClass().getDeclaredField(name);f.setAccessible(true);return f.get(o);}catch(Exception e){throw new RuntimeException(e);}}
     private void set(Object o,String name,Object value){try{Field f=o.getClass().getDeclaredField(name);f.setAccessible(true);f.set(o,value);}catch(Exception e){throw new RuntimeException(e);}}

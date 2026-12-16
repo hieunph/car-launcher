@@ -9,19 +9,26 @@ public final class MetricReadout {
     public final Metric metric;public final TelemetryStore.Snapshot snapshot;public final State state;
     private MetricReadout(Metric metric,TelemetryStore.Snapshot snapshot,State state){this.metric=metric;this.snapshot=snapshot;this.state=state;}
     public static MetricReadout of(Metric metric,String mode,TelemetryStore.Snapshot snapshot,boolean canMapped,Set<Metric> obdSupported){
-        State state;boolean tire=MgHsCanProfile.supports(metric);
+        State state;boolean canOnly=MgHsCanProfile.supports(metric);
         if(snapshot.availability==TelemetryStore.Availability.DISABLED)state=State.DISABLED;
         else if(snapshot.reading!=null)state=State.READY;
         else if("can".equals(mode)&&!canMapped)state=State.CAN_UNMAPPED;
-        else if("obd".equals(mode)&&tire)state=State.OBD_UNSUPPORTED;
+        else if("obd".equals(mode)&&canOnly)state=State.OBD_UNSUPPORTED;
         else if(snapshot.availability==TelemetryStore.Availability.EXPIRED)state=State.EXPIRED;
-        else if(!"can".equals(mode)&&snapshot.obdOnline&&!tire&&metric!=Metric.ADAPTER_VOLTAGE&&!obdSupported.contains(metric)&&(!canMapped||"obd".equals(mode)))state=State.OBD_UNSUPPORTED;
+        else if(!"can".equals(mode)&&snapshot.obdOnline&&!canOnly&&metric!=Metric.ADAPTER_VOLTAGE&&!obdSupported.contains(metric)&&(!canMapped||"obd".equals(mode)))state=State.OBD_UNSUPPORTED;
         else if("obd".equals(mode)||!canMapped)state=snapshot.obdOnline?State.WAITING_VALUE:State.WAITING_OBD;
         else state=snapshot.canOnline?State.WAITING_VALUE:State.WAITING_CAN;
         return new MetricReadout(metric,snapshot,state);
     }
     public String number(boolean detailed){if(state!=State.READY)return "—";boolean voltage=metric==Metric.VOLTAGE||metric==Metric.ADAPTER_VOLTAGE;return String.format(Locale.ROOT,voltage?(detailed?"%.2f":"%.1f"):"%.0f",snapshot.reading.value);}
-    public String value(){return state==State.READY?number(true)+" "+metric.unit:"—";}
+    public String value(){
+        if(state!=State.READY)return "—";
+        if(MgHsCanProfile.isClimateSetpoint(metric)){
+            if(snapshot.reading.value==-2)return "LO";
+            if(snapshot.reading.value==-3)return "HI";
+        }
+        return number(true)+" "+metric.unit;
+    }
     public String requiredSource(){return MgHsCanProfile.supports(metric)?"CAN":"ELM327";}
     private String actualSource(){return snapshot.reading!=null&&snapshot.reading.source==TelemetryStore.Source.CAN?"CAN":"ELM327";}
     public String compact(){
@@ -39,8 +46,8 @@ public final class MetricReadout {
             case DISABLED:return needed+" · nguồn xe đang tắt";
             case EXPIRED:return needed+" · dữ liệu hết hạn, chờ bản tin mới";
             case CAN_UNMAPPED:return "Cần ELM327 · chưa xác nhận mã CAN cho thông số này";
-            case OBD_UNSUPPORTED:return MgHsCanProfile.supports(metric)?"Cần CAN/TPMS · ELM327 chuẩn không đọc trường này":"ELM327 · ECU không công bố PID này";
-            case WAITING_CAN:return "CAN/TPMS · chờ profile MG HS RZC và bản tin";
+            case OBD_UNSUPPORTED:return MgHsCanProfile.supports(metric)?"Cần CAN · ELM327 chuẩn không đọc trường này":"ELM327 · ECU không công bố PID này";
+            case WAITING_CAN:return "CAN · chờ profile MG HS RZC và bản tin";
             case WAITING_OBD:return "Cần ELM327 · "+ElmProtocol.pidLabel(metric);
             default:return needed+" · đã kết nối, chờ số đo";
         }

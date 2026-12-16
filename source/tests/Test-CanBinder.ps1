@@ -7,7 +7,7 @@ $classes=Join-Path $BuildDirectory ('classes-'+[guid]::NewGuid().ToString('N'))
 $dex=Join-Path $BuildDirectory ('dex-'+[guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $classes,$dex -Force | Out-Null
 $androidJar=Join-Path $SdkRoot 'platforms\android-34\android.jar'
-$sources=@((Join-Path $root 'java\vn\tx8\vehicle\CanWire.java'),(Join-Path $root 'java\vn\tx8\vehicle\core\MgHsCanProfile.java'),(Join-Path $root 'java\vn\tx8\vehicle\core\Metric.java'),(Join-Path $PSScriptRoot 'android\CanWireTest.java'))
+$sources=@((Join-Path $root 'java\vn\tx8\vehicle\CanWire.java'),(Join-Path $root 'java\vn\tx8\vehicle\core\MgHsCanProfile.java'),(Join-Path $root 'java\vn\tx8\vehicle\core\Metric.java'),(Join-Path $root 'java\vn\tx8\vehicle\core\ClimateAction.java'),(Join-Path $root 'java\vn\tx8\vehicle\core\TelemetryStore.java'),(Join-Path $PSScriptRoot 'android\CanWireTest.java'))
 Checked (Join-Path $JdkRoot 'bin\javac.exe') (@('-encoding','UTF-8','-source','8','-target','8','-Xlint:-options','-classpath',$androidJar,'-d',$classes)+$sources)
 $jar=Join-Path $BuildDirectory 'binder-tests.jar'
 Checked (Join-Path $JdkRoot 'bin\jar.exe') @('cf',$jar,'-C',$classes,'.')

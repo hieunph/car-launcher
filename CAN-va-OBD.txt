@@ -1,4 +1,4 @@
-MG HOME 0.9.2-tx8 — NGUỒN VÀ GIAO THỨC ĐỌC TRÊN TX8
+MG HOME 0.18.4-tx8 — NGUỒN VÀ GIAO THỨC ĐỌC TRÊN TX8
 
 CAN QUA MAINSERVER TX8
 Đã đối chiếu APK com.syu.ms26.0817, com.syu.canbus2126111214 và Launcher34.
@@ -6,8 +6,10 @@ MainServer phải là app hệ thống, UID1000 và cùng chữ ký nền tảng
 Kết nối com.syu.ms/app.ToolkitService, action com.syu.ms.toolkit.
 IRemoteToolkit transaction1 lấy module7. IRemoteModule transaction3/4 chỉ dùng
 đăng ký/hủy nhận dữ liệu. IModuleCallback transaction1 đọc đủ code/int[]/float[]/String[].
-Chỉ nhận một số nguyên cho mã đã đăng ký trong allowlist. Không có API gửi lệnh
-điều khiển xe, get tùy ý hoặc tự đổi profile/hộp CAN.
+Chỉ nhận một số nguyên cho mã đã đăng ký trong allowlist. Điều khiển điều hòa
+trên Home chỉ gửi thao tác nút tương ứng qua module7/cmd5 khi có MainServer
+26.0817 (2126081711), profile MG HS RZC và trạng thái CAN của trường cần chỉnh.
+Mỗi lần chạm gửi một lần nhấn/nhả. Giá trị hiển thị lấy từ phản hồi CAN.
 
 Chỉ hai profile được bật:852241 (MG HS2019 RZC) và1048849 (HIGH/360 RZC).
 Không tự áp dụng cho HS2023, HIWORLD hoặc6606 dù catalog có tên MG HS.
@@ -20,13 +22,26 @@ CAN ĐỌC ĐƯỢC KHI HỘP CAN PHÁT BẢN TIN
 - Nhiệt độ FL/FR/RL/RR:164/165/166/167; raw-60 °C.
 - TPMS dùng byte0..254;255 là không khả dụng. Giá trị áp suất0 được giữ là
   số đo do firmware báo, không tự đổi thành thiếu dữ liệu.
+- Cảnh báo từng bánh:168/169/170/171 theo thứ tự FL/FR/RL/RR. App hiện
+  cảnh báo khi MainServer báo 1. Giá trị 0 xóa cảnh báo và cũng có thể là giá
+  trị khởi tạo. Các giá trị còn lại không có nghĩa được xác nhận trong UI gốc.
+- Nhiệt độ đặt điều hòa trái/phải:27/28. Bộ giải mã báo 16–28 °C,
+  -2 (LO), -3 (HI). A/C dùng update11, cấp quạt dùng update21 (15 là Auto).
+  Trạng thái điều hòa giữ trong phiên CAN vì firmware chỉ gửi thay đổi.
+  Home hiện dấu — và vô hiệu hóa nút tương ứng khi thiếu trạng thái CAN.
+- Nút “Mở bảng điều hòa TX8” gọi màn hình gốc qua action
+  com.syu.canbus.enter.air, giới hạn ở app hệ thống ký nền tảng và hai
+  profile MG HS RZC. Giao diện gốc xử lý thao tác điều hòa. Việc mở bảng
+  và phản hồi điều hòa vẫn cần thử trên đầu TX8 và hộp CAN thực tế.
 - Chờ đơn vị trước khi công bố áp suất. Đổi/nhận đơn vị lỗi sẽ xóa raw cũ;
   bản tin đơn vị không làm mới thời gian đo. Đổi profile/mất kết nối xóa dữ liệu.
 
 CHƯA ĐỦ BẰNG CHỨNG, KHÔNG HIỂN THỊ NHƯ ĐÃ HỖ TRỢ
 - Capo code0: callback UI có định nghĩa nhưng chưa xác nhận đường phát của decoder.
-- Cảnh báo lốp168..171: có trường trong decoder, chưa xác nhận ý nghĩa từng giá trị.
 - RPM, nước làm mát, điện áp ECU, nhiên liệu: chưa có mapping CAN cho xe người dùng.
+- Nhiệt độ ngoài trời và tín hiệu quỹ đạo theo góc lái có đường phát qua
+  module Main 0 (update40/41). App đang đọc CAN qua module7. Cần đối chiếu
+  giá trị và mức hỗ trợ trên xe.
 Ảnh mở capo/cửa/cốp là minh họa riêng, không phải lệnh điều khiển xe.
 
 ELM327 — BỐN THÔNG SỐ ĐỘNG CƠ TRÊN HOME
@@ -48,11 +63,11 @@ Tốc độ hiện tại và giới hạn trong ô cảnh báo vẫn lấy WYN; 
 OBD/CAN. WYN cần bong bóng và quyền Trợ năng đã cấu hình riêng.
 
 CHỌN NGUỒN / TÍNH HỢP LỆ
-CAN + ELM327: mỗi nguồn chỉ cung cấp nhóm thông số đã xác nhận nêu trên.
+CAN + ELM327: ưu tiên bản tin CAN còn hiệu lực theo từng thông số.
 Chỉ CAN: chỉ số động cơ ghi Cần ELM327; chỉ ELM327: TPMS ghi Cần CAN.
 Tắt: đóng các kết nối nguồn xe. Dữ liệu thiếu/hết hạn/mất kết nối hiện —,
 không tạo số0 giả. Nhãn nguồn vẫn hiện khi chưa có số đo.
-TTL hiện tại: RPM4s, nước/điện áp15s, nhiên liệu60s, TPMS/cửa120s.
+TTL hiện tại: RPM4s, nước/điện áp15s, nhiên liệu60s, TPMS/cửa120s. Điều hòa giữ đến khi kết thúc phiên CAN.
 Đây là tuổi bản tin nhận được; firmware có thể trả bộ đệm, chưa chứng minh cảm
 biến vừa đo. Không lưu lịch sử hoặc gửi thông số xe lên mạng.
 Mỗi kết nối CAN/ELM327 có token; callback/disconnect cũ không ghi/xóa phiên mới.

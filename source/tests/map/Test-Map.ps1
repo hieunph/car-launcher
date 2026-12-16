@@ -5,7 +5,7 @@ param(
     [string]$SourceRoot='E:/car-launcher/source',
     [Parameter(Mandatory=$true)][string]$BuildDirectory,
     [Parameter(Mandatory=$true)][string]$MapLibreClasses,
-    [ValidateSet('base','journey','poi','detour')][string]$Mode='base'
+    [ValidateSet('base','journey','poi','detour','features')][string]$Mode='base'
 )
 $ErrorActionPreference='Stop'
 if($Serial -ne 'emulator-5582'){throw 'This fixture is restricted to the hidden test emulator.'}
@@ -14,7 +14,8 @@ function Checked([string]$Program,[string[]]$Arguments){& $Program @Arguments;if
 $tools=Join-Path $SdkRoot 'build-tools/35.0.0';$android=Join-Path $SdkRoot 'platforms/android-35/android.jar'
 $target=Join-Path $SourceRoot '.build/classes.jar';$classes=Join-Path $BuildDirectory ('classes-'+[guid]::NewGuid().ToString('N'));$dex=Join-Path $BuildDirectory ('dex-'+[guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $classes,$dex -Force | Out-Null
-$runner=if($Mode -eq 'journey'){'JourneyInteractionTest'}elseif($Mode -eq 'poi'){'PoiInteractionTest'}elseif($Mode -eq 'detour'){'DetourInteractionTest'}else{'MapInteractionTest'}
+$runner=@{base='MapInteractionTest';journey='JourneyInteractionTest';poi='PoiInteractionTest';detour='DetourInteractionTest';features='MapFeaturesTest'}[$Mode]
+$passTag=@{base='MAP_PASS';journey='JOURNEY_PASS';poi='POI_PASS';detour='DETOUR_PASS';features='FEATURES_PASS'}[$Mode]
 $manifest=Join-Path $BuildDirectory 'AndroidManifest.xml'
 @'
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="vn.tx8.map.tests">
@@ -44,7 +45,7 @@ $granted=@{};foreach($p in $permissions){$granted[$p]=$before -match ([regex]::E
 try{
     $output=& $adb -s $Serial shell am instrument -w ("vn.tx8.map.tests/vn.tx8.tests."+$runner) 2>&1 | Out-String
     $output | Write-Output
-    if($LASTEXITCODE -ne 0 -or $output -notmatch $(if($Mode -eq 'journey'){'JOURNEY_PASS'}elseif($Mode -eq 'poi'){'POI_PASS'}elseif($Mode -eq 'detour'){'DETOUR_PASS'}else{'MAP_PASS'})){throw 'Native map instrumentation failed'}
+    if($LASTEXITCODE -ne 0 -or $output -notmatch $passTag){throw 'Native map instrumentation failed'}
 }finally{
     foreach($p in $permissions){if($granted[$p]){& $adb -s $Serial shell pm grant vn.tx8.waze.preview $p}else{& $adb -s $Serial shell pm revoke vn.tx8.waze.preview $p}}
 }

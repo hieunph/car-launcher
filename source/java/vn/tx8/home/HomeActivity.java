@@ -84,6 +84,7 @@ public class HomeActivity extends Activity {
 
     private MediaPanel mediaPanel;
     private VehicleSummary vehicleSummary;
+    private ClimateBar climateBar;
     private VehicleInspector vehicleInspector;
     private final List<View> entranceViews = new ArrayList<>();
     private final List<View> dockButtons = new ArrayList<>();
@@ -120,10 +121,10 @@ public class HomeActivity extends Activity {
     @Override protected void onResume() {
         super.onResume(); homeVisible=true; loadApps();
         if(homeRoot==null)buildHome(); else {if(vehicleInspector==null||!vehicleInspector.isShowing()){if(mediaPanel!=null)mediaPanel.start();if(vehicleSummary!=null)vehicleSummary.start();}if(mapHost!=null)mapHost.resume();}
-        if(mapHost!=null)mapHost.resume(); handler.removeCallbacks(tick);handler.post(tick);handler.removeCallbacks(connectVehicle);handler.post(connectVehicle);
+        if(mapHost!=null)mapHost.resume(); if(climateBar!=null)climateBar.start();handler.removeCallbacks(tick);handler.post(tick);handler.removeCallbacks(connectVehicle);handler.post(connectVehicle);
     }
     @Override protected void onStart() { super.onStart(); if(mapHost!=null)mapHost.start(); }
-    @Override protected void onPause() { if(mapHost!=null)mapHost.pause(); homeVisible = false; finishEntrance(); handler.removeCallbacks(tick);handler.removeCallbacks(connectVehicle); if (mediaPanel != null) mediaPanel.stop();if(vehicleSummary!=null)vehicleSummary.stop(); super.onPause(); }
+    @Override protected void onPause() { if(mapHost!=null)mapHost.pause(); homeVisible = false; finishEntrance(); handler.removeCallbacks(tick);handler.removeCallbacks(connectVehicle); if (mediaPanel != null) mediaPanel.stop();if(vehicleSummary!=null)vehicleSummary.stop();if(climateBar!=null)climateBar.stop(); super.onPause(); }
     @Override protected void onStop() { if(mapHost!=null)mapHost.stop(); super.onStop(); }
     @Override protected void onDestroy() { if(vehicleInspector!=null)vehicleInspector.dismiss();if (mapHost != null) mapHost.destroy(); super.onDestroy(); }
     @Override public void onBackPressed() { if(mapExpanded&&HomeMapHost.MAP.equals(panePackage)){mapExpanded=false;applyMapExpansion();}else if(mapHost!=null) mapHost.back(); }
@@ -131,7 +132,7 @@ public class HomeActivity extends Activity {
     private void applyMapExpansion(){
         boolean expanded=mapExpanded&&HomeMapHost.MAP.equals(panePackage);
         if(homeHeader==null)return;
-        for(View v:new View[]{homeHeader,homeLeft,homeDock,headerGap,dockGap})v.setVisibility(expanded?View.GONE:View.VISIBLE);
+        for(View v:new View[]{homeHeader,climateBar,homeLeft,homeDock,headerGap,dockGap})v.setVisibility(expanded?View.GONE:View.VISIBLE);
         ((View)homeRoot).setPadding(dp(expanded?12:24),dp(expanded?10:18),dp(expanded?12:24),dp(12));
         expandMap.setText(expanded?"Thu gọn ↙":"Mở rộng ↗");expandMap.setContentDescription(expanded?"Thu gọn bản đồ":"Mở rộng bản đồ");
         expandMap.setVisibility(HomeMapHost.MAP.equals(panePackage)?View.VISIBLE:View.GONE);
@@ -168,17 +169,27 @@ public class HomeActivity extends Activity {
         applyTheme();
         if (mediaPanel != null) mediaPanel.stop();
         if(vehicleSummary!=null)vehicleSummary.stop();
+        if(climateBar!=null)climateBar.stop();
         LinearLayout root = column(); root.setPadding(dp(24), dp(18), dp(24), dp(12)); root.setBackgroundColor(BG);
         LinearLayout header=row();homeHeader=header;
         LinearLayout profile=row();profile.setPadding(dp(4),0,dp(16),0);profile.setOnClickListener(v->showVehicleInfo());profile.setContentDescription("MG HS. Mở thông tin xe");UiMotion.feedback(profile,theme,14,.99f);
         ImageView logo=new ImageView(this);logo.setImageResource(getResources().getIdentifier("mg_logo","drawable",getPackageName()));logo.setColorFilter(WHITE);logo.setScaleType(ImageView.ScaleType.FIT_CENTER);profile.addView(logo,lp(36,36));
-        LinearLayout brand=column();LinearLayout.LayoutParams brandSize=new LinearLayout.LayoutParams(-2,-2);brandSize.leftMargin=dp(12);profile.addView(brand,brandSize);TextView name=text("MG HS",18,WHITE);medium(name);brand.addView(name);TextView eyebrow=text("KHÔNG GIAN LÁI",9,MUTED);eyebrow.setLetterSpacing(.14f);eyebrow.setPadding(0,dp(5),0,0);brand.addView(eyebrow);header.addView(profile,lp(-2,56));
-        header.addView(new View(this),new LinearLayout.LayoutParams(0,1,1));date=text("",12,MUTED);header.addView(date);clock=text("",30,WHITE);clock.setTypeface(Typeface.create("sans-serif-medium",0));clock.setFontFeatureSettings("tnum");LinearLayout.LayoutParams clockSize=new LinearLayout.LayoutParams(-2,-2);clockSize.leftMargin=dp(24);header.addView(clock,clockSize);root.addView(header,lp(-1,56));greeting=null;entranceViews.add(header);space(root,16);headerGap=root.getChildAt(root.getChildCount()-1);
+        LinearLayout.LayoutParams brandSize=new LinearLayout.LayoutParams(-2,-2);brandSize.leftMargin=dp(12);TextView name=text("MG HS",18,WHITE);medium(name);profile.addView(name,brandSize);header.addView(profile,lp(-2,56));
+        climateBar=new ClimateBar(this,theme);
+        boolean separateClimateRow=getResources().getConfiguration().screenWidthDp<870;
+        if(!separateClimateRow){
+            header.addView(new View(this),new LinearLayout.LayoutParams(0,1,1));
+            header.addView(climateBar,lp(552,56));
+        }
+        header.addView(new View(this),new LinearLayout.LayoutParams(0,1,1));date=text("",12,MUTED);header.addView(date);clock=text("",30,WHITE);clock.setTypeface(Typeface.create("sans-serif-medium",0));clock.setFontFeatureSettings("tnum");LinearLayout.LayoutParams clockSize=new LinearLayout.LayoutParams(-2,-2);clockSize.leftMargin=dp(24);header.addView(clock,clockSize);root.addView(header,lp(-1,56));greeting=null;entranceViews.add(header);
+        if(separateClimateRow)root.addView(climateBar,lp(-1,56));
+        if(homeVisible)climateBar.start();
+        space(root,16);headerGap=root.getChildAt(root.getChildCount()-1);
         LinearLayout main = row(); main.setGravity(Gravity.TOP); root.addView(main, new LinearLayout.LayoutParams(-1, 0, 1));
         LinearLayout left = column();homeLeft=left; LinearLayout.LayoutParams leftParams = new LinearLayout.LayoutParams(0, -1, .35f); leftParams.rightMargin = dp(20); main.addView(left, leftParams);
         vehicleSummary=new VehicleSummary(this,theme,()->showVehicleInfo());left.addView(vehicleSummary,new LinearLayout.LayoutParams(-1,0,1));if(homeVisible)vehicleSummary.start();
         space(left,12);
-        AppEntry music = resolveSlot(1); mediaPanel = new MediaPanel(this, theme, music == null ? "com.google.android.apps.youtube.music" : music.component.getPackageName(), pkg -> openMedia(pkg)); left.addView(mediaPanel, lp(-1, 184)); if (homeVisible) mediaPanel.start();
+        AppEntry music = resolveSlot(1); mediaPanel = new MediaPanel(this, theme, music == null ? "com.google.android.apps.youtube.music" : music.component.getPackageName(), pkg -> openMedia(pkg)); left.addView(mediaPanel, lp(-1, -2)); if (homeVisible) mediaPanel.start();
 
         entranceViews.add(vehicleSummary); entranceViews.add(mediaPanel);
         LinearLayout right=column();main.addView(right,new LinearLayout.LayoutParams(0,-1,.65f));
@@ -188,7 +199,6 @@ public class HomeActivity extends Activity {
         mapHost.selectPackage(panePackage); mapHost.setColors(PANEL,MUTED);
         LinearLayout paneHeader=row();paneHeader.setPadding(dp(12),dp(2),dp(8),dp(2));
         paneTitle=text(mapHost.appName(),12,WHITE);medium(paneTitle);paneTitle.setSingleLine();paneTitle.setEllipsize(TextUtils.TruncateAt.END);paneHeader.addView(paneTitle,new LinearLayout.LayoutParams(0,-2,1));
-        TextView choose=text("Đổi ứng dụng",11,WHITE);choose.setGravity(Gravity.CENTER);clickable(choose,theme.inset,Color.TRANSPARENT,10);choose.setOnClickListener(v->choosePane());paneHeader.addView(choose,lp(100,36));
         quickMusic=text("♫ Nhạc",12,WHITE);quickMusic.setGravity(Gravity.CENTER);quickMusic.setOnClickListener(v->openSlot(1));paneHeader.addView(quickMusic,lp(80,44));
         quickApps=text("Ứng dụng",12,WHITE);quickApps.setGravity(Gravity.CENTER);quickApps.setOnClickListener(v->showApps(null));paneHeader.addView(quickApps,lp(84,44));
         expandMap=text("Mở rộng ↗",12,WHITE);expandMap.setGravity(Gravity.CENTER);clickable(expandMap,theme.inset,Color.TRANSPARENT,10);expandMap.setOnClickListener(v->{mapExpanded=!mapExpanded;applyMapExpansion();});paneHeader.addView(expandMap,lp(104,44));
@@ -398,9 +408,9 @@ public class HomeActivity extends Activity {
         for (int i = 0; i < palette.length; i++) { final int color = palette[i]; TextView option = text(names[i] + (accent == color ? "  ✓" : ""), 15, color); option.setGravity(Gravity.CENTER); clickable(option, PANEL, accent == color ? color : BORDER, 12); LinearLayout.LayoutParams colorParams = new LinearLayout.LayoutParams(0, dp(48), 1); colorParams.rightMargin = dp(10); colors.addView(option, colorParams); option.setOnClickListener(v -> { accent = color; preferences.edit().putInt("accent", color).commit(); panel.dialog.dismiss(); buildHome(); }); } settings.addView(colors); space(settings, 22);
         boolean reduced=preferences.getBoolean("reduce_motion",false);
         settings.addView(settingRow("settings","Chuyển động giao diện",reduced?"Giảm chuyển động":"Nhẹ nhàng · phản hồi khi chạm",()->{new AlertDialog.Builder(this).setTitle("Chuyển động giao diện").setSingleChoiceItems(new String[]{"Nhẹ nhàng","Giảm chuyển động"},reduced?1:0,(d,n)->{preferences.edit().putBoolean("reduce_motion",n==1).apply();d.dismiss();panel.dialog.dismiss();buildHome();}).setNegativeButton("Đóng",null).show();}));space(settings,8);
-        settings.addView(settingRow("maps","Bản đồ trên Home","MapLibre · OpenFreeMap · không cần ADB",()->{panel.dialog.dismiss();showMapInfo();}));space(settings,8);
+        settings.addView(settingRow("maps","Bản đồ","Tuyến đường, ngoại tuyến, giao thông và giao diện",()->{panel.dialog.dismiss();mapHost.showServices();}));space(settings,8);
+        settings.addView(settingRow("apps","Ứng dụng trong khung Home",mapHost.appName(),()->{panel.dialog.dismiss();choosePane();}));space(settings,8);
         settings.addView(settingRow("maps","Giấy phép bản đồ","Nguồn mở và ghi công dữ liệu",()->{panel.dialog.dismiss();showMapLicenses();}));space(settings,8);
-        settings.addView(settingRow("maps","Giao diện bản đồ","Theo Home, theo giờ hoặc chọn sáng/tối",()->{panel.dialog.dismiss();mapHost.displayOptions();}));space(settings,8);
         settings.addView(settingRow("maps","Vị trí trên bản đồ",mapHost.status(),()->{panel.dialog.dismiss();openSettings(Settings.ACTION_LOCATION_SOURCE_SETTINGS);}));space(settings,8);
         settings.addView(settingRow("music", "Điều khiển nhạc và video", "YouTube / YouTube Music qua companion", () -> { panel.dialog.dismiss();new AlertDialog.Builder(this).setTitle("Điều khiển trình phát").setMessage("YouTube và YouTube Music dùng ADB companion để đọc tên bài, ảnh bìa, tiến độ và điều khiển phát. Không cần cấp quyền đọc toàn bộ thông báo cho hai ứng dụng này.\n\nCác trình phát khác có thể dùng quyền truy cập thông báo tùy chọn của Android.").setPositiveButton("Đóng",null).setNeutralButton("Trình phát khác",(d,w)->openSettings(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)).show(); })); space(settings, 22);
         settings.addView(settingRow("car", "Nguồn thông tin xe · CAN / OBD", "Tự kết nối CAN TX8 và ELM327 Bluetooth SPP", () -> {panel.dialog.dismiss();new vn.tx8.vehicle.VehiclePanel(this,theme,true).show();}));space(settings,8);
@@ -411,7 +421,7 @@ public class HomeActivity extends Activity {
         TextView shortcutLabel = text("ỨNG DỤNG", 11, MUTED); shortcutLabel.setLetterSpacing(.12f); settings.addView(shortcutLabel); space(settings, 12);
         for (int i = 1; i < SLOT_IDS.length; i++) { final int slot = i; AppEntry app = resolveSlot(slot); settings.addView(settingRow(SLOT_IDS[i], TITLES[i], app == null ? "Chưa chọn ứng dụng" : app.label, () -> { panel.dialog.dismiss(); showApps(slot); })); space(settings, 8); }
         space(settings, 12); settings.addView(settingRow("settings", "Cài đặt Android", "Kết nối, âm thanh và cài đặt hệ thống", () -> { panel.dialog.dismiss(); openSettings(Settings.ACTION_SETTINGS); })); space(settings, 20);
-        TextView about = text("MG Home Preview · 0.14.0\nBản đồ MapLibre native · dữ liệu OpenFreeMap / OpenStreetMap. Chưa xác nhận trên TX8 thật. Giao thức CAN đã đối chiếu APK TX8; chờ xác nhận bản tin trên xe.\nBộ xoay xe 360° dùng 36 ảnh CGI theo góc; không phải mesh CAD.", 12, MUTED); about.setLineSpacing(dp(5), 1); settings.addView(about); panel.show();
+        settings.addView(text("MG Home · 0.18.1",12,MUTED));panel.show();
     }
     @Override public void onRequestPermissionsResult(int request,String[] permissions,int[] grants){
         super.onRequestPermissionsResult(request,permissions,grants);
@@ -420,11 +430,6 @@ public class HomeActivity extends Activity {
     @Override protected void onActivityResult(int request,int result,Intent data){super.onActivityResult(request,result,data);if(mapHost!=null)mapHost.documentResult(request,result,data);}
     @Override public void onLowMemory(){super.onLowMemory();if(mapHost!=null)mapHost.lowMemory();}
     @Override protected void onSaveInstanceState(Bundle state){super.onSaveInstanceState(state);if(mapHost!=null)mapHost.saveState(state);}
-    private void showMapInfo(){
-        new AlertDialog.Builder(this).setTitle("Bản đồ trên Home")
-            .setMessage("MapLibre hiển thị trực tiếp trong APK. Không cần máy tính, ADB, WebView hay ứng dụng Google Maps.\n\nĐã có: bản đồ sáng/tối, GPS theo xe, tìm địa điểm, điểm lưu/gần đây, tính tuyến ô tô, Nhà/Công ty, tuyến thay thế khi có, điểm dừng nhiều chặng và dẫn đường trực quan tiếng Việt.\n\nBản này cần Internet để tìm/tính tuyến và tải vùng mới. Thời gian đến là ước tính, chưa có giao thông trực tiếp. Dẫn đường vẫn hoạt động khi mở nhạc hoặc điện thoại, có thông báo để quay lại hoặc Dừng. GPS kém chính xác sẽ tạm chờ. Đã test máy ảo, chưa kiểm chứng dẫn đường trên TX8 thật.\n\nNguồn: © OpenFreeMap · © OpenMapTiles · © OpenStreetMap contributors. Chạm biểu tượng thông tin trên bản đồ để xem ghi công và liên kết nguồn.")
-            .setPositiveButton("Đóng",null).setNeutralButton("Tải lại bản đồ",(d,w)->{openEmbedded(mapPackage());mapHost.connect();}).setNegativeButton("Nguồn tìm/tuyến",(d,w)->mapHost.showServices()).show();
-    }
     private void showMapLicenses(){
         StringBuilder notice=new StringBuilder();
         try{for(String file:new String[]{"NOTICE.txt","MapLibre-LICENSE.txt","Gestures-LICENSE.txt","Apache-2.0.txt"}){

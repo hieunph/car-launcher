@@ -13,11 +13,19 @@ public final class RouteProgress {
         boolean offRoute=p.distance>threshold||furthest-p.along>Math.max(80,accuracy*3);
         if(!offRoute){segment=p.segment;furthest=Math.max(furthest,p.along);}
         double along=Math.min(route.meters,furthest/route.geometryMeters*route.meters);
-        RoutePlan.Step next=null;
-        for(RoutePlan.Step step:route.steps){if(!"depart".equals(step.type)&&(step.atMeters>along+5||"arrive".equals(step.type))){next=step;break;}}
+        RoutePlan.Step next=null,then=null;
+        for(RoutePlan.Step step:route.steps){
+            if("depart".equals(step.type))continue;
+            if(next==null){
+                if(step.atMeters>along+5||"arrive".equals(step.type))next=step;
+            }else{
+                if(!"arrive".equals(step.type)&&step.atMeters-next.atMeters<=150)then=step;
+                break;
+            }
+        }
         double remaining=Math.max(0,route.meters-along);
         boolean arrival=!offRoute&&accuracy<=35&&remaining<80&&NavPoint.distance(fix,route.points.get(route.points.size()-1))<=35;
-        return new Reading(remaining,route.seconds*remaining/route.meters,p.distance,next,
+        return new Reading(remaining,route.seconds*remaining/route.meters,p.distance,next,then,
                 next==null?remaining:Math.max(0,next.atMeters-along),offRoute,arrival);
     }
     private Projection project(NavPoint fix,int from,int to){
@@ -40,10 +48,10 @@ public final class RouteProgress {
     private static final class Projection{double distance,along,score;int segment;}
     public static final class Reading {
         public final double remainingMeters,remainingSeconds,lateralMeters,nextMeters;
-        public final RoutePlan.Step next;
+        public final RoutePlan.Step next,then;
         public final boolean offRoute,arrival;
-        Reading(double m,double s,double lateral,RoutePlan.Step next,double nextMeters,boolean off,boolean arrival){
-            remainingMeters=m;remainingSeconds=s;lateralMeters=lateral;this.next=next;this.nextMeters=nextMeters;offRoute=off;this.arrival=arrival;
+        Reading(double m,double s,double lateral,RoutePlan.Step next,RoutePlan.Step then,double nextMeters,boolean off,boolean arrival){
+            remainingMeters=m;remainingSeconds=s;lateralMeters=lateral;this.next=next;this.then=then;this.nextMeters=nextMeters;offRoute=off;this.arrival=arrival;
         }
     }
 }

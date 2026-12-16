@@ -15,8 +15,9 @@ import android.widget.ImageView;
 import android.widget.TextView;
 import vn.tx8.home.ThemePalette;
 import vn.tx8.home.VehicleInspector;
+import vn.tx8.vehicle.VehicleData;
 
-/** Exercises actual Android views on the explicitly selected test device. No vehicle fixtures. */
+/** Exercises vehicle views and the in-process CAN readout on the hidden Android device. */
 public final class OrbitInteractionTest extends Instrumentation {
     private Activity activity;private VehicleInspector dialog;private android.app.AlertDialog popup;private View scene;private int checks;
     private boolean demo,protocol;private vn.tx8.vehicle.VehiclePanel vehiclePanel;private SharedPreferences prefs;private boolean hadReduced,oldReduced,hadUnit;private String oldUnit;
@@ -30,7 +31,7 @@ public final class OrbitInteractionTest extends Instrumentation {
             activity=startActivitySync(intent);waitForIdleSync();open();
             if(protocol){
                 expect(containsText(dialog.getWindow().getDecorView(),"ELM327"),"engine cards name ELM327 even without a reading");
-                shortcut("Xem capo");expect(containsText(dialog.getWindow().getDecorView(),"CAN chưa xác nhận"),"capo capability is explicitly unconfirmed");
+                press("Cửa & nắp");press("Capo");expect(containsText(dialog.getWindow().getDecorView(),"CAN chưa xác nhận"),"capo capability is explicitly unconfirmed");
                 press("Áp suất lốp");awaitAsset("mg_hs_inspect_tires");
                 expect(containsText(dialog.getWindow().getDecorView(),"Nhiệt độ:"),"selected tire includes temperature");
                 expect(containsText(dialog.getWindow().getDecorView(),"CAN/TPMS"),"tire source explicitly CAN");saveScreenshot("tx8-tire-sources.png");
@@ -57,10 +58,8 @@ public final class OrbitInteractionTest extends Instrumentation {
             }else{
             expect(angle()==30,"initial angle");
             expect(visible("Vòng tua động cơ"),"overview shows RPM card");
-            shortcut("Xem capo");expect(scene.getContentDescription().toString().startsWith("Đang xem: Capo"),"capo shortcut uses vehicle-state view");
-            press("Tổng quan");shortcut("Xem cốp");expect(scene.getContentDescription().toString().startsWith("Đang xem: Cốp sau"),"tailgate shortcut uses vehicle-state view");
-            press("Tổng quan");shortcut("Xem cửa");expect(!scene.getContentDescription().toString().startsWith("Minh họa:"),"door shortcut keeps live state separate from illustration");
-            press("Tổng quan");shortcut("Xem áp suất lốp");awaitAsset("mg_hs_inspect_tires");expect(visible("kPa")&&visible("bar")&&visible("psi"),"tire shortcut exposes unit selector");
+            expect(!visible("Cốp")&&!visible("Lốp"),"duplicate shortcuts are gone from the overview");
+            press("Áp suất lốp");awaitAsset("mg_hs_inspect_tires");expect(visible("kPa")&&visible("bar")&&visible("psi"),"tire tab exposes unit selector");
             for(String unit:new String[]{"bar","psi","kPa"}){press(unit);expect(prefs.getString("tire_unit","").equals(unit.toLowerCase(java.util.Locale.ROOT)),"unit choice persists: "+unit);for(String tire:new String[]{"Lốp trước trái.","Lốp trước phải.","Lốp sau trái.","Lốp sau phải."}){View marker=findDescription(dialog.getWindow().getDecorView(),tire);expect(marker!=null&&marker.getContentDescription().toString().contains(unit),"scene label uses "+unit+": "+tire);}}
             press("Tổng quan");
             String[] names={"Đầu xe","Trái","Đuôi xe","Phải"};
@@ -70,13 +69,14 @@ public final class OrbitInteractionTest extends Instrumentation {
             press("Trái");press("Phải");press("Đuôi xe");awaitFrame(180);
             final int[] cacheBytes={-1};ui(()->{try{java.lang.reflect.Field field=scene.getClass().getDeclaredField("cache");field.setAccessible(true);cacheBytes[0]=((android.util.LruCache<?,?>)field.get(scene)).size();}catch(Exception error){throw new AssertionError(error);}});expect(cacheBytes[0]>=0&&cacheBytes[0]<=20*1024*1024,"36-frame playback respects20MiB cache budget");
             press("Đầu xe");press("‹");expect(angle()==350,"reverse wraps at zero");press("›");expect(angle()==0,"forward wraps at350");
-            drag(.25f,.65f,0);expect(angle()==140,"slow horizontal drag advances fourteen frames");
-            drag(.65f,.25f,0);expect(angle()==0,"reverse drag returns to front");
+            drag(.25f,.65f,0);expect(angle()==220,"right drag rotates back fourteen frames");awaitFrame(220);
+            drag(.65f,.25f,0);expect(angle()==0,"left drag returns to front");awaitFrame(0);
             drag(.5f,.501f,.25f);expect(angle()==0,"vertical drag does not rotate");
-            int before=angle();flick();int atUp=angle();pause(850);int coast=((angle()-atUp+360)%360)/10;expect(atUp!=before&&coast>0&&coast<=6,"short bounded fling continues then stops");
+            flick(true);int atUp=angle();pause(850);int coast=((atUp-angle()+360)%360)/10;expect(atUp>180&&coast>0&&coast<=6,"right fling coasts in the drag direction");
             int stopped=angle();pause(500);expect(angle()==stopped,"fling stops without a render loop");
-            press("Đầu xe");flick();press("Đầu xe");pause(700);expect(angle()==0,"preset cancels pending inertia");ui(()->scene.performAccessibilityAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_SCROLL_FORWARD,null));expect(angle()==10,"accessible forward rotation");ui(()->scene.performAccessibilityAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD,null));expect(angle()==0,"accessible reverse rotation");pause(250);float initialScale=scale();press("×1.0");pause(100);expect(has("×1.5")&&scale()>initialScale*1.4f,"zoom button changes actual image matrix");press("×1.5");expect(has("×1.0"),"zoom button resets");
-            before=angle();pinch(90,350);expect(!has("×1.0")&&angle()==before,"pinch enlarges image without rotating");
+            press("Đầu xe");flick(false);atUp=angle();pause(850);coast=((angle()-atUp+360)%360)/10;expect(atUp>0&&atUp<180&&coast>0&&coast<=6,"left fling coasts in the drag direction");
+            press("Đầu xe");flick(true);press("Đầu xe");pause(700);expect(angle()==0,"preset cancels pending inertia");ui(()->scene.performAccessibilityAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_SCROLL_FORWARD,null));expect(angle()==10,"accessible forward rotation");ui(()->scene.performAccessibilityAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD,null));expect(angle()==0,"accessible reverse rotation");pause(250);float initialScale=scale();press("×1.0");pause(100);expect(has("×1.5")&&scale()>initialScale*1.4f,"zoom button changes actual image matrix");press("×1.5");expect(has("×1.0"),"zoom button resets");
+            int before=angle();pinch(90,350);expect(!has("×1.0")&&angle()==before,"pinch enlarges image without rotating");
             pause(450);doubleTap();expect(has("×1.0"),"double tap resets pinch zoom");
             pinch(70,700);expect(has("×1.8"),"pinch zoom is capped");pinch(600,60);expect(has("×1.0"),"pinch cannot shrink below fit: "+zoomLabel());
             int width=scene.getWidth();press("Mở rộng");pause(120);expect(scene.getWidth()>width*1.5f&&!visible("Nguồn xe ↗"),"expanded view dedicates width to vehicle");press("Thu gọn");pause(120);expect(Math.abs(scene.getWidth()-width)<=2&&visible("Nguồn xe ↗"),"collapse restores telemetry panel");
@@ -96,10 +96,7 @@ public final class OrbitInteractionTest extends Instrumentation {
             press("Đầu xe");press("Xoay 360°");pause(420);ui(()->{popup=new android.app.AlertDialog.Builder(activity).setTitle("Orbit focus test").setPositiveButton("Close",null).create();popup.show();});for(int n=0;n<50&&!focused(popup.getWindow().getDecorView());n++)pause(100);expect(focused(popup.getWindow().getDecorView()),"popup receives window focus");int behindPopup=angle();pause(750);expect(angle()==behindPopup&&has("Xoay 360°"),"focus loss stops automatic turn; popup="+focused(popup.getWindow().getDecorView())+", scene="+focused(dialog.getWindow().getDecorView())+", spin="+has("Dừng xoay")+", angles="+behindPopup+"/"+angle());ui(()->popup.dismiss());pause(200);expect(has("Xoay 360°"),"focus return does not restart animation");
             press("Đầu xe");prefs.edit().putBoolean("reduce_motion",true).commit();pause(1100);expect(!enabled("Xoay 360°"),"reduced motion disables autoplay");press("›");expect(angle()==10,"manual rotation still works with reduced motion");
             prefs.edit().putBoolean("reduce_motion",false).commit();pause(1100);
-            press("Cửa & nắp");
-            String[] doors={"Capo","Cửa trước trái","Cửa trước phải","Cửa sau trái","Cửa sau phải","Cốp sau"};
-            for(String door:doors){press(door);expect(scene.getContentDescription().toString().contains(door)&&scene.getContentDescription().toString().contains("mở"),"open pose "+door);press("Đóng minh họa");expect(scene.getContentDescription().toString().contains("hình đóng"),"closed pose "+door);}
-            press("Theo trạng thái xe");expect(!scene.getContentDescription().toString().startsWith("Minh họa:"),"live-state mode remains separate from preview");
+            checkDoors();
             press("Tổng quan");press("Xoay 360°");ui(()->dialog.dismiss());pause(500);open();expect(angle()==30&&has("Xoay 360°"),"dismiss during animation and reopen cleanly");
             result.putString("stream","ORBIT_PASS "+checks+" Android interaction checks");}
         }catch(Throwable error){result.putString("stream","ORBIT_FAIL after "+checks+" checks\n"+android.util.Log.getStackTraceString(error));}
@@ -108,6 +105,35 @@ public final class OrbitInteractionTest extends Instrumentation {
             if(prefs!=null){SharedPreferences.Editor edit=prefs.edit();if(hadReduced)edit.putBoolean("reduce_motion",oldReduced);else edit.remove("reduce_motion");if(hadUnit)edit.putString("tire_unit",oldUnit);else edit.remove("tire_unit");edit.commit();}
         }
         finish(Activity.RESULT_OK,result);
+    }
+    private void checkDoors(){
+        String prior=prefs.getString("vehicle_source",null);
+        long token=VehicleData.beginCan();
+        prefs.edit().putString("vehicle_source","can").commit();
+        try{
+            press("Cửa & nắp");
+            expect(!has("Mở minh họa")&&!has("Đóng minh họa")&&!has("Theo trạng thái xe"),"simulation controls are absent");
+            press("Capo");VehicleData.canDoor(token,0,1);awaitAsset("mg_hs_inspect_closed");
+            expect(scene.getContentDescription().toString().equals("Capo. CAN chưa xác nhận"),"unknown bonnet is never shown as open");
+            String[] doors={"Cửa trước trái","Cửa trước phải","Cửa sau trái","Cửa sau phải","Cốp sau"};
+            String[] open={"door_fl","door_fr","door_rl","door_rr","tailgate"};
+            String[] closed={"left_closed","right_closed","left_closed","right_closed","closed"};
+            for(int i=0;i<doors.length;i++){
+                press(doors[i]);awaitAsset("mg_hs_inspect_closed");
+                expect(scene.getContentDescription().toString().equals(doors[i]+". Chưa có dữ liệu"),"selecting an unknown part preserves unknown status");
+                VehicleData.canDoor(token,i+1,1);awaitAsset("mg_hs_inspect_"+open[i]);
+                expect(scene.getContentDescription().toString().equals(doors[i]+". Mở"),"only an open CAN reading selects the open image");
+                VehicleData.canDoor(token,i+1,0);awaitAsset("mg_hs_inspect_"+closed[i]);
+                expect(scene.getContentDescription().toString().equals(doors[i]+". Đóng"),"closed CAN reading updates the selected part");
+            }
+            VehicleData.canDoor(token,2,1);VehicleData.canDoor(token,5,1);press("Tổng quan");
+            expect(visible("1 cửa đang mở · Cốp đang mở"),"overview retains a contextual live door alert");
+        }finally{
+            VehicleData.endCan(token);
+            SharedPreferences.Editor editor=prefs.edit();
+            if(prior==null)editor.remove("vehicle_source");else editor.putString("vehicle_source",prior);
+            editor.commit();
+        }
     }
     private void awaitVehiclePanel(){for(int n=0;n<60&&!focused(vehiclePanel.getWindow().getDecorView());n++)pause(100);expect(focused(vehiclePanel.getWindow().getDecorView()),"vehicle panel visible and focused");pause(500);}
     private boolean containsText(View root,String part){if(root instanceof TextView&&((TextView)root).getText().toString().contains(part))return true;if(root instanceof ViewGroup){ViewGroup group=(ViewGroup)root;for(int i=0;i<group.getChildCount();i++)if(containsText(group.getChildAt(i),part))return true;}return false;}
@@ -120,7 +146,6 @@ public final class OrbitInteractionTest extends Instrumentation {
     private View findClass(View root,String name){if(root.getClass().getSimpleName().equals(name))return root;if(root instanceof ViewGroup){ViewGroup group=(ViewGroup)root;for(int i=0;i<group.getChildCount();i++){View found=findClass(group.getChildAt(i),name);if(found!=null)return found;}}return null;}
     private View findText(View root,String text){if(root.getVisibility()!=View.VISIBLE)return null;if(root instanceof TextView&&((TextView)root).getText().toString().equals(text))return root;if(root instanceof ViewGroup){ViewGroup group=(ViewGroup)root;for(int i=0;i<group.getChildCount();i++){View found=findText(group.getChildAt(i),text);if(found!=null)return found;}}return null;}
     private View findDescription(View root,String description){if(root.getVisibility()!=View.VISIBLE)return null;if((root.getContentDescription()==null?"":root.getContentDescription().toString()).startsWith(description))return root;if(root instanceof ViewGroup){ViewGroup group=(ViewGroup)root;for(int i=0;i<group.getChildCount();i++){View found=findDescription(group.getChildAt(i),description);if(found!=null)return found;}}return null;}
-    private void shortcut(String description){ui(()->{View control=findDescription(dialog.getWindow().getDecorView(),description);if(control==null||!control.performClick())throw new AssertionError("Missing shortcut: "+description);});waitForIdleSync();}
     private void awaitAsset(String expected){for(int n=0;n<50&&!expected.equals(shownFrame());n++)pause(50);expect(expected.equals(shownFrame()),"actual pose asset "+expected);}
     private void saveScreenshot(String name)throws java.io.IOException{android.graphics.Bitmap bitmap=getUiAutomation().takeScreenshot();if(bitmap==null)throw new AssertionError("Missing screenshot");try(java.io.FileOutputStream out=new java.io.FileOutputStream(new java.io.File(getTargetContext().getExternalFilesDir(null),name))){if(!bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG,100,out))throw new AssertionError("Screenshot compression failed");}finally{bitmap.recycle();}}
     private boolean has(String label){final boolean[] found={false};ui(()->found[0]=findText(dialog.getWindow().getDecorView(),label)!=null);return found[0];}
@@ -136,7 +161,7 @@ public final class OrbitInteractionTest extends Instrumentation {
     private void event(long down,long when,int action,float x,float y){ui(()->{MotionEvent event=MotionEvent.obtain(down,when,action,x,y,0);scene.dispatchTouchEvent(event);event.recycle();});}
     private void touch(){long t=SystemClock.uptimeMillis();event(t,t,MotionEvent.ACTION_DOWN,scene.getWidth()*.5f,scene.getHeight()*.5f);event(t,t+20,MotionEvent.ACTION_UP,scene.getWidth()*.5f,scene.getHeight()*.5f);}
     private void drag(float from,float to,float vertical){long t=SystemClock.uptimeMillis();float y=scene.getHeight()*.45f;event(t,t,MotionEvent.ACTION_DOWN,scene.getWidth()*from,y);for(int i=1;i<=12;i++){pause(95);event(t,SystemClock.uptimeMillis(),MotionEvent.ACTION_MOVE,scene.getWidth()*(from+(to-from)*i/12),y+scene.getHeight()*vertical*i/12);}pause(120);event(t,SystemClock.uptimeMillis(),MotionEvent.ACTION_UP,scene.getWidth()*to,y+scene.getHeight()*vertical);pause(400);}
-    private void flick(){long t=SystemClock.uptimeMillis()-40;float y=scene.getHeight()*.45f;event(t,t,MotionEvent.ACTION_DOWN,scene.getWidth()*.25f,y);event(t,t+16,MotionEvent.ACTION_MOVE,scene.getWidth()*.4f,y);event(t,t+32,MotionEvent.ACTION_MOVE,scene.getWidth()*.55f,y);event(t,t+40,MotionEvent.ACTION_UP,scene.getWidth()*.55f,y);}
+    private void flick(boolean right){long t=SystemClock.uptimeMillis()-40;float y=scene.getHeight()*.45f;float width=scene.getWidth();event(t,t,MotionEvent.ACTION_DOWN,width*(right?.25f:.75f),y);event(t,t+16,MotionEvent.ACTION_MOVE,width*(right?.4f:.6f),y);event(t,t+32,MotionEvent.ACTION_MOVE,width*(right?.55f:.45f),y);event(t,t+40,MotionEvent.ACTION_UP,width*(right?.55f:.45f),y);}
     private void doubleTap(){long t=SystemClock.uptimeMillis();float x=scene.getWidth()*.5f,y=scene.getHeight()*.4f;event(t,t,MotionEvent.ACTION_DOWN,x,y);pause(30);event(t,SystemClock.uptimeMillis(),MotionEvent.ACTION_UP,x,y);pause(90);t=SystemClock.uptimeMillis();event(t,t,MotionEvent.ACTION_DOWN,x,y);pause(30);event(t,SystemClock.uptimeMillis(),MotionEvent.ACTION_UP,x,y);pause(50);}
     private void pinchEvent(long down,int action,int count,float span){ui(()->{MotionEvent.PointerProperties[] props=new MotionEvent.PointerProperties[count];MotionEvent.PointerCoords[] coords=new MotionEvent.PointerCoords[count];for(int i=0;i<count;i++){props[i]=new MotionEvent.PointerProperties();props[i].id=i;props[i].toolType=MotionEvent.TOOL_TYPE_FINGER;coords[i]=new MotionEvent.PointerCoords();coords[i].x=scene.getWidth()*.5f+(i==0?-span/2:span/2);coords[i].y=scene.getHeight()*.45f;coords[i].pressure=1;coords[i].size=1;}MotionEvent event=MotionEvent.obtain(down,SystemClock.uptimeMillis(),action,count,props,coords,0,0,1,1,0,0,android.view.InputDevice.SOURCE_TOUCHSCREEN,0);scene.dispatchTouchEvent(event);event.recycle();});}
     private void pinch(float from,float to){long t=SystemClock.uptimeMillis();pinchEvent(t,MotionEvent.ACTION_DOWN,1,from);pinchEvent(t,MotionEvent.ACTION_POINTER_DOWN|(1<<MotionEvent.ACTION_POINTER_INDEX_SHIFT),2,from);for(int i=1;i<=8;i++){pause(25);pinchEvent(t,MotionEvent.ACTION_MOVE,2,from+(to-from)*i/8);}pinchEvent(t,MotionEvent.ACTION_POINTER_UP|(1<<MotionEvent.ACTION_POINTER_INDEX_SHIFT),2,to);pinchEvent(t,MotionEvent.ACTION_UP,1,to);pause(100);}

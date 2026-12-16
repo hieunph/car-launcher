@@ -117,7 +117,7 @@ public final class PoiPanel {
     }
     private String scopeLabel(CostScope scope){return scope.source.originSource+" lúc "+new SimpleDateFormat("HH:mm:ss",new Locale("vi","VN")).format(new Date(scope.epoch))+" · "+(scope.source.targets.size()-1)+" điểm dừng trước đích";}
     private boolean validScope(CostScope scope){Snapshot now=trip.snapshot();long age=SystemClock.elapsedRealtime()-scope.started;
-        return active&&!destroyed&&scope.source.matches(now)&&now.origin!=null&&scope.source.originSource.equals(now.originSource)&&(!now.navigating||now.gpsReady)&&NavPoint.distance(scope.source.origin,now.origin)<=300&&age>=0&&age<=120000&&scope.endpoint.equals(routes.routeEndpoint());}
+        return active&&!destroyed&&scope.source.matches(now)&&now.origin!=null&&scope.source.originSource.equals(now.originSource)&&(!now.navigating||now.gpsReady)&&NavPoint.distance(scope.source.origin,now.origin)<=300&&age>=0&&age<=120000&&scope.endpoint.equals(routes.routeIdentity());}
     private void compareBatch(){
         if(costRequest!=null){cancelCost();return;}if(result==null||result.items.isEmpty()){toast("Tìm tiện ích trước khi so sánh");return;}
         List<Poi> points=new ArrayList<>();for(Poi poi:result.items)if(!detours.containsKey(poi.id)&&points.size()<3)points.add(poi);
@@ -130,7 +130,7 @@ public final class PoiPanel {
         if(now.busy){toast("Chờ tính xong tuyến hiện tại");return;}
         if(now.origin==null||now.targets.isEmpty()||(now.navigating&&!now.gpsReady)){toast("Bật GPS hoặc chọn điểm xuất phát để tính đường ghé");return;}
         if(now.targets.size()>6){toast("Hành trình có quá nhiều điểm dừng để so sánh");return;}
-        if(costScope==null||!validScope(costScope)){resetCosts("");costScope=new CostScope(now,routes.routeEndpoint());}
+        if(costScope==null||!validScope(costScope)){resetCosts("");costScope=new CostScope(now,routes.routeIdentity());}
         final CostScope scope=costScope;final int token=++costGeneration;final MapDataClient.Request task=new MapDataClient.Request();costRequest=task;
         final List<Poi> selectedPoints=new ArrayList<>(points.subList(0,Math.min(3,points.size())));
         for(Poi poi:selectedPoints){costLoading.add(poi.id);detours.remove(poi.id);}updateCostUi();renderResults();

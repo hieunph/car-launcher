@@ -84,7 +84,7 @@ final class VehicleScene extends FrameLayout {
             @Override public boolean onFling(MotionEvent a,MotionEvent b,float vx,float vy){
                 if(multiTouch||!dragging||Math.abs(vx)<=Math.abs(vy)||!UiMotion.enabled(getContext()))return false;
                 coastRemaining=Math.min(6,(int)(Math.abs(vx)/Math.max(dp(200),getWidth()*.35f)));
-                if(coastRemaining>0){coastDirection=vx>0?1:-1;coastDelay=25;main.postDelayed(coast,coastDelay);}return true;
+                if(coastRemaining>0){coastDirection=vx<0?1:-1;coastDelay=25;main.postDelayed(coast,coastDelay);}return true;
             }
         });
     }
@@ -141,7 +141,7 @@ final class VehicleScene extends FrameLayout {
                 if(multiTouch){if(pinching&&event.getPointerCount()==2){float distance=span(event);if(pinchSpan<dp(20)){pinchSpan=distance;pinchZoom=zoom;}else setZoom(pinchZoom*distance/pinchSpan);}return true;}
                 float dx=event.getX()-gestureX,dy=event.getY()-gestureY;
                 if(!dragging&&Math.abs(dx)>touchSlop&&Math.abs(dx)>Math.abs(dy)){dragging=true;getParent().requestDisallowInterceptTouchEvent(true);}
-                if(dragging){int steps=Math.round(dx/Math.max(dp(16),getWidth()/(float)OrbitFrames.COUNT));int next=wrap(gestureIndex+steps);if(next!=orbitIndex)rotate.accept(next);}return true;
+                if(dragging){int steps=Math.round(-dx/Math.max(dp(16),getWidth()/(float)OrbitFrames.COUNT));int next=wrap(gestureIndex+steps);if(next!=orbitIndex)rotate.accept(next);}return true;
             case MotionEvent.ACTION_UP:if(!dragging&&!multiTouch)performClick();getParent().requestDisallowInterceptTouchEvent(false);return true;
             case MotionEvent.ACTION_CANCEL:cancelCoast();getParent().requestDisallowInterceptTouchEvent(false);return true;
             default:return true;

@@ -70,8 +70,16 @@ Callback_0273_RZC_XP1_MingJueRuiTeng bao gồm profile852241 và1048849.
 - Cửa: 0=capo, 1=trước trái, 2=trước phải, 3=sau trái, 4=sau phải, 5=cốp.
 - Áp suất: 160/161/162/163 = FL/FR/RL/RR.
 - Nhiệt độ lốp: 164/165/166/167 = FL/FR/RL/RR.
-- Cảnh báo lốp: 168/169/170/171 = FL/FR/RL/RR; chưa gán ý nghĩa từng giá trị
-  cảnh báo nếu chưa đối chiếu đủ tài liệu/hiển thị và dữ liệu thật.
+- Cảnh báo lốp: 168/169/170/171 = FL/FR/RL/RR. Act20ZSCarTire cùng họ
+  RZC hiển thị 1 là cảnh báo. Giá trị 0 xóa cảnh báo và trùng giá trị bộ đệm
+  sau khi đổi profile. App hiện cảnh báo khi nhận 1, các giá trị khác xóa.
+- Điều hòa: decoder k0.b9, bản tin 0x21, phát nhiệt độ đặt trái/phải qua
+  update27/28. Air_0273_RZC_17MingJueRuiTeng là UI được chọn cho cả hai profile
+  MG HS; dùng -2 là LO, -3 là HI. Các giá trị đo được decoder phát là 16–28 °C.
+  Cùng bản tin còn có A/C (11) và cấp quạt (21).
+- Bản tin 0x27 chuyển nhiệt độ ngoài trời qua Main module0/update40.
+  Bản tin 0x29 cập nhật quỹ đạo camera lùi qua Main/update41. Giá trị góc đã
+  qua quy đổi và hiệu chỉnh theo firmware, cần kiểm tra xe trước khi dùng.
 - Đơn vị áp suất:172. UI cùng họ hiển thị unit0: raw*10 kPa;
   unit1: raw/10 bar; unit2: raw psi. Quy đổi hiện tại của MG Home về kPa khớp.
 - UI Act20ZSCarTire dùng raw-60 cho nhiệt độ °C, 255 là thiếu dữ liệu.

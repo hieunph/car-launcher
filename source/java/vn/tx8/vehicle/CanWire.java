@@ -4,13 +4,15 @@ import android.os.*;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import vn.tx8.vehicle.core.MgHsCanProfile;
+import vn.tx8.vehicle.core.ClimateAction;
 
-/** Exact TX8 CAN module7 IPC. No command/get API and no subscriptions to other vehicles. */
+/** Exact TX8 CAN module7 IPC. Scalar subscriptions and the stock MG HS climate button commands. */
 public final class CanWire {
     public interface Receiver {void update(int code,int[] values);}
     public static final String TOOLKIT="com.syu.ipc.IRemoteToolkit",MODULE="com.syu.ipc.IRemoteModule",CALLBACK="com.syu.ipc.IModuleCallback";
     private final IBinder module;private final Binder callback;
     private final Set<Integer> subscriptions=ConcurrentHashMap.newKeySet();private volatile boolean closed;
+    private volatile int reportedProfile;
     public CanWire(IBinder toolkit,int serviceUid,Receiver receiver)throws RemoteException{
         if(!TOOLKIT.equals(toolkit.getInterfaceDescriptor()))throw new SecurityException("Unknown FYT toolkit protocol");
         Parcel data=Parcel.obtain(),reply=Parcel.obtain();IBinder value;
@@ -26,10 +28,33 @@ public final class CanWire {
                 if(data.dataAvail()<16||data.dataAvail()>4096)return true;
                 int code;int[] values;float[] floats;String[] strings;
                 try{code=data.readInt();values=data.createIntArray();floats=data.createFloatArray();strings=data.createStringArray();}catch(RuntimeException malformed){return true;}
-                if(data.dataAvail()==0&&MgHsCanProfile.allows(code)&&subscriptions.contains(code)&&values!=null&&values.length==1&&(floats==null||floats.length==0)&&(strings==null||strings.length==0)&&!closed)receiver.update(code,values);
+                if(data.dataAvail()==0&&MgHsCanProfile.allows(code)&&subscriptions.contains(code)&&values!=null&&values.length==1&&(floats==null||floats.length==0)&&(strings==null||strings.length==0)&&!closed){
+                    if(code==MgHsCanProfile.PROFILE)reportedProfile=values[0];
+                    receiver.update(code,values);
+                }
                 return true;
             }
         };
+    }
+    public synchronized boolean pressClimate(ClimateAction action,int expectedProfile)throws RemoteException{
+        if(closed||action==null||!MgHsCanProfile.matches(expectedProfile)||reportedProfile!=expectedProfile)return false;
+        sendClimateButton(action.button,action.press);
+        // The stock UI sends a down event and a release as two ordered module calls.
+        SystemClock.sleep(60);
+        if(reportedProfile!=expectedProfile)return false;
+        sendClimateButton(action.button,0);
+        return true;
+    }
+    private void sendClimateButton(int button,int state)throws RemoteException{
+        Parcel data=Parcel.obtain();
+        try{
+            data.writeInterfaceToken(MODULE);
+            data.writeInt(5);
+            data.writeIntArray(new int[]{button,state});
+            data.writeFloatArray(null);
+            data.writeStringArray(null);
+            if(!module.transact(1,data,null,IBinder.FLAG_ONEWAY))throw new RemoteException("TX8 climate command unavailable");
+        }finally{data.recycle();}
     }
     public synchronized void subscribe(int code)throws RemoteException {
         if(!MgHsCanProfile.allows(code))throw new SecurityException("CAN property not in TX8 MG HS read allowlist");

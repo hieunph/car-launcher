@@ -32,8 +32,10 @@ import org.maplibre.android.annotations.MarkerOptions;
 import org.maplibre.android.camera.CameraPosition;
 import org.maplibre.android.camera.CameraUpdateFactory;
 import org.maplibre.android.geometry.LatLng;
+import org.maplibre.android.geometry.LatLngBounds;
 import org.maplibre.android.location.LocationComponent;
 import org.maplibre.android.location.LocationComponentActivationOptions;
+import org.maplibre.android.location.modes.RenderMode;
 import org.maplibre.android.maps.MapLibreMap;
 import org.maplibre.android.maps.MapLibreMapOptions;
 import org.maplibre.android.maps.MapView;
@@ -48,12 +50,16 @@ import static org.maplibre.android.style.layers.PropertyFactory.*;
 /** Native renderer. No bridge, secondary app, WebView or Google Play Services required. */
 public final class NativeMapPane extends FrameLayout implements LocationListener {
     public static final int LOCATION_PERMISSION = 381;
+    private static final LatLng DEFAULT_CENTER = new LatLng(10.7769, 106.7009);
+    private static final float DEFAULT_ZOOM = 12f;
     private final Activity activity;
     private final SharedPreferences prefs;
     private final LocationManager locations;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final MapView view;
-    private final TextView status, locate, destination;
+    private final TextView status, locate, orientation, overview, destination, attribution;
+    private final VehicleCourse vehicleCourse = new VehicleCourse();
+    private final OfflineMaps offlineMaps;
     private final LinearLayout controls;
     private MapLibreMap map;
     private Location fix;
@@ -66,10 +72,13 @@ public final class NativeMapPane extends FrameLayout implements LocationListener
     private JourneyPanel journey;
     private final NavigationService.Listener navigationListener = state -> {
         if(!resumed||destroyed)return;
-        if(state!=null&&state.running){stopLocations();Location latest=state.location();if(latest!=null)onLocationChanged(latest);}
-        else startLocations();
         journey.syncNavigation(state);
-        if(state!=null&&state.running)restoreJourneyPin(state.destination);
+        if (state != null && state.running) {
+            stopLocations();
+            Location latest = state.location();
+            if (latest != null) onLocationChanged(latest);
+            restoreJourneyPin(state.destination);
+        } else startLocations();
     };
     private final Runnable styleTimeout = () -> {
         if (!destroyed && !styleReady) { mapFailed = true; updateStatus(); }
@@ -82,7 +91,9 @@ public final class NativeMapPane extends FrameLayout implements LocationListener
                 if (map != null && map.getLocationComponent().isLocationComponentActivated())
                     map.getLocationComponent().setLocationComponentEnabled(false);
             }
-            boolean requested=resolveTheme(activity.getSharedPreferences("tx8_home",0).getBoolean("light_theme",true));if(requested!=light)applyTheme(requested);
+            boolean requested=resolveTheme(activity.getSharedPreferences("tx8_home",0).getBoolean("light_theme",true));
+            if(requested!=light&&MapNetwork.online(activity))applyTheme(requested);
+            journey.refreshTraffic();
             updateStatus(); updateDestination(); handler.postDelayed(this, 5000);
         }
     };
@@ -94,9 +105,16 @@ public final class NativeMapPane extends FrameLayout implements LocationListener
         following = prefs.getBoolean("follow", true);
         light = resolveTheme(activity.getSharedPreferences("tx8_home", 0).getBoolean("light_theme", true));
         MapLibre.getInstance(activity.getApplicationContext());
+        MapNetwork.install(activity);
+        offlineMaps = new OfflineMaps(activity, this);
         view = new MapView(activity, new MapLibreMapOptions().textureMode(true).attributionEnabled(true));
         view.setContentDescription("Bản đồ. Kéo để di chuyển, chụm để thu phóng, nhấn giữ để ghim điểm");
         view.onCreate(null); addView(view, new LayoutParams(-1, -1));
+        attribution = label("OpenFreeMap · © OpenMapTiles · © OpenStreetMap", 10);
+        attribution.setPadding(dp(6), dp(3), dp(6), dp(3));
+        LayoutParams credits = new LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.LEFT);
+        credits.setMargins(dp(28), 0, dp(8), dp(5));
+        addView(attribution, credits);
         status = label("Đang tải bản đồ…", 12);
         status.setPadding(dp(12), dp(9), dp(12), dp(9));
         LayoutParams badge = new LayoutParams(-2, -2, Gravity.TOP | Gravity.LEFT);
@@ -109,14 +127,12 @@ public final class NativeMapPane extends FrameLayout implements LocationListener
         locate = button("◎", "Về vị trí hiện tại", () -> locate());
         button("+", "Phóng to bản đồ", () -> zoom(1));
         button("−", "Thu nhỏ bản đồ", () -> zoom(-1));
-        button("N", "Chuyển hướng Bắc hoặc hướng xe", () -> {
-            boolean course=!prefs.getBoolean("course_up",true);prefs.edit().putBoolean("course_up",course).apply();
-            if(!course&&map!=null)map.resetNorth();else if(following)centerOnFix(false);
-            android.widget.Toast.makeText(activity,course?"Hướng xe ở phía trên":"Hướng Bắc ở phía trên",android.widget.Toast.LENGTH_SHORT).show();
-        });
-        button("▣", "Xem toàn tuyến", () -> journey.overview());
+        orientation = button("↑", "Chuyển hướng Bắc hoặc hướng xe", this::toggleOrientation);
+        updateOrientationControl();
+        overview = button("▣", "Xem toàn tuyến", () -> journey.overview());
+        overview.setVisibility(GONE);
         destination = label("", 12); destination.setPadding(dp(12), dp(8), dp(12), dp(8));
-        destination.setVisibility(GONE); destination.setOnClickListener(v -> showPin());
+        destination.setVisibility(GONE);
         LayoutParams pinSize = new LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.LEFT);
         pinSize.setMargins(dp(12), 0, dp(76), dp(32)); addView(destination, pinSize);
         removeView(destination);
@@ -149,14 +165,33 @@ public final class NativeMapPane extends FrameLayout implements LocationListener
         applyTheme(light);
     }
 
+    private boolean courseUp() { return prefs.getBoolean("course_up", true); }
+
+    private void updateOrientationControl() {
+        orientation.setText(courseUp() ? "↑" : "N");
+    }
+
+    private void toggleOrientation() {
+        boolean course = !courseUp();
+        prefs.edit().putBoolean("course_up", course).apply();
+        updateOrientationControl();
+        if (map != null) {
+            if (!course) map.resetNorth();
+            else if (following) centerOnFix(false);
+            else if (Float.isFinite(vehicleCourse.bearing()))
+                map.easeCamera(CameraUpdateFactory.bearingTo(vehicleCourse.bearing()), 700);
+        }
+        android.widget.Toast.makeText(activity, course ? "Theo hướng xe" : "Cố định hướng Bắc", android.widget.Toast.LENGTH_SHORT).show();
+    }
+
     private CameraPosition restoredCamera() {
-        double lat = Double.longBitsToDouble(prefs.getLong("latitude", Double.doubleToLongBits(16.05)));
-        double lon = Double.longBitsToDouble(prefs.getLong("longitude", Double.doubleToLongBits(108.20)));
-        float zoom = prefs.getFloat("zoom", 5.2f), bearing = prefs.getFloat("bearing", 0), tilt = prefs.getFloat("tilt", 0);
+        double lat = Double.longBitsToDouble(prefs.getLong("latitude", Double.doubleToLongBits(DEFAULT_CENTER.getLatitude())));
+        double lon = Double.longBitsToDouble(prefs.getLong("longitude", Double.doubleToLongBits(DEFAULT_CENTER.getLongitude())));
+        float zoom = prefs.getFloat("zoom", DEFAULT_ZOOM), bearing = prefs.getFloat("bearing", 0), tilt = prefs.getFloat("tilt", 0);
         if (!Double.isFinite(lat) || !Double.isFinite(lon) || Math.abs(lat) > 85 || Math.abs(lon) > 180)
-            { lat = 16.05; lon = 108.20; }
+            { lat = DEFAULT_CENTER.getLatitude(); lon = DEFAULT_CENTER.getLongitude(); }
         return new CameraPosition.Builder().target(new LatLng(lat, lon))
-                .zoom(Float.isFinite(zoom) ? Math.max(2, Math.min(19, zoom)) : 5.2)
+                .zoom(Float.isFinite(zoom) ? Math.max(2, Math.min(19, zoom)) : DEFAULT_ZOOM)
                 .bearing(Float.isFinite(bearing) ? bearing : 0)
                 .tilt(Float.isFinite(tilt) ? Math.max(0, Math.min(60, tilt)) : 0).build();
     }
@@ -171,7 +206,7 @@ public final class NativeMapPane extends FrameLayout implements LocationListener
         if (map == null || destroyed) return;
         final int generation = ++styleGeneration;
         styleReady = false; mapFailed = false;
-        styleUrl = "https://tiles.openfreemap.org/styles/" + (light ? "liberty" : "dark");
+        styleUrl = basemapStyle(light);
         updateStatus(); handler.removeCallbacks(styleTimeout); handler.postDelayed(styleTimeout, 20000);
         map.setStyle(styleUrl, style -> {
             if (destroyed || generation != styleGeneration) return;
@@ -180,6 +215,18 @@ public final class NativeMapPane extends FrameLayout implements LocationListener
             if(pinnedPoint!=null&&pin==null)pin=map.addMarker(new MarkerOptions().position(pinnedPoint));
             updateLocationLayer(); updateStatus(); journey.onStyleLoaded();
         });
+    }
+    String basemapStyle(boolean light) { return "https://tiles.openfreemap.org/styles/"+(light?"liberty":"dark"); }
+    boolean isLightMap() { return light; }
+    void refreshMapAttribution(){
+        String text="OpenFreeMap · © OpenMapTiles · © OpenStreetMap"+(journey.trafficVisible()?" · © TomTom":"");
+        if(!text.contentEquals(attribution.getText()))attribution.setText(text);
+    }
+    void showOfflineMaps(vn.tx8.map.core.RoutePlan route){offlineMaps.show(route);}
+    void openOfflineArea(LatLngBounds area,boolean light,double maxZoom){
+        prefs.edit().putString("map_theme",light?"light":"dark").apply();
+        applyTheme(light);follow(false);
+        if(map!=null)map.easeCamera(CameraUpdateFactory.newLatLngZoom(area.getCenter(),Math.min(maxZoom,12)),600);
     }
     public void retry() { loadStyle(); }
     private void improveNightContrast(Style style) {
@@ -217,6 +264,7 @@ public final class NativeMapPane extends FrameLayout implements LocationListener
         int fg = light ? 0xff202e39 : 0xffe6eff5;
         status.setTextColor(fg); destination.setTextColor(fg);
         status.setBackground(background()); destination.setBackground(background());
+        attribution.setTextColor(fg); attribution.setBackground(background());
         for (int i = 0; i < controls.getChildCount(); i++) {
             TextView b = (TextView)controls.getChildAt(i); b.setTextColor(fg); b.setBackground(background());
         }
@@ -230,10 +278,10 @@ public final class NativeMapPane extends FrameLayout implements LocationListener
     }
     public void pause() {
         if (!resumed || destroyed) return;
-        NavigationService.unobserve(navigationListener);journey.pause(); saveCamera(); stopLocations(); handler.removeCallbacks(freshness); view.onPause(); resumed = false;
+        NavigationService.unobserve(navigationListener);journey.pause();offlineMaps.pause();saveCamera();stopLocations();handler.removeCallbacks(freshness);view.onPause();resumed=false;
     }
     public void stop() { pause(); if (started && !destroyed) { view.onStop(); started = false; } }
-    public void destroy() { if (destroyed) return; stop(); journey.destroy(); handler.removeCallbacksAndMessages(null); view.onDestroy(); destroyed = true; }
+    public void destroy() { if (destroyed) return; stop(); journey.destroy();offlineMaps.destroy();handler.removeCallbacksAndMessages(null); view.onDestroy(); destroyed = true; }
     public void lowMemory() { if (!destroyed) view.onLowMemory(); }
     public void saveState(Bundle state) { if (!destroyed) { saveCamera(); view.onSaveInstanceState(state); } }
     public String status() { return status.getText().toString(); }
@@ -300,6 +348,7 @@ public final class NativeMapPane extends FrameLayout implements LocationListener
         if(fix!=null && fresh(fix) && (SystemClock.elapsedRealtimeNanos()-fix.getElapsedRealtimeNanos())<5000000000L
                 && location.getAccuracy()>Math.max(50,fix.getAccuracy()*3))return;
         boolean first = fix == null; fix = new Location(location);
+        vehicleCourse.update(fix);
         updateLocationLayer(); if (following) centerOnFix(first); updateStatus(); updateDestination(); journey.onLocation(fix);
     }
     private void updateLocationLayer() {
@@ -309,20 +358,30 @@ public final class NativeMapPane extends FrameLayout implements LocationListener
                 LocationComponentActivationOptions.builder(activity, map.getStyle()).useDefaultLocationEngine(false).build());
         boolean valid = fix != null && fresh(fix);
         lc.setLocationComponentEnabled(valid);
-        if (valid) lc.forceLocationUpdate(fix);
+        if (valid) {
+            float bearing = vehicleCourse.bearing();
+            int mode = Float.isFinite(bearing) ? RenderMode.GPS : RenderMode.NORMAL;
+            if (lc.getRenderMode() != mode) lc.setRenderMode(mode);
+            Location display = new Location(fix);
+            if (mode == RenderMode.GPS) display.setBearing(bearing);
+            lc.forceLocationUpdate(display);
+        }
     }
     private void centerOnFix(boolean zoomIn) {
         if (map == null || fix == null || !fresh(fix)) return;
         if(journey.navigating() && navigationFix()==null)return;
-        CameraPosition camera = new CameraPosition.Builder(map.getCameraPosition())
+        CameraPosition current = map.getCameraPosition();
+        CameraPosition.Builder camera = new CameraPosition.Builder(current)
                 .target(new LatLng(fix.getLatitude(), fix.getLongitude()))
-                .zoom(zoomIn ? Math.max(15, map.getCameraPosition().zoom) : map.getCameraPosition().zoom).build();
-        if(journey.navigating()){
-            double next=journey.nextTurnMeters();double zoom=next<150?17.5:next<500?16.7:15.8;
-            boolean course=prefs.getBoolean("course_up",true);
-            camera=new CameraPosition.Builder(camera).zoom(zoom).tilt(35).bearing(course?(fix.hasBearing()&&fix.hasSpeed()&&fix.getSpeed()>1.4?fix.getBearing():camera.bearing):0).build();
+                .zoom(zoomIn ? Math.max(15, current.zoom) : current.zoom);
+        float bearing = vehicleCourse.bearing();
+        if (!courseUp()) camera.bearing(0);
+        else if (Float.isFinite(bearing)) camera.bearing(bearing);
+        if (journey.navigating()) {
+            double next = journey.nextTurnMeters();
+            camera.zoom(next < 150 ? 17.5 : next < 500 ? 16.7 : 15.8).tilt(35);
         }
-        map.easeCamera(CameraUpdateFactory.newCameraPosition(camera), 700);
+        map.easeCamera(CameraUpdateFactory.newCameraPosition(camera.build()), 700);
     }
     private void updateStatus() {
         if (destroyed) return;
@@ -330,6 +389,7 @@ public final class NativeMapPane extends FrameLayout implements LocationListener
                 : !permission() ? "Bật vị trí để định vị xe" : !enabled() ? "GPS đang tắt · Chạm để bật"
                 : fix == null ? "Đang tìm vị trí GPS…"
                 : (following ? "Đang theo xe" : "Đang xem bản đồ") + " · ±" + Math.round(fix.getAccuracy()) + " m";
+        if(styleReady&&!mapFailed&&!MapNetwork.online(activity))message="Ngoại tuyến · "+message;
         status.setText(message); status.setContentDescription(message);
         locate.setTextColor(following && fix != null ? 0xff2c91c5 : (light ? 0xff202e39 : 0xffe6eff5));
         locate.setSelected(following && fix != null);
@@ -362,11 +422,9 @@ public final class NativeMapPane extends FrameLayout implements LocationListener
         }
         destination.setText("Điểm ghim · " + coordinates() + distance); destination.setVisibility(VISIBLE); if(journey!=null)journey.refresh();
     }
-    private void showPin() {
-        journey.showPlaceMenu();
-    }
+    void showRouteOverview(boolean available){overview.setVisibility(available?VISIBLE:GONE);}
     MapLibreMap renderer(){return map;}
-    NavPoint mapCenter(){LatLng c=map==null?new LatLng(16.05,108.20):map.getCameraPosition().target;return new NavPoint(c.getLatitude(),c.getLongitude(),"Tâm bản đồ","");}
+    NavPoint mapCenter(){LatLng c=map==null?DEFAULT_CENTER:map.getCameraPosition().target;return new NavPoint(c.getLatitude(),c.getLongitude(),"Tâm bản đồ","");}
     Location navigationFix(){
         if(NavigationService.running()){NavigationService.State s=NavigationService.current();Location live=s==null?null:s.location();return NavigationService.precise(live)?live:null;}
         if(fix==null||!fresh(fix)||fix.getAccuracy()>50||!permission()||!enabled())return null;
@@ -381,7 +439,7 @@ public final class NativeMapPane extends FrameLayout implements LocationListener
     public void showServices(){journey.showServices();}
     public void documentResult(int request,int result,Intent data){journey.documentResult(request,result,data);}
     private TextView button(String glyph, String description, Runnable action) {
-        TextView button = label(glyph, glyph.equals("N") ? 17 : 25); button.setGravity(Gravity.CENTER);
+        TextView button = label(glyph, (glyph.equals("↑") ? 21 : 25)); button.setGravity(Gravity.CENTER);
         button.setContentDescription(description); button.setFocusable(true); button.setOnClickListener(v -> action.run());
         LinearLayout.LayoutParams size = new LinearLayout.LayoutParams(dp(48), dp(48)); size.topMargin = dp(6);
         controls.addView(button, size); button.setElevation(dp(2)); return button;

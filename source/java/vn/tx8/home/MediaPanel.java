@@ -50,6 +50,7 @@ public final class MediaPanel extends LinearLayout {
     private long durationMs;
     private final Runnable tick = new Runnable() { public void run() { if(started){pollBridge();updateProgress();timer.postDelayed(this,1000);} } };
     private final TextView title, artist, source; private final TransportButton previous, play, next;
+    private final LinearLayout controls;
     private final ImageView artwork;
     private final MediaController.Callback callback = new MediaController.Callback() {
         @Override public void onMetadataChanged(MediaMetadata data) { render(); }
@@ -68,13 +69,13 @@ public final class MediaPanel extends LinearLayout {
         UiMotion.feedback(artwork,theme,14,.95f);UiMotion.feedback(names,theme,12,.985f);
         title = text("", 18, theme.text); title.setTypeface(Typeface.create("sans-serif-medium", 0)); title.setMaxLines(1); title.setEllipsize(TextUtils.TruncateAt.END); names.addView(title);
         artist = text("", 12, theme.secondary); artist.setMaxLines(1); artist.setEllipsize(TextUtils.TruncateAt.END); LayoutParams artistParams = new LayoutParams(-1, -2); artistParams.topMargin = dp(6); names.addView(artist, artistParams); addView(track);
-        addView(new android.view.View(activity), new LayoutParams(1, 0, 1));
         LinearLayout timeline=row();elapsed=text("—",10,theme.secondary);duration=text("—",10,theme.secondary);timeline.addView(elapsed,new LayoutParams(dp(40),dp(40)));progress=new SeekBar(activity);progress.setMax(1000);progress.setProgressTintList(android.content.res.ColorStateList.valueOf(theme.accent));progress.setThumbTintList(android.content.res.ColorStateList.valueOf(theme.accent));progress.setContentDescription("Tiến độ phát");timeline.addView(progress,new LayoutParams(0,dp(40),1));duration.setGravity(Gravity.RIGHT|Gravity.CENTER_VERTICAL);elapsed.setGravity(Gravity.CENTER_VERTICAL);timeline.addView(duration,new LayoutParams(dp(40),dp(40)));addView(timeline);
         progress.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){public void onStartTrackingTouch(SeekBar b){seeking=true;}public void onProgressChanged(SeekBar b,int n,boolean user){if(user)elapsed.setText(time(durationMs*n/1000));}public void onStopTrackingTouch(SeekBar b){if(b.isEnabled()){long position=durationMs*b.getProgress()/1000;if(controller!=null)controller.getTransportControls().seekTo(position);else bridgeTransport(3,position);}seeking=false;}});
-        LinearLayout controls = row(); source = text("", 11, theme.secondary); source.setSingleLine(true); source.setEllipsize(TextUtils.TruncateAt.END); source.setOnClickListener(v -> openCurrent.run()); controls.addView(source, new LayoutParams(0, -2, 1));
+        controls = row(); source = text("", 11, theme.secondary); source.setSingleLine(true); source.setEllipsize(TextUtils.TruncateAt.END); controls.addView(source, new LayoutParams(0, -2, 1));
         previous = new TransportButton(activity, 0, theme); play = new TransportButton(activity, 1, theme); next = new TransportButton(activity, 2, theme);
         controls.addView(previous, new LayoutParams(dp(48), dp(48))); LayoutParams playParams = new LayoutParams(dp(48), dp(48)); playParams.setMargins(dp(8), 0, dp(8), 0); controls.addView(play, playParams); controls.addView(next, new LayoutParams(dp(48), dp(48))); addView(controls);
         previous.setOnClickListener(v -> transport(0)); play.setOnClickListener(v -> transport(1)); next.setOnClickListener(v -> transport(2));
+        render();
     }
     private int dp(float v) { return Math.round(v * getResources().getDisplayMetrics().density); }
     private TextView text(String value, int size, int color) { TextView t = new TextView(activity); t.setText(value); t.setTextSize(size); t.setTextColor(color); t.setIncludeFontPadding(false); return t; }
@@ -100,8 +101,9 @@ public final class MediaPanel extends LinearLayout {
         if (title == null) return; boolean canControl=controller!=null||bridgePackage!=null; MediaMetadata metadata = currentMetadata(); PlaybackState state = currentState();
         String song = metadata == null ? null : metadata.getString(MediaMetadata.METADATA_KEY_DISPLAY_TITLE); if (TextUtils.isEmpty(song) && metadata != null) song = metadata.getString(MediaMetadata.METADATA_KEY_TITLE);
         String by = metadata == null ? null : metadata.getString(MediaMetadata.METADATA_KEY_ARTIST); if (TextUtils.isEmpty(by) && metadata != null) by = metadata.getString(MediaMetadata.METADATA_KEY_ALBUM_ARTIST);
-        title.setText(TextUtils.isEmpty(song) ? "Chọn nhạc của bạn" : song);
-        artist.setText(!canControl ? "Chạm để mở "+appLabel(activePackage()) : controller==null&&bridgeReadFailed ? "Đang chờ trình phát" : TextUtils.isEmpty(by) ? appLabel(activePackage()) : by);
+        String app=appLabel(activePackage());
+        title.setText(TextUtils.isEmpty(song)?app:song);
+        artist.setText(TextUtils.isEmpty(song)?"Mở trình phát":TextUtils.isEmpty(by)?app:by);
         Bitmap art = metadata == null ? null : metadata.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART); if (art == null && metadata != null) art = metadata.getBitmap(MediaMetadata.METADATA_KEY_ART); artwork.setImageBitmap(art);
         if (art == null) artwork.setImageDrawable(new android.graphics.drawable.Drawable() {
             private final android.graphics.Paint brush = new android.graphics.Paint(3);
@@ -111,10 +113,13 @@ public final class MediaPanel extends LinearLayout {
             @Override public int getOpacity() { return android.graphics.PixelFormat.TRANSLUCENT; }
         });
         long actions = state == null ? 0 : state.getActions(); boolean playing = state != null && state.getState() == PlaybackState.STATE_PLAYING; play.setPlaying(playing); play.setContentDescription(playing ? "Tạm dừng" : "Phát nhạc");
-        enabled(previous, canControl && (actions & PlaybackState.ACTION_SKIP_TO_PREVIOUS) != 0); enabled(next, canControl && (actions & PlaybackState.ACTION_SKIP_TO_NEXT) != 0); enabled(play, canControl && (actions & (PlaybackState.ACTION_PLAY_PAUSE | (playing ? PlaybackState.ACTION_PAUSE : PlaybackState.ACTION_PLAY))) != 0);
-        source.setText(appLabel(activePackage()));
+        control(previous,canControl&&(actions&PlaybackState.ACTION_SKIP_TO_PREVIOUS)!=0);
+        control(next,canControl&&(actions&PlaybackState.ACTION_SKIP_TO_NEXT)!=0);
+        control(play,canControl&&(actions&(PlaybackState.ACTION_PLAY_PAUSE|(playing?PlaybackState.ACTION_PAUSE:PlaybackState.ACTION_PLAY)))!=0);
+        controls.setVisibility(previous.isEnabled()||play.isEnabled()||next.isEnabled()?VISIBLE:GONE);
+        source.setText(app);
         durationMs=metadata==null?0:Math.max(0,metadata.getLong(MediaMetadata.METADATA_KEY_DURATION));
-        enabled(progress,canControl&&durationMs>0&&(actions&PlaybackState.ACTION_SEEK_TO)!=0);((android.view.View)progress.getParent()).setVisibility(durationMs>0?VISIBLE:INVISIBLE);duration.setText(durationMs>0?time(durationMs):"—");updateProgress();
+        enabled(progress,canControl&&durationMs>0&&(actions&PlaybackState.ACTION_SEEK_TO)!=0);((android.view.View)progress.getParent()).setVisibility(state!=null&&durationMs>0?VISIBLE:GONE);duration.setText(durationMs>0?time(durationMs):"—");updateProgress();
     }
     private String time(long ms){long seconds=Math.max(0,ms/1000);return seconds>=3600?String.format(java.util.Locale.ROOT,"%d:%02d:%02d",seconds/3600,(seconds/60)%60,seconds%60):String.format(java.util.Locale.ROOT,"%d:%02d",seconds/60,seconds%60);}
     private void updateProgress(){if(seeking)return;PlaybackState state=currentState();if(state==null){elapsed.setText("—");progress.setProgress(0);return;}long position=state.getPosition();if(state.getState()==PlaybackState.STATE_PLAYING&&state.getLastPositionUpdateTime()>0)position+=(long)((SystemClock.elapsedRealtime()-state.getLastPositionUpdateTime())*state.getPlaybackSpeed());position=Math.max(0,position);if(durationMs>0)position=Math.min(durationMs,position);elapsed.setText(time(position));progress.setProgress(durationMs>0?(int)(position*1000/durationMs):0);}
@@ -139,5 +144,6 @@ public final class MediaPanel extends LinearLayout {
         bridgeWorker.execute(()->{Parcel data=Parcel.obtain(),reply=Parcel.obtain();try{data.writeInterfaceToken("vn.tx8.home.NavigationBridge.v4");data.writeString(pkg);data.writeInt(action);data.writeLong(position);if(!binder.transact(6,data,reply,0))throw new IllegalStateException("Companion chưa cập nhật");reply.readException();}catch(Exception error){android.util.Log.w("MGMedia",error.toString());}finally{data.recycle();reply.recycle();}timer.post(()->pollBridge());});
     }
     private void enabled(android.view.View v, boolean enabled) { v.setEnabled(enabled); v.setAlpha(enabled ? 1f : .35f); }
+    private void control(TransportButton button,boolean available){button.setEnabled(available);button.setVisibility(available?VISIBLE:GONE);}
     private void transport(int action) { if (controller == null) {bridgeTransport(action,0);return;} try { MediaController.TransportControls controls = controller.getTransportControls(); if (action == 0) controls.skipToPrevious(); else if (action == 2) controls.skipToNext(); else { PlaybackState state = controller.getPlaybackState(); if (state != null && state.getState() == PlaybackState.STATE_PLAYING) controls.pause(); else controls.play(); } } catch (RuntimeException ignored) { refresh(); } }
 }
